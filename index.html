@@ -3,180 +3,737 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>耍起嘛</title>
-<meta name="description" content="点一下中间那个图标，看看会发生什么。">
-<meta name="theme-color" content="#FAF6F0">
-<meta property="og:title" content="耍起嘛">
-<meta property="og:description" content="点一下中间那个图标，看看会发生什么。">
-<meta property="og:type" content="website">
+<title>微积分 · 核心公式与易错点</title>
+<meta name="description" content="2026.10.26 手写笔记整理：导数速查、三角恒等、极限与等价无穷小、泰勒高阶等价、积分公式表、定积分性质与变上限求导。">
+<meta name="theme-color" content="#FBFAF7">
+<meta property="og:title" content="微积分 · 核心公式与易错点">
+<meta property="og:description" content="一份按考试顺序重排的微积分公式清单：导数、极限、等价无穷小、积分表、变上限求导。">
+<link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap">
 <style>
   :root{
-    --bg:#FAF6F0;
-    --card:#FFFFFF;
-    --ink:#1E2126;
-    --muted:#8A8478;
-    --accent:#FF6A3D;
-    --accent-2:#FFB03A;
-    --line:#EFE7DA;
-    --shadow:0 18px 40px rgba(214,140,92,.18);
-    --r:28px;
-    --t:200ms;
-    --ease:cubic-bezier(.2,.8,.2,1);
+    --paper:#FBFAF7;
+    --paper-2:#F4F1EA;
+    --ink:#17161A;
+    --ink-2:#3B3730;
+    --muted:#7C7568;
+    --line:#E7E2D8;
+    --accent:#A63D22;
+    --accent-soft:#F6E9E2;
+    --serif:"Noto Serif SC","Songti SC",Georgia,serif;
+    --sans:"Noto Sans SC","PingFang SC",system-ui,-apple-system,sans-serif;
+    --mono:"DM Mono",ui-monospace,Consolas,monospace;
+    --t:260ms cubic-bezier(.2,.8,.2,1);
   }
   *{box-sizing:border-box;}
-  html,body{height:100%;}
+  html{scroll-behavior:smooth;}
   body{
     margin:0;
-    background:
-      radial-gradient(900px 520px at 50% -10%, #FFE9D6 0%, rgba(255,233,214,0) 65%),
-      var(--bg);
+    background:var(--paper);
     color:var(--ink);
-    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.75;
     -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  ::selection{background:var(--accent-soft);color:var(--accent);}
+
+  /* ============ 视图一：封面 ============ */
+  .cover{
+    min-height:100vh;
+    min-height:100dvh;
     display:flex;
+    flex-direction:column;
     align-items:center;
     justify-content:center;
-    padding:32px 20px calc(32px + env(safe-area-inset-bottom));
-  }
-  .stage{
-    width:100%;
-    max-width:520px;
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:var(--r);
-    box-shadow:var(--shadow);
-    padding:40px 28px 44px;
-    text-align:center;
+    gap:34px;
+    padding:48px 24px calc(48px + env(safe-area-inset-bottom));
     position:relative;
-    overflow:hidden;
   }
-  .stage::after{
+  .cover::before{
     content:"";
     position:absolute;
-    inset:auto -30% -60% -30%;
-    height:220px;
-    background:radial-gradient(closest-side, rgba(255,106,61,.10), rgba(255,106,61,0));
+    inset:0;
+    background:
+      radial-gradient(720px 380px at 50% 12%, rgba(166,61,34,.06), rgba(166,61,34,0) 70%);
     pointer-events:none;
   }
-  .eyebrow{
-    margin:0 0 28px;
-    font-size:12px;
-    letter-spacing:.24em;
-    color:var(--muted);
+  .cover-inner{
+    position:relative;
+    text-align:center;
+    max-width:440px;
+  }
+  .kicker{
+    margin:0 0 14px;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.32em;
     text-transform:uppercase;
+    color:var(--muted);
+  }
+  .cover h1{
+    margin:0;
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:clamp(24px,5.6vw,32px);
+    letter-spacing:.06em;
+    line-height:1.5;
+  }
+  .cover p.sub{
+    margin:12px 0 0;
+    font-size:13.5px;
+    color:var(--muted);
+    font-weight:300;
   }
   .orb{
-    width:124px;
-    height:124px;
-    margin:0 auto;
-    display:grid;
-    place-items:center;
-    border:0;
+    position:relative;
+    width:104px;height:104px;
+    display:grid;place-items:center;
+    border:1px solid rgba(166,61,34,.22);
     border-radius:50%;
+    background:linear-gradient(160deg,#FFFDFA,#F6EEE6);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.9) inset,
+      0 18px 34px -18px rgba(87,54,34,.35);
+    color:var(--accent);
     cursor:pointer;
-    background:linear-gradient(145deg,var(--accent-2),var(--accent));
-    box-shadow:0 12px 26px rgba(255,106,61,.32), inset 0 1px 0 rgba(255,255,255,.5);
-    color:#fff;
-    transition:transform var(--t) var(--ease), box-shadow var(--t) var(--ease);
+    transition:transform var(--t), box-shadow var(--t), border-color var(--t);
     -webkit-tap-highlight-color:transparent;
   }
-  .orb:hover{transform:translateY(-4px) scale(1.03);box-shadow:0 18px 34px rgba(255,106,61,.38);}
-  .orb:active{transform:translateY(0) scale(.96);}
-  .orb:focus-visible{outline:3px solid rgba(255,106,61,.45);outline-offset:6px;}
-  .orb svg{width:52px;height:52px;display:block;}
-  .orb.is-on{animation:pulse 900ms var(--ease);}
-  @keyframes pulse{
-    0%{transform:scale(1);}
-    35%{transform:scale(1.12);}
-    70%{transform:scale(.97);}
-    100%{transform:scale(1);}
+  .orb::after{
+    content:"";
+    position:absolute;
+    inset:-9px;
+    border-radius:50%;
+    border:1px solid rgba(166,61,34,.12);
+    transition:transform var(--t), opacity var(--t);
   }
-  .hint{
-    margin:20px 0 0;
-    font-size:14px;
-    color:var(--muted);
-    transition:opacity var(--t) var(--ease);
-  }
-  .hint.is-hidden{opacity:0;}
-  .reveal{
-    margin-top:8px;
-    height:0;
-    opacity:0;
-    transform:translateY(10px) scale(.94);
-    transition:height 0s, opacity 260ms var(--ease), transform 260ms var(--ease);
-    pointer-events:none;
-  }
-  .reveal.is-open{
-    height:auto;
-    margin-top:26px;
-    opacity:1;
-    transform:translateY(0) scale(1);
-  }
-  .reveal span{
-    display:inline-block;
-    font-size:clamp(34px,9vw,52px);
-    font-weight:800;
-    letter-spacing:.04em;
-    background:linear-gradient(120deg,var(--accent),#E23E57);
-    -webkit-background-clip:text;
-    background-clip:text;
-    color:transparent;
-  }
-  .reveal.is-open span{animation:pop 420ms var(--ease);}
-  @keyframes pop{
-    0%{transform:scale(.82);opacity:.4;}
-    60%{transform:scale(1.06);opacity:1;}
-    100%{transform:scale(1);}
-  }
-  .foot{
-    margin:34px 0 0;
+  .orb:hover{transform:translateY(-3px);box-shadow:0 24px 40px -20px rgba(87,54,34,.45);border-color:rgba(166,61,34,.4);}
+  .orb:hover::after{transform:scale(1.06);}
+  .orb:active{transform:translateY(0) scale(.97);}
+  .orb:focus-visible{outline:2px solid var(--accent);outline-offset:10px;}
+  .orb svg{width:34px;height:34px;}
+  .cover .hint{
+    margin:0;
     font-size:12px;
+    letter-spacing:.22em;
     color:var(--muted);
   }
+  .cover .foot{
+    position:absolute;
+    bottom:calc(26px + env(safe-area-inset-bottom));
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.16em;
+    color:#B3AB9D;
+  }
+
+  /* ============ 视图二：正文 ============ */
+  .doc{
+    max-width:760px;
+    margin:0 auto;
+    padding:0 22px calc(90px + env(safe-area-inset-bottom));
+    display:none;
+  }
+  .doc.is-open{display:block;}
+  .cover.is-hidden{display:none;}
+
+  .topbar{
+    position:sticky;
+    top:0;
+    z-index:20;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding:14px 0;
+    background:linear-gradient(var(--paper) 72%, rgba(251,250,247,.86));
+    backdrop-filter:saturate(140%) blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .back{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    border:0;
+    background:none;
+    padding:6px 2px;
+    font-family:var(--sans);
+    font-size:13px;
+    color:var(--ink-2);
+    cursor:pointer;
+  }
+  .back span{color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.2em;}
+  .back:hover{color:var(--accent);}
+  .topbar .stamp{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.14em;}
+
+  header.hero{padding:56px 0 8px;}
+  header.hero .kicker{margin-bottom:18px;}
+  header.hero h1{
+    margin:0;
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:clamp(28px,6.4vw,40px);
+    line-height:1.35;
+    letter-spacing:.02em;
+  }
+  header.hero h1 em{
+    font-style:normal;
+    color:var(--accent);
+  }
+  header.hero .lede{
+    margin:18px 0 0;
+    font-size:14.5px;
+    font-weight:300;
+    color:var(--ink-2);
+    max-width:58ch;
+  }
+  .meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 22px;
+    margin:22px 0 0;
+    padding:0;
+    list-style:none;
+    font-family:var(--mono);
+    font-size:11.5px;
+    letter-spacing:.1em;
+    color:var(--muted);
+  }
+  .meta li{display:flex;align-items:center;gap:7px;}
+  .meta li::before{content:"";width:5px;height:5px;border-radius:50%;background:#D8CFC0;}
+
+  nav.toc{
+    margin:34px 0 0;
+    padding:18px 0 0;
+    border-top:1px solid var(--line);
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  nav.toc a{
+    font-size:12.5px;
+    letter-spacing:.02em;
+    color:var(--ink-2);
+    text-decoration:none;
+    padding:7px 13px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:#FFFDFA;
+    transition:all var(--t);
+    white-space:nowrap;
+  }
+  nav.toc a:hover{border-color:rgba(166,61,34,.4);color:var(--accent);background:var(--accent-soft);}
+
+  section.chapter{
+    margin:64px 0 0;
+    scroll-margin-top:74px;
+  }
+  .chapter-head{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    padding-bottom:12px;
+    border-bottom:1px solid var(--ink);
+  }
+  .chapter-head .no{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.12em;
+    color:var(--accent);
+    padding-top:2px;
+  }
+  .chapter-head h2{
+    margin:0;
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:20px;
+    letter-spacing:.04em;
+  }
+  .chapter-head .en{
+    margin-left:auto;
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:#B3AB9D;
+  }
+  .chapter > p{
+    margin:18px 0 0;
+    font-size:14.5px;
+    font-weight:300;
+    color:var(--ink-2);
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:12px;
+    margin-top:22px;
+  }
+  @media (min-width:640px){
+    .grid.two{grid-template-columns:1fr 1fr;}
+  }
+  .row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    padding:13px 16px;
+    background:#FFFDFA;
+    border:1px solid var(--line);
+    border-radius:12px;
+    transition:border-color var(--t), background var(--t);
+  }
+  .row:hover{border-color:#DCD3C4;background:#FFFCF6;}
+  .row .label{
+    font-size:13px;
+    color:var(--muted);
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+  .row .fx{
+    font-size:15px;
+    color:var(--ink);
+    overflow-x:auto;
+    overflow-y:hidden;
+    scrollbar-width:none;
+  }
+  .row .fx::-webkit-scrollbar{display:none;}
+
+  .note{
+    margin:20px 0 0;
+    padding:16px 18px;
+    border-left:2px solid var(--accent);
+    background:linear-gradient(90deg,var(--accent-soft),rgba(246,233,226,.25));
+    border-radius:0 10px 10px 0;
+    font-size:13.5px;
+    color:var(--ink-2);
+  }
+  .note b{color:var(--accent);font-weight:600;}
+
+  .warn{
+    margin:22px 0 0;
+    padding:18px 20px;
+    border:1px solid #EADFD2;
+    background:#FFFCF7;
+    border-radius:14px;
+  }
+  .warn h3{
+    margin:0 0 10px;
+    font-family:var(--serif);
+    font-size:15px;
+    font-weight:600;
+    letter-spacing:.04em;
+    color:var(--accent);
+  }
+  .warn ol{margin:0;padding-left:20px;font-size:13.5px;color:var(--ink-2);}
+  .warn ol li{margin:6px 0;}
+
+  .ladder{
+    margin-top:22px;
+    padding:20px 18px;
+    background:#FFFDFA;
+    border:1px solid var(--line);
+    border-radius:14px;
+  }
+  .ladder .cap{
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.2em;
+    color:var(--muted);
+    margin-bottom:12px;
+  }
+  .ladder .line{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:6px 10px;
+    font-size:14px;
+    color:var(--ink);
+  }
+  .ladder .line + .line{margin-top:14px;}
+  .ladder .lt{color:#B3AB9D;font-size:12px;}
+
+  .eg{
+    margin-top:22px;
+    padding:16px 18px;
+    background:var(--paper-2);
+    border-radius:12px;
+  }
+  .eg .tag{
+    display:inline-block;
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.18em;
+    color:var(--muted);
+    margin-bottom:8px;
+  }
+  .eg p{margin:6px 0;font-size:14px;}
+
+  footer.end{
+    margin-top:72px;
+    padding-top:22px;
+    border-top:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.14em;
+    color:#B3AB9D;
+  }
+
+  /* KaTeX 微调 */
+  .katex{font-size:1.02em;}
+  .katex-display{margin:.35em 0;}
+
   @media (prefers-reduced-motion:reduce){
-    *{animation:none !important;transition:none !important;}
+    *{transition:none !important;animation:none !important;}
+    html{scroll-behavior:auto;}
   }
 </style>
 </head>
 <body>
-  <main class="stage">
-    <p class="eyebrow">一个很小的页面</p>
 
-    <button class="orb" id="orb" type="button" aria-label="点我试试">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/>
-      </svg>
-    </button>
+<!-- ============ 封面 ============ -->
+<div class="cover" id="cover">
+  <div class="cover-inner">
+    <p class="kicker">Notes · 2026.10.26</p>
+    <h1>微积分<br>核心公式与易错点</h1>
+    <p class="sub">13 页手写笔记，按考试顺序重排</p>
+  </div>
 
-    <p class="hint" id="hint">点一下</p>
+  <button class="orb" id="orb" type="button" aria-label="打开笔记">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M6 4.5h9.5A2.5 2.5 0 0 1 18 7v12.5H8.5A2.5 2.5 0 0 1 6 17V4.5Z" stroke="currentColor" stroke-width="1.3"/>
+      <path d="M9.5 9h5M9.5 12.5h5M9.5 16h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+    </svg>
+  </button>
 
-    <div class="reveal" id="reveal" aria-live="polite">
-      <span>耍起嘛！</span>
+  <p class="hint">点 开 阅 读</p>
+  <p class="foot">SCROLL TO EXPLORE</p>
+</div>
+
+<!-- ============ 正文 ============ -->
+<article class="doc" id="doc">
+  <div class="topbar">
+    <button class="back" id="back" type="button">← 返回<span>ESC</span></button>
+    <span class="stamp">2026 / 10 / 26</span>
+  </div>
+
+  <header class="hero">
+    <p class="kicker">Calculus · Core Formulas</p>
+    <h1>微积分：<em>核心公式</em><br>与易错点</h1>
+    <p class="lede">把零散的手写推导，按“求导 → 极限 → 展开 → 积分 → 定积分”的考试顺序重排。每条公式都能直接查，每个坑都标了原因。</p>
+    <ul class="meta">
+      <li>7 个模块</li>
+      <li>40+ 条公式</li>
+      <li>5 个高频易错点</li>
+    </ul>
+  </header>
+
+  <nav class="toc" aria-label="目录">
+    <a href="#c1">导数速查</a>
+    <a href="#c2">三角恒等</a>
+    <a href="#c3">极限与等价</a>
+    <a href="#c4">泰勒展开</a>
+    <a href="#c5">积分表</a>
+    <a href="#c6">定积分</a>
+    <a href="#c7">方法与易错</a>
+  </nav>
+
+  <!-- 01 -->
+  <section class="chapter" id="c1">
+    <div class="chapter-head">
+      <span class="no">01</span>
+      <h2>导数速查</h2>
+      <span class="en">Derivatives</span>
+    </div>
+    <p>反三角与三角函数的导数是最容易临场卡壳的一类，建议按“arc 一组、tan/cot 一组、sec/csc 一组”分开记。</p>
+
+    <div class="grid two">
+      <div class="row"><span class="label">arcsin</span><span class="fx">\((\arcsin x)'=\dfrac{1}{\sqrt{1-x^{2}}}\)</span></div>
+      <div class="row"><span class="label">arccos</span><span class="fx">\((\arccos x)'=-\dfrac{1}{\sqrt{1-x^{2}}}\)</span></div>
+      <div class="row"><span class="label">arctan</span><span class="fx">\((\arctan x)'=\dfrac{1}{1+x^{2}}\)</span></div>
+      <div class="row"><span class="label">arccot</span><span class="fx">\((\operatorname{arccot} x)'=-\dfrac{1}{1+x^{2}}\)</span></div>
+      <div class="row"><span class="label">tan</span><span class="fx">\((\tan x)'=\sec^{2}x=\tan^{2}x+1\)</span></div>
+      <div class="row"><span class="label">cot</span><span class="fx">\((\cot x)'=-\csc^{2}x\)</span></div>
+      <div class="row"><span class="label">sec</span><span class="fx">\((\sec x)'=\sec x\tan x\)</span></div>
+      <div class="row"><span class="label">csc</span><span class="fx">\((\csc x)'=-\csc x\cot x\)</span></div>
     </div>
 
-    <p class="foot">就这些，没别的了</p>
-  </main>
+    <div class="note">
+      <b>商法则</b>：\(\left(\dfrac{u}{v}\right)'=\dfrac{u'v-uv'}{v^{2}}\) —— 分子是「分子求导减分母求导」，顺序别记反。
+    </div>
+  </section>
 
+  <!-- 02 -->
+  <section class="chapter" id="c2">
+    <div class="chapter-head">
+      <span class="no">02</span>
+      <h2>三角恒等</h2>
+      <span class="en">Identities</span>
+    </div>
+    <p>用来降幂、化倍角。看到 \(\sin^{2}x\)、\(\cos^{2}x\) 在积分里出现，第一反应就是换成半角。</p>
+
+    <div class="grid two">
+      <div class="row"><span class="label">二倍角</span><span class="fx">\(\sin 2x=2\sin x\cos x\)</span></div>
+      <div class="row"><span class="label">二倍角</span><span class="fx">\(\cos 2x=\cos^{2}x-\sin^{2}x\)</span></div>
+      <div class="row"><span class="label">二倍角</span><span class="fx">\(\tan 2x=\dfrac{2\tan x}{1-\tan^{2}x}\)</span></div>
+      <div class="row"><span class="label">降幂</span><span class="fx">\(\sin^{2}x=\dfrac{1-\cos 2x}{2}\)</span></div>
+      <div class="row"><span class="label">降幂</span><span class="fx">\(\cos^{2}x=\dfrac{1+\cos 2x}{2}\)</span></div>
+      <div class="row"><span class="label">倒数</span><span class="fx">\(\sec x=\dfrac{1}{\cos x},\ \csc x=\dfrac{1}{\sin x}\)</span></div>
+    </div>
+
+    <div class="ladder">
+      <div class="cap">均值不等式链</div>
+      <div class="line">
+        <span>\(\dfrac{2ab}{a+b}\ \le\ \sqrt{ab}\ \le\ \dfrac{a+b}{2}\ \le\ \sqrt{\dfrac{a^{2}+b^{2}}{2}}\)</span>
+      </div>
+      <div class="line"><span class="lt">常用</span><span>\(a+b\ \ge\ 2\sqrt{ab}\quad(a,b>0)\)</span></div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="chapter" id="c3">
+    <div class="chapter-head">
+      <span class="no">03</span>
+      <h2>极限与等价无穷小</h2>
+      <span class="en">Limits</span>
+    </div>
+    <p>两个重要极限是所有等价替换的源头。真正拉开差距的，是知道什么时候<strong>不能</strong>替换。</p>
+
+    <div class="grid two">
+      <div class="row"><span class="label">重要极限</span><span class="fx">\(\lim\limits_{x\to 0}(1+x)^{\frac{1}{x}}=e\)</span></div>
+      <div class="row"><span class="label">重要极限</span><span class="fx">\(\lim\limits_{x\to\infty}\left(1+\dfrac{1}{x}\right)^{x}=e\)</span></div>
+    </div>
+
+    <div class="note">
+      <b>极限结论</b>：若 \(\lim\dfrac{u(x)}{v(x)}=A\)（\(v(x)\to 0\)），则<br>
+      \(A\) 为有限数 ⇒ 分子必须 \(u(x)\to 0\)；\(A=\infty\) ⇒ 分母必须 \(v(x)\to 0\)。<br>
+      于是：\(\dfrac{0}{0}\) 型结果<b>可能有限也可能无穷</b>；\(\dfrac{C}{0}\) 型必为 \(\infty\)；\(\dfrac{0}{C}\) 型必为 \(0\)。
+    </div>
+
+    <div class="grid two" style="margin-top:22px">
+      <div class="row"><span class="label">\(x\to 0\)</span><span class="fx">\(\sin x\sim x,\ \arcsin x\sim x\)</span></div>
+      <div class="row"><span class="label">\(x\to 0\)</span><span class="fx">\(\tan x\sim x,\ \arctan x\sim x\)</span></div>
+      <div class="row"><span class="label">\(x\to 0\)</span><span class="fx">\(\ln(1+x)\sim x,\ e^{x}-1\sim x\)</span></div>
+      <div class="row"><span class="label">\(x\to 0\)</span><span class="fx">\(a^{x}-1\sim x\ln a\)</span></div>
+      <div class="row"><span class="label">\(x\to 0\)</span><span class="fx">\((1+x)^{n}-1\sim nx\)</span></div>
+      <div class="row"><span class="label">\(x\to 0\)</span><span class="fx">\(\sqrt{1+x}-1\sim \dfrac{x}{2},\ \sqrt[n]{1+x}-1\sim\dfrac{x}{n}\)</span></div>
+      <div class="row"><span class="label">\(x\to 0\)</span><span class="fx">\(1-\cos x\sim \dfrac{x^{2}}{2}\)</span></div>
+      <div class="row"><span class="label">\(x\to 0\)</span><span class="fx">\(\tan x-\sin x\sim \dfrac{x^{3}}{2}\)</span></div>
+    </div>
+
+    <div class="warn">
+      <h3>⚠ 加减不能直接替换</h3>
+      <ol>
+        <li>等价无穷小替换只对<b>乘除</b>成立，遇到加减要先变形（提取公因子、通分、化乘除）。</li>
+        <li>反例：求 \(\lim\limits_{x\to 0}\dfrac{e^{x}-e^{\sin x}}{x-\sin x}\)。直接把分子换成 \(x-\sin x\) 得 1，是<b>错解</b>。</li>
+        <li>正解：提 \(e^{\sin x}\) 出来，\(\lim e^{\cdot}\cdot\lim\dfrac{e^{x-\sin x}-1}{x-\sin x}=\lim\dfrac{x-\sin x}{x-\sin x}=1\)，答案是 \(1\) —— 数值巧合相同，但过程必须正确。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="chapter" id="c4">
+    <div class="chapter-head">
+      <span class="no">04</span>
+      <h2>泰勒展开：高阶等价</h2>
+      <span class="en">Taylor</span>
+    </div>
+    <p>一阶等价分不出胜负时，往上再展一项。麦克劳林公式是这些结论的来源，记住结论能省一半时间。</p>
+
+    <div class="grid two">
+      <div class="row"><span class="label">三阶</span><span class="fx">\(x-\sin x\sim\dfrac{x^{3}}{6}\)</span></div>
+      <div class="row"><span class="label">三阶</span><span class="fx">\(\arcsin x-x\sim\dfrac{x^{3}}{6}\)</span></div>
+      <div class="row"><span class="label">三阶</span><span class="fx">\(\tan x-x\sim\dfrac{x^{3}}{3}\)</span></div>
+      <div class="row"><span class="label">三阶</span><span class="fx">\(x-\arctan x\sim\dfrac{x^{3}}{3}\)</span></div>
+    </div>
+
+    <div class="ladder">
+      <div class="cap">二阶：从小到大</div>
+      <div class="line">
+        <span>\(\dfrac{x}{1+x}\)</span><span class="lt">&lt;</span>
+        <span>\(\ln(1+x)\)</span><span class="lt">&lt;</span>
+        <span>\(x\)</span><span class="lt">&lt;</span>
+        <span>\(e^{x}-1\)</span><span class="lt">&lt;</span>
+        <span>\(\dfrac{x}{1-x}\)</span>
+        <span style="flex:1"></span>
+        <span class="lt">（\(0&lt;x&lt;1\)，均差约 \(\frac{x^{2}}{2}\)）</span>
+      </div>
+      <div class="cap" style="margin-top:18px">三阶：从小到大</div>
+      <div class="line">
+        <span>\(\arctan x\)</span><span class="lt">&lt;</span>
+        <span>\(\sin x\)</span><span class="lt">&lt;</span>
+        <span>\(x\)</span><span class="lt">&lt;</span>
+        <span>\(\arcsin x\)</span><span class="lt">&lt;</span>
+        <span>\(\tan x\)</span>
+        <span style="flex:1"></span>
+        <span class="lt">（均差约 \(\frac{x^{3}}{6}\) 量级）</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="chapter" id="c5">
+    <div class="chapter-head">
+      <span class="no">05</span>
+      <h2>不定积分公式表</h2>
+      <span class="en">Integrals</span>
+    </div>
+    <p>前三条是地基，4–5 条和 8–13 条是命题人最爱考的“看起来不认识”。带参数 \(a\) 的几条建议连同结构一起背。</p>
+
+    <div class="grid two">
+      <div class="row"><span class="label">1</span><span class="fx">\(\displaystyle\int x^{\alpha}dx=\dfrac{x^{\alpha+1}}{\alpha+1}+C\ (\alpha\neq-1)\)</span></div>
+      <div class="row"><span class="label">2</span><span class="fx">\(\displaystyle\int\dfrac{dx}{x}=\ln|x|+C\)</span></div>
+      <div class="row"><span class="label">3</span><span class="fx">\(\displaystyle\int a^{x}dx=\dfrac{a^{x}}{\ln a}+C\)</span></div>
+      <div class="row"><span class="label">4</span><span class="fx">\(\displaystyle\int\sec x\,dx=\ln|\sec x+\tan x|+C\)</span></div>
+      <div class="row"><span class="label">5</span><span class="fx">\(\displaystyle\int\csc x\,dx=\ln|\csc x-\cot x|+C\)</span></div>
+      <div class="row"><span class="label">6</span><span class="fx">\(\displaystyle\int\dfrac{du}{u}=\ln|u|+C\)</span></div>
+      <div class="row"><span class="label">7</span><span class="fx">\(\displaystyle\int\dfrac{du}{1+u^{2}}=\arctan u+C\)</span></div>
+      <div class="row"><span class="label">8</span><span class="fx">\(\displaystyle\int\dfrac{x}{1+x^{2}}dx=\dfrac{1}{2}\ln(1+x^{2})+C\)</span></div>
+      <div class="row"><span class="label">9</span><span class="fx">\(\displaystyle\int\dfrac{dx}{x^{2}+a^{2}}=\dfrac{1}{a}\arctan\dfrac{x}{a}+C\)</span></div>
+      <div class="row"><span class="label">10</span><span class="fx">\(\displaystyle\int\dfrac{dx}{x^{2}-a^{2}}=\dfrac{1}{2a}\ln\left|\dfrac{x-a}{x+a}\right|+C\)</span></div>
+      <div class="row"><span class="label">10′</span><span class="fx">\(\displaystyle\int\dfrac{dx}{a^{2}-x^{2}}=\dfrac{1}{2a}\ln\left|\dfrac{a+x}{a-x}\right|+C\)</span></div>
+      <div class="row"><span class="label">11</span><span class="fx">\(\displaystyle\int\dfrac{dx}{\sqrt{a^{2}-x^{2}}}=\arcsin\dfrac{x}{a}+C\)</span></div>
+      <div class="row"><span class="label">12</span><span class="fx">\(\displaystyle\int\dfrac{dx}{\sqrt{x^{2}+a^{2}}}=\ln\left|x+\sqrt{x^{2}+a^{2}}\right|+C\)</span></div>
+      <div class="row"><span class="label">13</span><span class="fx">\(\displaystyle\int\dfrac{dx}{\sqrt{x^{2}-a^{2}}}=\ln\left|x+\sqrt{x^{2}-a^{2}}\right|+C\)</span></div>
+    </div>
+
+    <div class="note">
+      <b>换元例子</b>：\(\displaystyle\int \sqrt{x}\,\cos\sqrt{x}\,dx\)，令 \(t=\sqrt{x}\)，则 \(dx=2t\,dt\)，化为 \(2\displaystyle\int t^{2}\cos t\,dt\)，再用两次分部积分。
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section class="chapter" id="c6">
+    <div class="chapter-head">
+      <span class="no">06</span>
+      <h2>定积分：性质与变上限求导</h2>
+      <span class="en">Definite Integral</span>
+    </div>
+    <p>定积分这一章考的不是算，是“估值”和“求导”。变上限求导只要记住一句话：<b>上限代入、下限代入、各自乘导数、相减</b>。</p>
+
+    <div class="grid two">
+      <div class="row"><span class="label">单位圆</span><span class="fx">\(\displaystyle\int_{-1}^{1}\sqrt{1-x^{2}}\,dx=\dfrac{\pi}{2}\)</span></div>
+      <div class="row"><span class="label">上半圆</span><span class="fx">\(\displaystyle\int_{0}^{1}\sqrt{1-x^{2}}\,dx=\dfrac{\pi}{4}\)</span></div>
+      <div class="row"><span class="label">平均值</span><span class="fx">\(\bar f=\dfrac{1}{b-a}\displaystyle\int_{a}^{b}f(x)\,dx\)</span></div>
+      <div class="row"><span class="label">估值定理</span><span class="fx">\(m(b-a)\le\displaystyle\int_{a}^{b}f\,dx\le M(b-a)\)</span></div>
+      <div class="row"><span class="label">保序性</span><span class="fx">\(f\ge g\Rightarrow\displaystyle\int_{a}^{b}f\ge\int_{a}^{b}g\)</span></div>
+      <div class="row"><span class="label">奇函数</span><span class="fx">\(y=\ln\left(x+\sqrt{1+x^{2}}\right)\) 为奇函数</span></div>
+    </div>
+
+    <div class="eg">
+      <span class="tag">变上限求导</span>
+      <p>$$F(x)=\int_{v(x)}^{\varphi(x)}f(t)\,dt\ \Longrightarrow\ F'(x)=f\big(\varphi(x)\big)\varphi'(x)-f\big(v(x)\big)v'(x)$$</p>
+      <p>例：\(F(x)=\displaystyle\int_{0}^{x^{2}}\sqrt{1+t}\,dt\)，则 \(F'(x)=\sqrt{1+x^{2}}\cdot 2x\)。</p>
+    </div>
+
+    <div class="warn">
+      <h3>⚠ 两个例外</h3>
+      <ol>
+        <li>上限不是单纯的 \(x\) 而是 \(u(x)\)：替换完<b>还要乘 \(u'(x)\)</b>。</li>
+        <li>下限是变量：\(\dfrac{d}{dx}\displaystyle\int_{x}^{a}f(t)dt=-f(x)\)，<b>替换完要加负号</b>。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section class="chapter" id="c7">
+    <div class="chapter-head">
+      <span class="no">07</span>
+      <h2>方法与易错清单</h2>
+      <span class="en">Methods &amp; Pitfalls</span>
+    </div>
+
+    <div class="grid two">
+      <div class="row"><span class="label">连续 / 可导</span><span class="fx">可导必连续，连续不一定可导</span></div>
+      <div class="row"><span class="label">典型不可导</span><span class="fx">\(f(x)=|x-a|\) 在 \(x=a\) 处不可导</span></div>
+      <div class="row"><span class="label">可导判定</span><span class="fx">\(f=(x-a)\varphi(x)\)，\(\varphi\) 在 \(a\) 连续 \(\Rightarrow\) \(f\) 在 \(a\) 可导 \(\iff\varphi(a)=0\)</span></div>
+      <div class="row"><span class="label">分部积分</span><span class="fx">\(\displaystyle\int u\,dv=uv-\int v\,du\)</span></div>
+    </div>
+
+    <div class="note">
+      <b>“反对幂指三”</b>：选 \(u\) 的顺序是 反三角 → 对数 → 幂函数 → 指数 → 三角。前面的当 \(u\)，后面的凑成 \(dv\)。
+    </div>
+
+    <div class="warn">
+      <h3>⚠ 五个高频错误</h3>
+      <ol>
+        <li>加减里乱用等价无穷小 —— 只在乘除中成立。</li>
+        <li>变上限是复合函数忘了乘导数，或下限为变量忘了负号。</li>
+        <li>\(\displaystyle\int\frac{dx}{x}\) 写成 \(\ln x\)，漏了绝对值。</li>
+        <li>商法则记成 \(\dfrac{u'v+uv'}{v^{2}}\)，符号错。</li>
+        <li>\(x-\sin x\) 当成 \(0\) —— 它其实是 \(\dfrac{x^{3}}{6}\) 量级。</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer class="end">
+    <span>整理自 2026.10.26 手写笔记</span>
+    <span>7 CHAPTERS · 13 PAGES</span>
+  </footer>
+</article>
+
+<script defer src="https://fastly.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://fastly.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 <script>
   (function () {
+    var cover = document.getElementById('cover');
+    var doc = document.getElementById('doc');
     var orb = document.getElementById('orb');
-    var reveal = document.getElementById('reveal');
-    var hint = document.getElementById('hint');
-    var open = false;
+    var back = document.getElementById('back');
 
-    function toggle() {
-      open = !open;
-      reveal.classList.toggle('is-open', open);
-      hint.classList.toggle('is-hidden', open);
-      hint.textContent = open ? '再点一下收起' : '点一下';
-      orb.classList.remove('is-on');
-      void orb.offsetWidth;
-      orb.classList.add('is-on');
-      orb.setAttribute('aria-expanded', String(open));
+    function openDoc(push) {
+      cover.classList.add('is-hidden');
+      doc.classList.add('is-open');
+      window.scrollTo(0, 0);
+      if (push && location.hash !== '#notes') {
+        history.pushState({ view: 'notes' }, '', '#notes');
+      }
+      renderMath();
     }
 
-    orb.addEventListener('click', toggle);
-    orb.setAttribute('aria-expanded', 'false');
+    function closeDoc() {
+      doc.classList.remove('is-open');
+      cover.classList.remove('is-hidden');
+      window.scrollTo(0, 0);
+      if (location.hash === '#notes') {
+        history.pushState({ view: 'cover' }, '', location.pathname + location.search);
+      }
+    }
+
+    function renderMath() {
+      if (!window.renderMathInElement) return;
+      window.renderMathInElement(doc, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '\\(', right: '\\)', display: false }
+        ],
+        throwOnError: false
+      });
+    }
+
+    orb.addEventListener('click', function () { openDoc(true); });
+    back.addEventListener('click', closeDoc);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && doc.classList.contains('is-open')) closeDoc();
+    });
+
+    window.addEventListener('popstate', function () {
+      if (location.hash === '#notes') openDoc(false);
+      else closeDoc();
+    });
+
+    if (location.hash === '#notes') openDoc(false);
+    window.addEventListener('load', function () {
+      if (location.hash === '#notes') renderMath();
+    });
   })();
 </script>
 </body>
