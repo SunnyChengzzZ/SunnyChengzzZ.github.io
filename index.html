@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>耍起嘛</title>
+<meta name="description" content="点一下中间那个图标，看看会发生什么。">
+<meta name="theme-color" content="#FAF6F0">
+<meta property="og:title" content="耍起嘛">
+<meta property="og:description" content="点一下中间那个图标，看看会发生什么。">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#FAF6F0;
+    --card:#FFFFFF;
+    --ink:#1E2126;
+    --muted:#8A8478;
+    --accent:#FF6A3D;
+    --accent-2:#FFB03A;
+    --line:#EFE7DA;
+    --shadow:0 18px 40px rgba(214,140,92,.18);
+    --r:28px;
+    --t:200ms;
+    --ease:cubic-bezier(.2,.8,.2,1);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(900px 520px at 50% -10%, #FFE9D6 0%, rgba(255,233,214,0) 65%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px 20px calc(32px + env(safe-area-inset-bottom));
+  }
+  .stage{
+    width:100%;
+    max-width:520px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--r);
+    box-shadow:var(--shadow);
+    padding:40px 28px 44px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .stage::after{
+    content:"";
+    position:absolute;
+    inset:auto -30% -60% -30%;
+    height:220px;
+    background:radial-gradient(closest-side, rgba(255,106,61,.10), rgba(255,106,61,0));
+    pointer-events:none;
+  }
+  .eyebrow{
+    margin:0 0 28px;
+    font-size:12px;
+    letter-spacing:.24em;
+    color:var(--muted);
+    text-transform:uppercase;
+  }
+  .orb{
+    width:124px;
+    height:124px;
+    margin:0 auto;
+    display:grid;
+    place-items:center;
+    border:0;
+    border-radius:50%;
+    cursor:pointer;
+    background:linear-gradient(145deg,var(--accent-2),var(--accent));
+    box-shadow:0 12px 26px rgba(255,106,61,.32), inset 0 1px 0 rgba(255,255,255,.5);
+    color:#fff;
+    transition:transform var(--t) var(--ease), box-shadow var(--t) var(--ease);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .orb:hover{transform:translateY(-4px) scale(1.03);box-shadow:0 18px 34px rgba(255,106,61,.38);}
+  .orb:active{transform:translateY(0) scale(.96);}
+  .orb:focus-visible{outline:3px solid rgba(255,106,61,.45);outline-offset:6px;}
+  .orb svg{width:52px;height:52px;display:block;}
+  .orb.is-on{animation:pulse 900ms var(--ease);}
+  @keyframes pulse{
+    0%{transform:scale(1);}
+    35%{transform:scale(1.12);}
+    70%{transform:scale(.97);}
+    100%{transform:scale(1);}
+  }
+  .hint{
+    margin:20px 0 0;
+    font-size:14px;
+    color:var(--muted);
+    transition:opacity var(--t) var(--ease);
+  }
+  .hint.is-hidden{opacity:0;}
+  .reveal{
+    margin-top:8px;
+    height:0;
+    opacity:0;
+    transform:translateY(10px) scale(.94);
+    transition:height 0s, opacity 260ms var(--ease), transform 260ms var(--ease);
+    pointer-events:none;
+  }
+  .reveal.is-open{
+    height:auto;
+    margin-top:26px;
+    opacity:1;
+    transform:translateY(0) scale(1);
+  }
+  .reveal span{
+    display:inline-block;
+    font-size:clamp(34px,9vw,52px);
+    font-weight:800;
+    letter-spacing:.04em;
+    background:linear-gradient(120deg,var(--accent),#E23E57);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .reveal.is-open span{animation:pop 420ms var(--ease);}
+  @keyframes pop{
+    0%{transform:scale(.82);opacity:.4;}
+    60%{transform:scale(1.06);opacity:1;}
+    100%{transform:scale(1);}
+  }
+  .foot{
+    margin:34px 0 0;
+    font-size:12px;
+    color:var(--muted);
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+  <main class="stage">
+    <p class="eyebrow">一个很小的页面</p>
+
+    <button class="orb" id="orb" type="button" aria-label="点我试试">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/>
+      </svg>
+    </button>
+
+    <p class="hint" id="hint">点一下</p>
+
+    <div class="reveal" id="reveal" aria-live="polite">
+      <span>耍起嘛！</span>
+    </div>
+
+    <p class="foot">就这些，没别的了</p>
+  </main>
+
+<script>
+  (function () {
+    var orb = document.getElementById('orb');
+    var reveal = document.getElementById('reveal');
+    var hint = document.getElementById('hint');
+    var open = false;
+
+    function toggle() {
+      open = !open;
+      reveal.classList.toggle('is-open', open);
+      hint.classList.toggle('is-hidden', open);
+      hint.textContent = open ? '再点一下收起' : '点一下';
+      orb.classList.remove('is-on');
+      void orb.offsetWidth;
+      orb.classList.add('is-on');
+      orb.setAttribute('aria-expanded', String(open));
+    }
+
+    orb.addEventListener('click', toggle);
+    orb.setAttribute('aria-expanded', 'false');
+  })();
+</script>
+</body>
+</html>
