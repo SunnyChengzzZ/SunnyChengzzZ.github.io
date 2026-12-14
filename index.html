@@ -9,6 +9,7 @@
 <meta property="og:title" content="微积分 · 核心公式与易错点">
 <meta property="og:description" content="一份按考试顺序重排的微积分公式清单：导数、极限、等价无穷小、积分表、变上限求导。">
 <link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@waline/client@3/dist/waline.css">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap">
 <style>
   :root{
@@ -24,6 +25,18 @@
     --sans:"Noto Sans SC","PingFang SC",system-ui,-apple-system,sans-serif;
     --mono:"DM Mono",ui-monospace,Consolas,monospace;
     --t:260ms cubic-bezier(.2,.8,.2,1);
+
+    /* Waline 主题变量 */
+    --waline-theme-color:#A63D22;
+    --waline-active-color:#C4553A;
+    --waline-color:#17161A;
+    --waline-bg-color:#FFFDFA;
+    --waline-bg-color-light:#F4F1EA;
+    --waline-border-color:#E7E2D8;
+    --waline-disable-bg-color:#F4F1EA;
+    --waline-info-bg-color:#FFFDFA;
+    --waline-info-color:#7C7568;
+    --waline-font-size:14px;
   }
   *{box-sizing:border-box;}
   html{scroll-behavior:smooth;}
@@ -38,6 +51,7 @@
     text-rendering:optimizeLegibility;
   }
   ::selection{background:var(--accent-soft);color:var(--accent);}
+  [hidden]{display:none !important;}
 
   /* ============ 视图一：封面 ============ */
   .cover{
@@ -55,15 +69,10 @@
     content:"";
     position:absolute;
     inset:0;
-    background:
-      radial-gradient(720px 380px at 50% 12%, rgba(166,61,34,.06), rgba(166,61,34,0) 70%);
+    background:radial-gradient(720px 380px at 50% 12%, rgba(166,61,34,.06), rgba(166,61,34,0) 70%);
     pointer-events:none;
   }
-  .cover-inner{
-    position:relative;
-    text-align:center;
-    max-width:440px;
-  }
+  .cover-inner{position:relative;text-align:center;max-width:440px;}
   .kicker{
     margin:0 0 14px;
     font-family:var(--mono);
@@ -80,12 +89,7 @@
     letter-spacing:.06em;
     line-height:1.5;
   }
-  .cover p.sub{
-    margin:12px 0 0;
-    font-size:13.5px;
-    color:var(--muted);
-    font-weight:300;
-  }
+  .cover p.sub{margin:12px 0 0;font-size:13.5px;color:var(--muted);font-weight:300;}
   .orb{
     position:relative;
     width:104px;height:104px;
@@ -93,9 +97,7 @@
     border:1px solid rgba(166,61,34,.22);
     border-radius:50%;
     background:linear-gradient(160deg,#FFFDFA,#F6EEE6);
-    box-shadow:
-      0 1px 0 rgba(255,255,255,.9) inset,
-      0 18px 34px -18px rgba(87,54,34,.35);
+    box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 18px 34px -18px rgba(87,54,34,.35);
     color:var(--accent);
     cursor:pointer;
     transition:transform var(--t), box-shadow var(--t), border-color var(--t);
@@ -114,12 +116,7 @@
   .orb:active{transform:translateY(0) scale(.97);}
   .orb:focus-visible{outline:2px solid var(--accent);outline-offset:10px;}
   .orb svg{width:34px;height:34px;}
-  .cover .hint{
-    margin:0;
-    font-size:12px;
-    letter-spacing:.22em;
-    color:var(--muted);
-  }
+  .cover .hint{margin:0;font-size:12px;letter-spacing:.22em;color:var(--muted);}
   .cover .foot{
     position:absolute;
     bottom:calc(26px + env(safe-area-inset-bottom));
@@ -129,14 +126,14 @@
     color:#B3AB9D;
   }
 
-  /* ============ 视图二：正文 ============ */
-  .doc{
+  /* ============ 视图二 / 三：正文与留言板 ============ */
+  .view{
     max-width:760px;
     margin:0 auto;
     padding:0 22px calc(90px + env(safe-area-inset-bottom));
     display:none;
   }
-  .doc.is-open{display:block;}
+  .view.is-open{display:block;}
   .cover.is-hidden{display:none;}
 
   .topbar{
@@ -153,20 +150,27 @@
     border-bottom:1px solid var(--line);
   }
   .back{
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    border:0;
-    background:none;
-    padding:6px 2px;
-    font-family:var(--sans);
-    font-size:13px;
-    color:var(--ink-2);
-    cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;
+    border:0;background:none;padding:6px 2px;
+    font-family:var(--sans);font-size:13px;color:var(--ink-2);cursor:pointer;
   }
   .back span{color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.2em;}
   .back:hover{color:var(--accent);}
+  .topbar-right{display:flex;align-items:center;gap:14px;}
   .topbar .stamp{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.14em;}
+  .board-link{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:6px 13px;
+    font-size:12.5px;
+    color:var(--accent);
+    background:var(--accent-soft);
+    border:1px solid rgba(166,61,34,.16);
+    border-radius:999px;
+    text-decoration:none;
+    transition:all var(--t);
+    white-space:nowrap;
+  }
+  .board-link:hover{background:#F1DBD1;border-color:rgba(166,61,34,.32);}
 
   header.hero{padding:56px 0 8px;}
   header.hero .kicker{margin-bottom:18px;}
@@ -178,10 +182,7 @@
     line-height:1.35;
     letter-spacing:.02em;
   }
-  header.hero h1 em{
-    font-style:normal;
-    color:var(--accent);
-  }
+  header.hero h1 em{font-style:normal;color:var(--accent);}
   header.hero .lede{
     margin:18px 0 0;
     font-size:14.5px;
@@ -190,203 +191,130 @@
     max-width:58ch;
   }
   .meta{
-    display:flex;
-    flex-wrap:wrap;
-    gap:10px 22px;
-    margin:22px 0 0;
-    padding:0;
-    list-style:none;
-    font-family:var(--mono);
-    font-size:11.5px;
-    letter-spacing:.1em;
-    color:var(--muted);
+    display:flex;flex-wrap:wrap;gap:10px 22px;
+    margin:22px 0 0;padding:0;list-style:none;
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--muted);
   }
   .meta li{display:flex;align-items:center;gap:7px;}
   .meta li::before{content:"";width:5px;height:5px;border-radius:50%;background:#D8CFC0;}
 
   nav.toc{
-    margin:34px 0 0;
-    padding:18px 0 0;
+    margin:34px 0 0;padding:18px 0 0;
     border-top:1px solid var(--line);
-    display:flex;
-    flex-wrap:wrap;
-    gap:8px;
+    display:flex;flex-wrap:wrap;gap:8px;
   }
   nav.toc a{
-    font-size:12.5px;
-    letter-spacing:.02em;
-    color:var(--ink-2);
-    text-decoration:none;
-    padding:7px 13px;
-    border:1px solid var(--line);
-    border-radius:999px;
-    background:#FFFDFA;
-    transition:all var(--t);
-    white-space:nowrap;
+    font-size:12.5px;letter-spacing:.02em;color:var(--ink-2);text-decoration:none;
+    padding:7px 13px;border:1px solid var(--line);border-radius:999px;
+    background:#FFFDFA;transition:all var(--t);white-space:nowrap;
   }
   nav.toc a:hover{border-color:rgba(166,61,34,.4);color:var(--accent);background:var(--accent-soft);}
 
-  section.chapter{
-    margin:64px 0 0;
-    scroll-margin-top:74px;
-  }
+  section.chapter{margin:64px 0 0;scroll-margin-top:74px;}
   .chapter-head{
-    display:flex;
-    align-items:baseline;
-    gap:14px;
-    padding-bottom:12px;
-    border-bottom:1px solid var(--ink);
+    display:flex;align-items:baseline;gap:14px;
+    padding-bottom:12px;border-bottom:1px solid var(--ink);
   }
   .chapter-head .no{
-    font-family:var(--mono);
-    font-size:12px;
-    letter-spacing:.12em;
-    color:var(--accent);
-    padding-top:2px;
+    font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--accent);padding-top:2px;
   }
   .chapter-head h2{
-    margin:0;
-    font-family:var(--serif);
-    font-weight:600;
-    font-size:20px;
-    letter-spacing:.04em;
+    margin:0;font-family:var(--serif);font-weight:600;font-size:20px;letter-spacing:.04em;
   }
   .chapter-head .en{
-    margin-left:auto;
-    font-family:var(--mono);
-    font-size:10.5px;
-    letter-spacing:.18em;
-    text-transform:uppercase;
-    color:#B3AB9D;
+    margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;
+    text-transform:uppercase;color:#B3AB9D;
   }
-  .chapter > p{
-    margin:18px 0 0;
-    font-size:14.5px;
-    font-weight:300;
-    color:var(--ink-2);
-  }
+  .chapter > p{margin:18px 0 0;font-size:14.5px;font-weight:300;color:var(--ink-2);}
 
-  .grid{
-    display:grid;
-    grid-template-columns:1fr;
-    gap:12px;
-    margin-top:22px;
-  }
-  @media (min-width:640px){
-    .grid.two{grid-template-columns:1fr 1fr;}
-  }
+  .grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px;}
+  @media (min-width:640px){ .grid.two{grid-template-columns:1fr 1fr;} }
   .row{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:14px;
-    padding:13px 16px;
-    background:#FFFDFA;
-    border:1px solid var(--line);
-    border-radius:12px;
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:13px 16px;background:#FFFDFA;border:1px solid var(--line);border-radius:12px;
     transition:border-color var(--t), background var(--t);
   }
   .row:hover{border-color:#DCD3C4;background:#FFFCF6;}
-  .row .label{
-    font-size:13px;
-    color:var(--muted);
-    white-space:nowrap;
-    flex-shrink:0;
-  }
+  .row .label{font-size:13px;color:var(--muted);white-space:nowrap;flex-shrink:0;}
   .row .fx{
-    font-size:15px;
-    color:var(--ink);
-    overflow-x:auto;
-    overflow-y:hidden;
-    scrollbar-width:none;
+    font-size:15px;color:var(--ink);
+    overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
   }
   .row .fx::-webkit-scrollbar{display:none;}
 
   .note{
-    margin:20px 0 0;
-    padding:16px 18px;
+    margin:20px 0 0;padding:16px 18px;
     border-left:2px solid var(--accent);
     background:linear-gradient(90deg,var(--accent-soft),rgba(246,233,226,.25));
     border-radius:0 10px 10px 0;
-    font-size:13.5px;
-    color:var(--ink-2);
+    font-size:13.5px;color:var(--ink-2);
   }
   .note b{color:var(--accent);font-weight:600;}
 
   .warn{
-    margin:22px 0 0;
-    padding:18px 20px;
-    border:1px solid #EADFD2;
-    background:#FFFCF7;
-    border-radius:14px;
+    margin:22px 0 0;padding:18px 20px;
+    border:1px solid #EADFD2;background:#FFFCF7;border-radius:14px;
   }
   .warn h3{
-    margin:0 0 10px;
-    font-family:var(--serif);
-    font-size:15px;
-    font-weight:600;
-    letter-spacing:.04em;
-    color:var(--accent);
+    margin:0 0 10px;font-family:var(--serif);font-size:15px;font-weight:600;
+    letter-spacing:.04em;color:var(--accent);
   }
   .warn ol{margin:0;padding-left:20px;font-size:13.5px;color:var(--ink-2);}
   .warn ol li{margin:6px 0;}
+  .warn code{
+    font-family:var(--mono);font-size:12px;
+    background:#F4F1EA;padding:1px 6px;border-radius:5px;color:var(--ink);
+  }
 
   .ladder{
-    margin-top:22px;
-    padding:20px 18px;
-    background:#FFFDFA;
-    border:1px solid var(--line);
-    border-radius:14px;
+    margin-top:22px;padding:20px 18px;
+    background:#FFFDFA;border:1px solid var(--line);border-radius:14px;
   }
-  .ladder .cap{
-    font-family:var(--mono);
-    font-size:10.5px;
-    letter-spacing:.2em;
-    color:var(--muted);
-    margin-bottom:12px;
-  }
-  .ladder .line{
-    display:flex;
-    flex-wrap:wrap;
-    align-items:center;
-    gap:6px 10px;
-    font-size:14px;
-    color:var(--ink);
-  }
+  .ladder .cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--muted);margin-bottom:12px;}
+  .ladder .line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;color:var(--ink);}
   .ladder .line + .line{margin-top:14px;}
   .ladder .lt{color:#B3AB9D;font-size:12px;}
 
-  .eg{
-    margin-top:22px;
-    padding:16px 18px;
-    background:var(--paper-2);
-    border-radius:12px;
-  }
+  .eg{margin-top:22px;padding:16px 18px;background:var(--paper-2);border-radius:12px;}
   .eg .tag{
-    display:inline-block;
-    font-family:var(--mono);
-    font-size:10.5px;
-    letter-spacing:.18em;
-    color:var(--muted);
-    margin-bottom:8px;
+    display:inline-block;font-family:var(--mono);font-size:10.5px;
+    letter-spacing:.18em;color:var(--muted);margin-bottom:8px;
   }
   .eg p{margin:6px 0;font-size:14px;}
 
+  /* 底部去留言板 */
+  .cta{
+    display:flex;align-items:center;justify-content:space-between;gap:18px;
+    margin-top:56px;padding:22px 24px;
+    border:1px solid var(--line);border-radius:16px;
+    background:linear-gradient(120deg,#FFFDFA,#F8F2EA);
+    text-decoration:none;color:var(--ink);
+    transition:border-color var(--t), transform var(--t);
+  }
+  .cta:hover{border-color:rgba(166,61,34,.35);transform:translateY(-2px);}
+  .cta .t{font-family:var(--serif);font-size:16px;font-weight:600;letter-spacing:.03em;}
+  .cta .d{font-size:12.5px;color:var(--muted);font-weight:300;margin-top:4px;}
+  .cta .arrow{color:var(--accent);font-size:18px;flex-shrink:0;}
+
   footer.end{
-    margin-top:72px;
-    padding-top:22px;
-    border-top:1px solid var(--line);
-    display:flex;
-    justify-content:space-between;
-    gap:16px;
-    flex-wrap:wrap;
-    font-family:var(--mono);
-    font-size:11px;
-    letter-spacing:.14em;
-    color:#B3AB9D;
+    margin-top:72px;padding-top:22px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:#B3AB9D;
   }
 
-  /* KaTeX 微调 */
+  /* 留言板 */
+  .board-wrap{margin-top:30px;}
+  .board-hint{
+    margin:0 0 22px;font-size:12.5px;color:var(--muted);
+    padding:12px 16px;border:1px dashed var(--line);border-radius:12px;
+  }
+  /* 访客只能留言，不显示回复/编辑入口 */
+  .wl-reply, .wl-edit, .wl-delete{display:none !important;}
+  #waline{min-height:120px;}
+  .wl-panel{margin:0 !important;border-radius:14px !important;}
+  .wl-editor{min-height:96px !important;}
+  .wl-btn.primary{background:var(--accent) !important;border-color:var(--accent) !important;}
+
   .katex{font-size:1.02em;}
   .katex-display{margin:.35em 0;}
 
@@ -418,10 +346,13 @@
 </div>
 
 <!-- ============ 正文 ============ -->
-<article class="doc" id="doc">
+<article class="view" id="doc">
   <div class="topbar">
-    <button class="back" id="back" type="button">← 返回<span>ESC</span></button>
-    <span class="stamp">2026 / 10 / 26</span>
+    <button class="back" type="button" data-go="cover">← 返回</button>
+    <div class="topbar-right">
+      <a class="board-link" href="#board">留言板 →</a>
+      <span class="stamp">2026 / 10 / 26</span>
+    </div>
   </div>
 
   <header class="hero">
@@ -673,10 +604,51 @@
     </div>
   </section>
 
+  <a class="cta" href="#board">
+    <span>
+      <span class="t">有想法？去留言板说</span>
+      <span class="d">不用注册，写下就行；回复我来。</span>
+    </span>
+    <span class="arrow">→</span>
+  </a>
+
   <footer class="end">
     <span>整理自 2026.10.26 手写笔记</span>
     <span>7 CHAPTERS · 13 PAGES</span>
   </footer>
+</article>
+
+<!-- ============ 留言板 ============ -->
+<article class="view" id="boardView">
+  <div class="topbar">
+    <button class="back" type="button" data-go="doc">← 返回笔记</button>
+    <div class="topbar-right">
+      <span class="stamp">GUESTBOOK</span>
+    </div>
+  </div>
+
+  <header class="hero">
+    <p class="kicker">Guestbook</p>
+    <h1>留 言 板</h1>
+    <p class="lede">随便说点什么。留言不用注册；回复只有我能写。</p>
+  </header>
+
+  <div class="board-wrap">
+    <p class="board-hint">留言会显示昵称和内容，公开可见。不需要登录，填个名字就能发。</p>
+
+    <div id="waline"></div>
+
+    <div class="warn" id="setupNote" hidden>
+      <h3>还差一步：连接留言服务</h3>
+      <ol>
+        <li>去 LeanCloud 国际版创建应用，记下 <code>AppID</code>、<code>AppKey</code>、<code>MasterKey</code>。</li>
+        <li>在 Vercel 一键部署 Waline 服务端，把上面三个值填进环境变量。</li>
+        <li>部署完得到一个 <code>https://xxx.vercel.app</code> 地址。</li>
+        <li>打开 <code>该地址/ui</code> 注册第一个账号 —— 这个账号就是管理员，只有它能回复。</li>
+        <li>把地址填进 <code>assets/config.js</code> 里的 <code>WALINE_SERVER_URL</code>，刷新即可。</li>
+      </ol>
+    </div>
+  </div>
 </article>
 
 <script defer src="https://fastly.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
@@ -685,26 +657,29 @@
   (function () {
     var cover = document.getElementById('cover');
     var doc = document.getElementById('doc');
+    var boardView = document.getElementById('boardView');
     var orb = document.getElementById('orb');
-    var back = document.getElementById('back');
 
-    function openDoc(push) {
-      cover.classList.add('is-hidden');
-      doc.classList.add('is-open');
+    function show(view) {
+      cover.classList.toggle('is-hidden', view !== 'cover');
+      doc.classList.toggle('is-open', view === 'doc');
+      boardView.classList.toggle('is-open', view === 'board');
       window.scrollTo(0, 0);
-      if (push && location.hash !== '#notes') {
-        history.pushState({ view: 'notes' }, '', '#notes');
-      }
-      renderMath();
+      if (view === 'doc') renderMath();
+      if (view === 'board') window.dispatchEvent(new Event('board:open'));
     }
 
-    function closeDoc() {
-      doc.classList.remove('is-open');
-      cover.classList.remove('is-hidden');
-      window.scrollTo(0, 0);
-      if (location.hash === '#notes') {
-        history.pushState({ view: 'cover' }, '', location.pathname + location.search);
-      }
+    function route(push) {
+      var v = location.hash === '#notes' ? 'doc' : (location.hash === '#board' ? 'board' : 'cover');
+      if (push) history.pushState({ view: v }, '', location.hash || location.pathname + location.search);
+      show(v);
+      return v;
+    }
+
+    function go(hash) {
+      if (location.hash === hash) { show(hash === '#board' ? 'board' : (hash === '#notes' ? 'doc' : 'cover')); return; }
+      history.pushState({ hash: hash }, '', hash);
+      route(false);
     }
 
     function renderMath() {
@@ -718,23 +693,69 @@
       });
     }
 
-    orb.addEventListener('click', function () { openDoc(true); });
-    back.addEventListener('click', closeDoc);
+    orb.addEventListener('click', function () { go('#notes'); });
+
+    document.querySelectorAll('[data-go]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = btn.getAttribute('data-go');
+        go(target === 'doc' ? '#notes' : '');
+      });
+    });
+
+    document.querySelectorAll('a[href="#board"]').forEach(function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); go('#board'); });
+    });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && doc.classList.contains('is-open')) closeDoc();
+      if (e.key !== 'Escape') return;
+      if (location.hash === '#board') go('#notes');
+      else if (location.hash === '#notes') go('');
     });
 
-    window.addEventListener('popstate', function () {
-      if (location.hash === '#notes') openDoc(false);
-      else closeDoc();
-    });
+    window.addEventListener('popstate', function () { route(false); });
+    window.addEventListener('load', function () { if (location.hash === '#notes') renderMath(); });
 
-    if (location.hash === '#notes') openDoc(false);
-    window.addEventListener('load', function () {
-      if (location.hash === '#notes') renderMath();
-    });
+    route(false);
   })();
+</script>
+
+<script src="./assets/config.js"></script>
+<script type="module">
+  // 服务地址统一在 assets/config.js 里改，只动那一行
+  const WALINE_SERVER_URL = (window.WALINE_SERVER_URL || '').trim();
+
+  const mount = document.getElementById('waline');
+  const setupNote = document.getElementById('setupNote');
+  let inited = false;
+
+  async function initWaline() {
+    if (inited) return;
+    if (!WALINE_SERVER_URL) { setupNote.hidden = false; return; }
+    try {
+      const { init } = await import('https://fastly.jsdelivr.net/npm/@waline/client@3/dist/waline.js');
+      init({
+        el: '#waline',
+        serverURL: WALINE_SERVER_URL,
+        lang: 'zh-CN',
+        login: 'disable',
+        meta: ['nick'],
+        requiredMeta: ['nick'],
+        pageview: false,
+        comment: false,
+        locale: {
+          placeholder: '随便说点什么…（昵称随便填）',
+          sofa: '还没有人留言，你是第一个。'
+        }
+      });
+      inited = true;
+      setupNote.hidden = true;
+    } catch (err) {
+      mount.textContent = '留言板加载失败，刷新页面试试。';
+    }
+  }
+
+  window.addEventListener('board:open', initWaline);
+  if (location.hash === '#board') initWaline();
 </script>
 </body>
 </html>
