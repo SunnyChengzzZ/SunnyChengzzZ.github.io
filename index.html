@@ -380,9 +380,34 @@
       if (view === 'doc') requestAnimationFrame(renderMath);
     }
 
+    var chapterRe = /^#[\w-]+$/;
+    var pendingAnchor = null;
+
+    function chapterEl(hash) {
+      if (!hash || hash === '#notes' || hash === '#board' || !chapterRe.test(hash)) return null;
+      try {
+        var el = document.querySelector(hash);
+        return el && el.closest('#doc') ? el : null;
+      } catch (e) { return null; }
+    }
+
+    function scrollToChapter(hash) {
+      var el = chapterEl(hash);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     function route() {
-      var v = location.hash === '#notes' ? 'doc' : (location.hash === '#board' ? 'board' : 'cover');
-      show(v);
+      var h = location.hash;
+      if (h === '#board') { show('board'); return; }
+      if (h === '#notes' || chapterEl(h)) {
+        show('doc');
+        if (chapterEl(h)) {
+          pendingAnchor = h;
+          requestAnimationFrame(function () { scrollToChapter(h); });
+        }
+        return;
+      }
+      show('cover');
     }
 
     function go(hash) {
@@ -418,16 +443,52 @@
       a.addEventListener('click', function (e) { e.preventDefault(); go('#board'); });
     });
 
+    // 目录：不切换页面，只把右侧正文滚到对应章节
+    var tocLinks = Array.prototype.slice.call(document.querySelectorAll('nav.toc a[href^="#"]'));
+    function setActive(hash) {
+      tocLinks.forEach(function (a) {
+        a.classList.toggle('is-active', a.getAttribute('href') === hash);
+      });
+    }
+    tocLinks.forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        var hash = a.getAttribute('href');
+        if (!doc.classList.contains('is-open')) show('doc');
+        if (location.hash !== hash) history.pushState(null, '', hash);
+        pendingAnchor = hash;
+        scrollToChapter(hash);
+        setActive(hash);
+      });
+    });
+
+    // 滚动时自动高亮当前章节
+    if ('IntersectionObserver' in window) {
+      var spy = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) setActive('#' + en.target.id);
+        });
+      }, { rootMargin: '-80px 0px -72% 0px', threshold: 0 });
+      document.querySelectorAll('section.chapter[id]').forEach(function (s) { spy.observe(s); });
+    }
+
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
       if (location.hash === '#board') go('#notes');
-      else if (location.hash === '#notes') go('');
+      else if (doc.classList.contains('is-open')) go('');
     });
 
     window.addEventListener('hashchange', route);
     window.addEventListener('popstate', route);
     window.addEventListener('katex:ready', function () {
-      if (doc.classList.contains('is-open')) renderMath();
+      if (!doc.classList.contains('is-open')) return;
+      renderMath();
+      // 公式渲染会改变高度，渲染完成后再校准一次锚点位置
+      if (pendingAnchor) {
+        var h = pendingAnchor;
+        pendingAnchor = null;
+        setTimeout(function () { scrollToChapter(h); }, 80);
+      }
     });
 
     route();
