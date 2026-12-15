@@ -26,7 +26,11 @@ a{color:inherit}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:24px 0 14px}
 .top h1{font-size:19px;font-weight:600;margin:0;letter-spacing:.01em}
 .top h1 .sub{font-size:13px;font-weight:400;color:var(--muted);margin-left:10px}
-.side{text-align:right;white-space:nowrap}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;white-space:nowrap}
+.modes{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:9px;padding:2px;background:#fffdf8}
+.modes a{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 12px;border-radius:7px;font-size:12.5px;color:var(--muted);text-decoration:none}
+.modes a:hover{color:var(--ink)}
+.modes a.on{background:var(--ink);color:#fbf8f2}
 .score{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .score b{color:var(--ink);font-weight:600}
 .back{font-size:13px;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:3px;margin-top:4px}
@@ -162,6 +166,7 @@ body.hide-zh .sent .zh{display:none}
   <div class="top">
     <h1>四级听力精听<span class="sub">2026 年 6 月 · 第 1 套</span></h1>
     <div class="side">
+      <div class="modes"><a href="./exam.html">模拟</a><a class="on" href="./listening.html">精听</a></div>
       <div class="score"><b id="doneN">0</b> / 25 题</div>
       <a class="back" href="./index.html"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>返回</span></a>
     </div>
