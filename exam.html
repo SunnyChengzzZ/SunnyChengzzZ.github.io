@@ -43,7 +43,7 @@ a{color:inherit}
 .bar .fill{position:absolute;left:0;height:3px;background:var(--accent);border-radius:2px}
 .bar .knob{display:none}
 .times{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:-2px}
-.ctrl{display:flex;align-items:center;gap:10px;margin-top:8px}
+.ctrl{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
 .btn{
   border:1px solid var(--line);background:#fffdf8;color:var(--ink);
   height:36px;border-radius:8px;padding:0 14px;font-size:13px;cursor:pointer;
@@ -53,6 +53,9 @@ a{color:inherit}
 .btn:hover{border-color:#c9bda9}
 .btn.primary{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
 #play{min-width:92px;white-space:nowrap;flex:0 0 auto}
+.btn.danger{color:var(--accent);border-color:rgba(158,58,32,.5);background:#fffdf8;white-space:nowrap;flex:0 0 auto}
+.btn.danger:hover{border-color:var(--accent);background:rgba(158,58,32,.07)}
+.btn.danger[hidden]{display:none}
 .hint{font-size:11.5px;color:var(--faint);margin-left:2px;line-height:1.45}
 .btn[disabled]{cursor:default;opacity:.72}
 .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fbf8f2;animation:pulse 1.4s ease-in-out infinite}
@@ -71,6 +74,7 @@ a{color:inherit}
 .modal li .mk{flex:0 0 auto;color:var(--accent);font-weight:600;min-width:14px}
 .modal li.warn .mk{color:var(--accent)}
 .modal p{margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
+.modal p.bye{margin-top:12px;font-size:14px;color:var(--accent);font-weight:600}
 .m-acts{display:flex;gap:9px;justify-content:flex-end;margin-top:18px}
 .m-acts .btn{height:38px;padding:0 16px}
 
@@ -145,6 +149,7 @@ a{color:inherit}
     <div class="times"><span id="tCur">00:00</span><span id="tDur">18:21</span></div>
     <div class="ctrl">
       <button class="btn primary" id="play" aria-label="开始听力"></button>
+      <button class="btn danger" id="abort" hidden>终止听力</button>
       <span class="hint" id="hint"></span>
     </div>
     <div class="locknote"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span>进度条已锁定：不能拖动、不能快进或回拉</span></div>
@@ -188,6 +193,7 @@ let phase = 'idle';       // idle 未开始 | playing 播放中 | ended 已播�
 let lastT = 0;
 
 const playBtn = document.getElementById('play');
+const abortBtn = document.getElementById('abort');
 const hint = document.getElementById('hint');
 const bar = document.getElementById('bar');
 const I = { play:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>' };
@@ -206,6 +212,7 @@ function setBtn(){
     playBtn.innerHTML = '<span>已播完</span>';
     playBtn.setAttribute('aria-label', '听力已播完');
   }
+  abortBtn.hidden = (phase !== 'playing');
 }
 setBtn();
 hint.textContent = '点击“开始听力”：确认后整段连播，不能暂停，也不能拖动进度条';
@@ -305,13 +312,39 @@ playBtn.onclick = () => {
       '<li><span class="mk">1</span><span>我在安静的环境里，耳机已戴好、音量已调合适。</span></li>' +
       '<li class="warn"><span class="mk">2</span><span>点击确认后<b>立刻开始播放</b>，中途<b>不能暂停</b>。</span></li>' +
       '<li class="warn"><span class="mk">3</span><span>进度条已锁定：<b>不能拖动，也不能快进或回拉</b>。</span></li>' +
-      '<li><span class="mk">4</span><span>中途想停下，只能点“从头重做”——会清空已选的答案，从第 1 秒重新开始。</span></li>' +
+      '<li><span class="mk">4</span><span>中途反悔了，可以点旁边出现的“终止听力”立刻停下——会清空本次作答，回到未开始的状态。</span></li>' +
       '</ul>',
     cancel: '还没准备好',
     ok: '我确认，开始播放',
     onOk: beginPlay
   });
 };
+
+/* ---------- 终止听力 ---------- */
+abortBtn.onclick = () => {
+  if (phase !== 'playing') return;
+  openModal({
+    title: '要终止本次听力吗？',
+    body: '<p>终止后会<b>立刻停止播放</b>，进度回到 0:00，<b>本次已选的答案也会清空</b>。</p>' +
+          '<p>想再听，需要重新点“开始听力”并再确认一次。</p>' +
+          '<p class="bye">下次记得准备好哦～</p>',
+    cancel: '继续听',
+    ok: '确认终止',
+    onOk: terminateListening
+  });
+};
+
+function terminateListening(){
+  phase = 'idle';
+  try { A.pause(); A.currentTime = 0; } catch(e) {}
+  lastT = 0;
+  draw();
+  clearAnswers();
+  setBtn();
+  hint.textContent = '点击“开始听力”：确认后整段连播，不能暂停，也不能拖动进度条';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast('已终止 · 下次记得准备好哦～');
+}
 
 window.addEventListener('beforeunload', ev => {
   if (phase === 'playing') { ev.preventDefault(); ev.returnValue = ''; }
