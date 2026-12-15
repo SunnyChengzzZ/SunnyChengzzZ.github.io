@@ -8,13 +8,38 @@
 <meta name="theme-color" content="#FBFAF7">
 <meta property="og:title" content="微积分 · 核心公式与易错点">
 <meta property="og:description" content="一份按考试顺序重排的微积分公式清单：导数、极限、等价无穷小、积分表、变上限求导。">
-<link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script>
+  (function () {
+    var urls = [
+      'https://cdn.bootcdn.net/ajax/libs/KaTeX/0.16.9/katex.min.css',
+      'https://lib.baomitu.com/KaTeX/0.16.9/katex.min.css',
+      'https://fastly.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css'
+    ];
+    var i = 0;
+    (function next() {
+      if (i >= urls.length) return;
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = urls[i++];
+      l.onerror = next;
+      document.head.appendChild(l);
+    })();
+  })();
+</script>
 <link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@waline/client@3/dist/waline.css">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="./assets/theme.css">
+<style>
+  /* 窄屏：日期让位，公式行改为上下排 */
+  @media (max-width:480px){
+    .topbar .stamp{display:none;}
+    .row{flex-direction:column;align-items:flex-start;gap:2px;}
+    .row .label{font-size:11.5px;}
+  }
+</style>
 </head>
 <body>
-<a class="skip" href="#doc">跳到正文</a>
+<a class="skip" href="#notes">跳到正文</a>
 
 <!-- ============ 封面 ============ -->
 <div class="cover" id="cover">
@@ -314,11 +339,39 @@
   </div>
 </article>
 
-<script defer src="https://fastly.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-<script defer src="https://fastly.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script>
+  (function () {
+    var pairs = [
+      ['https://cdn.bootcdn.net/ajax/libs/KaTeX/0.16.9/katex.min.js',
+       'https://cdn.bootcdn.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js'],
+      ['https://lib.baomitu.com/KaTeX/0.16.9/katex.min.js',
+       'https://lib.baomitu.com/KaTeX/0.16.9/contrib/auto-render.min.js'],
+      ['https://fastly.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js',
+       'https://fastly.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js']
+    ];
+    var i = 0;
+    function load(src) {
+      return new Promise(function (resolve, reject) {
+        var el = document.createElement('script');
+        el.src = src;
+        el.onload = resolve;
+        el.onerror = reject;
+        document.head.appendChild(el);
+      });
+    }
+    (function tryNext() {
+      if (i >= pairs.length) return;
+      var p = pairs[i++];
+      load(p[0]).then(function () { return load(p[1]); })
+        .then(function () { window.dispatchEvent(new Event('katex:ready')); })
+        .catch(tryNext);
+    })();
+  })();
+</script>
 <script>
   (function () {
     var cover = document.getElementById('cover');
+    var orb = document.getElementById('orb');
     var doc = document.getElementById('doc');
     var boardView = document.getElementById('boardView');
 
@@ -328,9 +381,10 @@
       boardView.classList.toggle('is-open', view === 'board');
       if (view === 'cover') { window.scrollTo(0, 0); }
       if (view === 'board') window.dispatchEvent(new Event('board:open'));
+      if (view === 'doc') requestAnimationFrame(renderMath);
     }
 
-    function route(push) {
+    function route() {
       var v = location.hash === '#notes' ? 'doc' : (location.hash === '#board' ? 'board' : 'cover');
       show(v);
     }
@@ -374,10 +428,13 @@
       else if (location.hash === '#notes') go('');
     });
 
-    window.addEventListener('popstate', function () { route(false); });
-    window.addEventListener('load', function () { if (location.hash === '#notes') renderMath(); });
+    window.addEventListener('hashchange', route);
+    window.addEventListener('popstate', route);
+    window.addEventListener('katex:ready', function () {
+      if (doc.classList.contains('is-open')) renderMath();
+    });
 
-    route(false);
+    route();
   })();
 </script>
 
