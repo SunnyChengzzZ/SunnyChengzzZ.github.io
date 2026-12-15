@@ -15,51 +15,43 @@ body{
   background:var(--paper); color:var(--ink);
   font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   -webkit-font-smoothing:antialiased;
-  padding-bottom:60px;
+  padding-bottom:50px;
 }
-.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 26px}
 a{color:inherit}
 
 /* ---------- 顶部 ---------- */
-.top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:26px 0 18px;border-bottom:1px solid var(--line)}
-.top h1{font-size:19px;font-weight:600;margin:0;letter-spacing:.01em;line-height:1.35}
-.top .side{text-align:right;white-space:nowrap}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:24px 0 14px}
+.top h1{font-size:19px;font-weight:600;margin:0;letter-spacing:.01em}
+.top h1 .sub{font-size:13px;font-weight:400;color:var(--muted);margin-left:10px}
+.side{text-align:right;white-space:nowrap}
 .score{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .score b{color:var(--ink);font-weight:600}
 .back{font-size:13px;color:var(--muted);text-decoration:none;display:inline-block;margin-top:4px}
 .back:hover{color:var(--accent)}
 
-/* ---------- 首页卡片 ---------- */
-.lead{font-size:13px;color:var(--muted);line-height:1.7;margin:20px 0 16px}
-.cards{display:flex;flex-direction:column;gap:8px}
-.card{
-  display:flex;align-items:center;gap:14px;width:100%;text-align:left;
-  background:#fffdf8;border:1px solid var(--line);border-radius:10px;
-  padding:14px 16px;cursor:pointer;color:inherit;font:inherit;
+/* ---------- 分段切换 ---------- */
+.tabs{position:relative;display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px;border-bottom:1px solid var(--line);scrollbar-width:none;scroll-behavior:smooth}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;
+  border:1px solid var(--line);background:transparent;color:var(--muted);
+  height:34px;padding:0 13px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;
 }
-.card:hover{border-color:#cbbda8;background:#fffdf6}
-.card:hover .c-go{transform:translateX(2px);color:var(--accent)}
-.c-no{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;letter-spacing:.08em;padding-top:2px}
-.c-body{flex:1;min-width:0}
-.c-title{font-size:15.5px;font-weight:600;display:block}
-.c-meta{font-size:12px;color:var(--muted);margin-top:3px;display:block;font-variant-numeric:tabular-nums}
-.c-go{font-size:14px;color:var(--faint);transition:transform .15s,color .15s}
-.done-badge{font-size:11.5px;color:var(--ok);border:1px solid rgba(61,107,74,.3);background:rgba(61,107,74,.06);border-radius:999px;padding:1px 8px;margin-left:8px}
-
-/* ---------- 段内页 ---------- */
-.backlink{background:none;border:none;padding:16px 0 0;font-size:13px;color:var(--muted);cursor:pointer;font-family:inherit}
-.backlink:hover{color:var(--accent)}
-.seg-head{padding:10px 0 16px;border-bottom:1px solid var(--line);margin-bottom:18px}
-.seg-head .k{font-size:12px;color:var(--faint);letter-spacing:.08em;font-variant-numeric:tabular-nums}
-.seg-head h2{font-size:19px;margin:4px 0 3px;font-weight:600}
-.seg-head .m{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tab:hover{color:var(--ink);border-color:#c9bda9}
+.tab .n{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+.tab.on .n{color:rgba(251,248,242,.6)}
+.tab .dot{width:5px;height:5px;border-radius:50%;background:var(--ok);display:none}
+.tab.has-answer .dot{display:inline-block}
+.tab.on .dot{background:#9ed4ae}
 
 /* ---------- 播放器 ---------- */
-.player{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding:10px 0 11px;margin:0 0 20px}
+.player{position:sticky;top:0;z-index:20;background:var(--paper);padding:10px 0 11px;border-bottom:1px solid var(--line);margin-bottom:20px}
 .bar{position:relative;height:24px;cursor:pointer;display:flex;align-items:center}
 .bar .track{position:absolute;left:0;right:0;height:3px;background:#e6ded0;border-radius:2px}
-.bar .fill{position:absolute;left:0;height:3px;background:var(--accent);border-radius:2px}
 .bar .segzone{position:absolute;top:6px;height:9px;background:rgba(158,58,32,.16);border-radius:2px}
+.bar .fill{position:absolute;left:0;height:3px;background:var(--accent);border-radius:2px}
 .bar .knob{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-left:-4px;opacity:0;transition:opacity .15s}
 .bar:hover .knob{opacity:1}
 .times{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:-3px}
@@ -67,17 +59,17 @@ a{color:inherit}
 .ctrl{display:flex;align-items:center;gap:9px;margin-top:8px;flex-wrap:wrap}
 .btn{
   border:1px solid var(--line);background:#fffdf8;color:var(--ink);
-  height:34px;border-radius:8px;padding:0 13px;font-size:13px;cursor:pointer;
+  height:33px;border-radius:8px;padding:0 13px;font-size:13px;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;
 }
 .btn:hover{border-color:#c9bda9}
-.btn.icon{width:34px;padding:0;font-size:15px}
+.btn.icon{width:33px;padding:0;font-size:15px}
 .btn.primary{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
-#play{min-width:76px}
+#play{min-width:74px}
 .btn.on{background:rgba(158,58,32,.08);border-color:var(--accent);color:var(--accent)}
 .spacer{flex:1}
 
-.rates{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap}
+.rates{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .rates .lab{font-size:11.5px;color:var(--faint);margin-right:2px}
 .rate{
   border:1px solid var(--line);background:transparent;color:var(--muted);
@@ -87,108 +79,106 @@ a{color:inherit}
 .rate:hover{border-color:#c9bda9;color:var(--ink)}
 .rate.on{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
 
+/* ---------- 两栏 ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:38px;align-items:start;padding-bottom:30px}
+.col-head{display:flex;align-items:baseline;gap:9px;padding-bottom:9px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.col-head h2{font-size:13px;font-weight:600;margin:0;color:var(--muted);letter-spacing:.05em}
+.col-head .m{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.col-head .spacer{flex:1}
+.mini{background:none;border:none;font-family:inherit;font-size:12px;color:var(--muted);cursor:pointer;padding:0}
+.mini:hover{color:var(--accent)}
+.mini.on{color:var(--accent)}
+
 /* ---------- 题目 ---------- */
-.qs{display:flex;flex-direction:column;gap:9px;margin-bottom:6px}
+.qs{display:flex;flex-direction:column;gap:9px}
 .q{border:1px solid var(--line);border-radius:10px;background:#fffdf8;padding:14px 15px 12px}
-.q-stem{font-size:15px;line-height:1.45;margin:0 0 2px;font-weight:500}
-.q-zh{font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 10px}
-.opt{display:flex;gap:9px;align-items:flex-start;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:14px;line-height:1.45;border:1px solid transparent}
+.q-stem{font-size:14.5px;line-height:1.45;margin:0 0 2px;font-weight:500}
+.q-zh{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 9px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:13.5px;line-height:1.45;border:1px solid transparent}
 .opt:hover{background:rgba(38,34,31,.035)}
 .opt.pick{border-color:#cdbfa9;background:rgba(38,34,31,.04)}
-.opt .k{color:var(--faint);font-weight:600;font-size:12.5px;padding-top:2px;min-width:12px}
+.opt .k{color:var(--faint);font-weight:600;font-size:12px;padding-top:2px;min-width:11px}
 .opt.right{background:rgba(61,107,74,.07);border-color:rgba(61,107,74,.35)}
 .opt.right .k{color:var(--ok)}
 .opt.wrong{background:rgba(158,58,32,.06);border-color:rgba(158,58,32,.3)}
 .opt.wrong .k{color:var(--accent)}
-.q-foot{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.q-foot{display:flex;align-items:center;gap:10px;margin-top:7px;font-size:12px;color:var(--muted)}
 .q-foot .res{margin-left:auto;font-variant-numeric:tabular-nums}
 .q-foot .res.ok{color:var(--ok)}
 .q-foot .res.no{color:var(--accent)}
+.q-foot .btn{height:29px;font-size:12px;padding:0 11px}
 
 /* ---------- 逐句 ---------- */
-.tool{display:flex;align-items:baseline;gap:10px;margin:24px 0 8px}
-.tool h3{font-size:13px;font-weight:600;margin:0;color:var(--muted);letter-spacing:.04em}
-.tool .count{font-size:11.5px;color:var(--faint)}
-.sent{display:grid;grid-template-columns:58px 1fr;gap:12px;padding:9px 10px 9px 8px;border-left:2px solid transparent;border-radius:0 8px 8px 0;cursor:pointer}
+.sent{display:grid;grid-template-columns:52px 1fr;gap:11px;padding:8px 9px 8px 7px;border-left:2px solid transparent;border-radius:0 8px 8px 0;cursor:pointer}
 .sent:hover{background:rgba(38,34,31,.03)}
 .sent.on{background:rgba(158,58,32,.055);border-left-color:var(--accent)}
-.sent .t{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;padding-top:3px}
-.sent .en{font-family:Georgia,"Times New Roman","Songti SC",serif;font-size:16px;line-height:1.55;letter-spacing:.01em}
-.sent .zh{font-size:13px;line-height:1.6;color:var(--muted);margin-top:3px}
+.sent .t{font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums;padding-top:4px}
+.sent .en{font-family:Georgia,"Times New Roman","Songti SC",serif;font-size:15.5px;line-height:1.55;letter-spacing:.01em}
+.sent .zh{font-size:12.5px;line-height:1.6;color:var(--muted);margin-top:3px}
 body.hide-zh .sent .zh{display:none}
 
-.pager{display:flex;gap:10px;margin:30px 0 0;padding-top:18px;border-top:1px solid var(--line)}
-.pager .btn{flex:1;justify-content:center;height:38px}
+.pager{display:flex;gap:10px;margin:24px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.pager .btn{flex:1;justify-content:center;height:36px}
 .pager .btn[disabled]{opacity:.35;cursor:default}
-.note{margin:26px 0 0;font-size:12px;line-height:1.7;color:var(--faint)}
 
+/* ---------- 窄屏：单栏 ---------- */
+@media(max-width:980px){
+  .wrap{padding:0 18px}
+  .grid{gap:22px}
+  .sent .en{font-size:15px}
+  .q-stem{font-size:14px}
+}
+@media(max-width:740px){
+  .grid{grid-template-columns:1fr;gap:26px}
+}
 @media(max-width:560px){
-  .wrap{padding:0 14px}
-  .top{padding:20px 0 14px}
+  .top{padding:18px 0 12px}
   .top h1{font-size:16px}
+  .top h1 .sub{display:block;margin:3px 0 0;font-size:12px}
   .score{font-size:11.5px}
-  .card{padding:12px 13px;gap:11px}
-  .c-title{font-size:14.5px}
-  .sent{grid-template-columns:46px 1fr;gap:9px}
-  .sent .en{font-size:15.5px}
-  .btn{height:32px;padding:0 11px;font-size:12.5px}
-  .btn.icon{width:32px}
-  #play{min-width:62px;padding:0 15px}
+  .tab{height:31px;padding:0 10px;font-size:12.5px}
+  .btn{height:31px;padding:0 10px;font-size:12.5px}
+  .btn.icon{width:31px}
+  #play{min-width:60px;padding:0 14px}
   .ctrl{gap:7px}
-  .rates{gap:5px}
   .rate{height:26px;padding:0 8px;font-size:11.5px}
+  .sent{grid-template-columns:44px 1fr;gap:8px}
+  .sent .en{font-size:15px}
   .q{padding:12px 12px 10px}
-  .q-stem{font-size:14.5px}
-  .opt{font-size:13.5px;padding:6px 4px}
-  .seg-head h2{font-size:17px}
+  .q-stem{font-size:14px}
+  .opt{font-size:13px;padding:6px 4px}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>四级听力精听 · 2026 年 6 月 第 1 套</h1>
+    <h1>四级听力精听<span class="sub">2026 年 6 月 · 第 1 套</span></h1>
     <div class="side">
       <div class="score"><b id="doneN">0</b> / 25 题</div>
       <a class="back" href="./index.html">← 返回</a>
     </div>
   </div>
 
-  <!-- 列表页 -->
-  <section id="home">
-    <p class="lead">8 段，每段独立一页：题目 + 逐句原文与译文。点进去从该段开头播，播到段尾自动停。</p>
-    <div class="cards" id="cards"></div>
-    <p class="note">音频来自 2026 年 6 月四级真题听力（压缩为 48 kbps 单声道）。题目、选项与答案取自官方真题及解析；逐句时间戳由语音识别自动对齐，个别专有名词可能有偏差。作答与进度只保存在本机浏览器。</p>
-  </section>
+  <nav class="tabs" id="tabs"></nav>
 
-  <!-- 段内页 -->
-  <section id="seg" hidden>
-    <button class="backlink" id="backHome">← 全部段落</button>
-    <div class="seg-head">
-      <span class="k" id="segK">01</span>
-      <h2 id="segTitle">News Report 1</h2>
-      <div class="m" id="segMeta"></div>
+  <div class="player">
+    <div class="bar" id="bar">
+      <div class="track"></div>
+      <div class="segzone" id="segzone"></div>
+      <div class="fill" id="fill"></div>
+      <div class="knob" id="knob"></div>
     </div>
+    <div class="times"><span id="tCur">00:00</span><span id="tDur">18:21</span></div>
 
-    <div class="player">
-      <div class="bar" id="bar">
-        <div class="track"></div>
-        <div class="segzone" id="segzone"></div>
-        <div class="fill" id="fill"></div>
-        <div class="knob" id="knob"></div>
-      </div>
-      <div class="times"><span id="tCur">00:00</span><span id="tDur">18:21</span></div>
-
-      <div class="ctrl">
-        <button class="btn icon" id="prev" title="上一句（←）">‹</button>
-        <button class="btn primary" id="play">播放</button>
-        <button class="btn icon" id="next" title="下一句（→）">›</button>
-        <button class="btn" id="loop" title="单句循环">单句循环</button>
-        <div class="spacer"></div>
-        <button class="btn" id="zhToggle" title="显示/隐藏译文">译文</button>
-      </div>
-
-      <div class="rates" id="rates">
+    <div class="ctrl">
+      <button class="btn icon" id="prev" title="上一句（←）">‹</button>
+      <button class="btn primary" id="play">播放</button>
+      <button class="btn icon" id="next" title="下一句（→）">›</button>
+      <button class="btn" id="loop" title="单句循环">单句循环</button>
+      <div class="spacer"></div>
+      <button class="btn on" id="zhToggle" title="显示 / 隐藏译文">译文</button>
+      <div class="rates">
         <span class="lab">倍速</span>
         <button class="rate" data-r="0.75">0.75×</button>
         <button class="rate on" data-r="1">1×</button>
@@ -196,17 +186,31 @@ body.hide-zh .sent .zh{display:none}
         <button class="rate" data-r="1.5">1.5×</button>
       </div>
     </div>
+  </div>
 
-    <div class="qs" id="qs"></div>
+  <main class="grid">
+    <section class="col-q">
+      <div class="col-head">
+        <h2>题目</h2>
+        <span class="m" id="qMeta"></span>
+      </div>
+      <div class="qs" id="qs"></div>
+    </section>
 
-    <div class="tool"><h3>逐句精听</h3><span class="count" id="sCount"></span></div>
-    <div id="sents"></div>
-
-    <div class="pager">
-      <button class="btn" id="pPrev">← 上一段</button>
-      <button class="btn" id="pNext">下一段 →</button>
-    </div>
-  </section>
+    <section class="col-s">
+      <div class="col-head">
+        <h2>听力原文</h2>
+        <span class="m" id="sCount"></span>
+        <span class="spacer"></span>
+        <button class="mini" id="zhToggle2">隐藏译文</button>
+      </div>
+      <div id="sents"></div>
+      <div class="pager">
+        <button class="btn" id="pPrev">← 上一段</button>
+        <button class="btn" id="pNext">下一段 →</button>
+      </div>
+    </section>
+  </main>
 </div>
 
 <script>
@@ -230,56 +234,40 @@ let loopOne = false;
 let rate = 1;
 let showZh = true;
 
-const CUR_N = ALL.findIndex(x => x.pi === 0 && x.si === 0);
-
 /* ---------- 进度存取 ---------- */
 const KEY = 'cet4-listen-' + D.id;
 let store = {};
 try { store = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){ store = {}; }
 function persist(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
-function answeredCount(){ return Object.keys(store).length; }
-function updateScore(){
-  document.getElementById('doneN').textContent = answeredCount();
-}
+function updateScore(){ document.getElementById('doneN').textContent = Object.keys(store).length; }
 
-/* ---------- 列表页 ---------- */
-function renderCards(){
-  const box = document.getElementById('cards');
+/* ---------- 分段切换 ---------- */
+function renderTabs(){
+  const box = document.getElementById('tabs');
   box.innerHTML = '';
   D.passages.forEach(p => {
-    const qn = p.questions.map(q=>q.no);
-    const qLabel = qn.length > 1 ? ('第 ' + qn[0] + '–' + qn[qn.length-1] + ' 题') : ('第 ' + qn[0] + ' 题');
-    const done = p.questions.filter(q => store[q.no]).length;
     const b = document.createElement('button');
-    b.className = 'card';
-    b.innerHTML =
-      '<span class="c-no">' + String(p.no).padStart(2,'0') + '</span>' +
-      '<span class="c-body">' +
-        '<span class="c-title">' + p.label + '</span>' +
-        '<span class="c-meta">' + p.section + ' · ' + tmm(Math.round(p.end-p.start)) + ' · ' + qLabel + ' · ' + p.sents.length + ' 句' +
-          (done ? '<span class="done-badge">已答 ' + done + '/' + p.questions.length + '</span>' : '') +
-        '</span>' +
-      '</span>' +
-      '<span class="c-go">→</span>';
+    b.className = 'tab' + (p.no === curSeg ? ' on' : '');
+    b.innerHTML = '<span class="n">' + String(p.no).padStart(2,'0') + '</span>' + p.label + '<span class="dot"></span>';
+    if (p.questions.some(q => store[q.no])) b.classList.add('has-answer');
     b.addEventListener('click', () => { location.hash = '#p' + p.no; });
     box.appendChild(b);
   });
+  const act = box.querySelector('.tab.on');
+  if (act) box.scrollLeft = Math.max(0, act.offsetLeft - (box.clientWidth - act.clientWidth) / 2);
 }
 
-/* ---------- 段内页渲染 ---------- */
-let segCache = { no: 0 };
+/* ---------- 段内容 ---------- */
+let segNo = 0;
 
 function buildSeg(no){
   const p = D.passages[no - 1];
-  segCache = { no };
+  segNo = no;
 
-  document.getElementById('segK').textContent = String(p.no).padStart(2,'0') + ' / ' + D.passages.length;
-  document.getElementById('segTitle').textContent = p.label;
   const qn = p.questions.map(q=>q.no);
-  document.getElementById('segMeta').textContent =
-    p.section + ' · ' + tmm(Math.round(p.end-p.start)) + ' · ' +
-    (qn.length > 1 ? ('第 ' + qn[0] + '–' + qn[qn.length-1] + ' 题') : ('第 ' + qn[0] + ' 题')) +
-    ' · ' + p.sents.length + ' 句';
+  const qLabel = qn.length > 1 ? ('第 ' + qn[0] + '–' + qn[qn.length-1] + ' 题') : ('第 ' + qn[0] + ' 题');
+  document.getElementById('qMeta').textContent = p.section + ' · ' + tmm(Math.round(p.end-p.start)) + ' · ' + qLabel;
+  document.getElementById('sCount').textContent = p.sents.length + ' 句 · ' + tmm(Math.round(p.end-p.start));
 
   /* 题目 */
   const qs = document.getElementById('qs');
@@ -310,7 +298,7 @@ function buildSeg(no){
         el.querySelector('.res').textContent = '';
         el.dataset.pick = o.dataset.k;
         store[q.no] = o.dataset.k;
-        persist(); updateScore();
+        persist(); updateScore(); renderTabs();
       });
     });
     el.querySelector('[data-check]').addEventListener('click', () => {
@@ -330,7 +318,6 @@ function buildSeg(no){
   /* 逐句 */
   const sBox = document.getElementById('sents');
   sBox.innerHTML = '';
-  document.getElementById('sCount').textContent = p.sents.length + ' 句';
   p.sents.forEach((s, si) => {
     const gi = ALL.findIndex(x => x.pi === no-1 && x.si === si);
     const row = document.createElement('div');
@@ -342,20 +329,19 @@ function buildSeg(no){
     sBox.appendChild(row);
   });
 
-  /* 进度条高亮本段区间 */
+  /* 进度条标出本段 */
   const zone = document.getElementById('segzone');
   zone.style.left = (p.start / D.duration * 100) + '%';
   zone.style.width = ((p.end - p.start) / D.duration * 100) + '%';
 
-  /* 上下段 */
   document.getElementById('pPrev').disabled = (no === 1);
   document.getElementById('pNext').disabled = (no === D.passages.length);
 
-  document.body.classList.toggle('hide-zh', !showZh);
   cur = ALL.findIndex(x => x.pi === no-1);
   A.pause();
   try { A.currentTime = p.start; } catch(e){}
   paint(false);
+  renderTabs();
 }
 
 /* ---------- 播放控制 ---------- */
@@ -365,11 +351,13 @@ playBtn.onclick = toggle;
 A.addEventListener('play', () => { playBtn.textContent = '暂停'; });
 A.addEventListener('pause', () => { playBtn.textContent = '播放'; });
 
-const segOf = i => ALL[i].pi + 1;
-
+function segRange(no){
+  let lo = -1, hi = -1;
+  ALL.forEach((x,k) => { if (x.pi === no-1) { if (lo < 0) lo = k; hi = k; } });
+  return [lo, hi];
+}
 function seekTo(i, play){
-  const lo = ALL.findIndex(x => x.pi === segOf(i)-1);
-  const hi = ALL.map((x,k)=>x.pi===segOf(i)-1?k:-1).filter(k=>k>=0).pop();
+  const [lo, hi] = segRange(segNo);
   i = Math.max(lo, Math.min(hi, i));
   cur = i;
   A.currentTime = ALL[i].t;
@@ -382,11 +370,19 @@ document.getElementById('next').onclick = () => seekTo(cur+1, !A.paused);
 const loopBtn = document.getElementById('loop');
 loopBtn.onclick = () => { loopOne = !loopOne; loopBtn.classList.toggle('on', loopOne); };
 
-document.getElementById('zhToggle').onclick = e => {
-  showZh = !showZh;
+/* 译文开关（两处按钮同步） */
+function applyZh(){
   document.body.classList.toggle('hide-zh', !showZh);
-  e.currentTarget.classList.toggle('on', !showZh);
-};
+  const b1 = document.getElementById('zhToggle');
+  const b2 = document.getElementById('zhToggle2');
+  b1.classList.toggle('on', showZh);
+  b1.textContent = '译文';
+  b1.setAttribute('aria-pressed', showZh ? 'true' : 'false');
+  b2.textContent = showZh ? '隐藏译文' : '显示译文';
+  b2.classList.toggle('on', !showZh);
+}
+document.getElementById('zhToggle').onclick = () => { showZh = !showZh; applyZh(); };
+document.getElementById('zhToggle2').onclick = () => { showZh = !showZh; applyZh(); };
 
 document.querySelectorAll('.rate').forEach(b => {
   b.addEventListener('click', () => {
@@ -396,9 +392,8 @@ document.querySelectorAll('.rate').forEach(b => {
   });
 });
 
-document.getElementById('backHome').onclick = () => { history.pushState('', '', location.pathname); route(); };
-document.getElementById('pPrev').onclick = () => { location.hash = '#p' + (curSeg - 1); };
-document.getElementById('pNext').onclick = () => { location.hash = '#p' + (curSeg + 1); };
+document.getElementById('pPrev').onclick = () => { location.hash = '#p' + Math.max(1, segNo - 1); };
+document.getElementById('pNext').onclick = () => { location.hash = '#p' + Math.min(D.passages.length, segNo + 1); };
 
 /* ---------- 时间轴 ---------- */
 const bar = document.getElementById('bar');
@@ -432,7 +427,7 @@ function paint(allowScroll){
     hit.classList.add('on');
     if (allowScroll) {
       const rect = hit.getBoundingClientRect();
-      if (rect.top < 210 || rect.bottom > window.innerHeight - 40) {
+      if (rect.top < 190 || rect.bottom > window.innerHeight - 40) {
         hit.scrollIntoView({block:'center', behavior:'smooth'});
       }
     }
@@ -440,12 +435,12 @@ function paint(allowScroll){
 }
 A.addEventListener('timeupdate', () => {
   const t = A.currentTime;
-  const p = D.passages[segCache.no - 1];
+  const p = D.passages[segNo - 1];
   fill.style.width = (t / D.duration * 100) + '%';
   knob.style.left = (t / D.duration * 100) + '%';
   document.getElementById('tCur').textContent = tmm(t);
   const i = curIndex(t);
-  if (i !== cur && ALL[i] && ALL[i].pi === segCache.no - 1) { cur = i; paint(true); }
+  if (i !== cur && ALL[i] && ALL[i].pi === segNo - 1) { cur = i; paint(true); }
   if (loopOne) {
     const s = ALL[cur];
     if (s && t > s.e + 0.25) A.currentTime = s.t;
@@ -459,37 +454,26 @@ A.addEventListener('loadedmetadata', () => {
 });
 
 /* ---------- 路由 ---------- */
-const home = document.getElementById('home');
-const segView = document.getElementById('seg');
-
 function route(){
   const m = location.hash.match(/^#p(\d+)$/);
-  const no = m ? Math.min(D.passages.length, Math.max(1, +m[1])) : 0;
-  if (no) {
-    home.hidden = true; segView.hidden = false;
-    document.body.classList.remove('hide-zh');
-    curSeg = no;
-    buildSeg(no);
-    window.scrollTo(0, 0);
-  } else {
-    A.pause();
-    segView.hidden = true; home.hidden = false;
-    renderCards();
-    updateScore();
-    window.scrollTo(0, 0);
-  }
+  const no = m ? Math.min(D.passages.length, Math.max(1, +m[1])) : 1;
+  if (!m) history.replaceState('', '', '#p' + no);
+  curSeg = no;
+  buildSeg(no);
+  window.scrollTo({top:0, behavior:'auto'});
 }
 window.addEventListener('hashchange', route);
 
 /* ---------- 键盘 ---------- */
 document.addEventListener('keydown', e => {
-  if (segView.hidden) return;
+  if (e.target.tagName === 'INPUT') return;
   if (e.code === 'Space') { e.preventDefault(); toggle(); }
   if (e.code === 'ArrowLeft') seekTo(cur-1, !A.paused);
   if (e.code === 'ArrowRight') seekTo(cur+1, !A.paused);
 });
 
-document.body.classList.toggle('hide-zh', !showZh);
+applyZh();
+updateScore();
 route();
 </script>
 </body>
