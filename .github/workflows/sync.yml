@@ -1,0 +1,46 @@
+name: sync
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'sync.json'
+      - '.github/workflows/sync.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pull files listed in sync.json
+        run: |
+          set -e
+          jq -c '.files[]' sync.json | while read -r item; do
+            url=$(printf '%s' "$item" | jq -r '.url')
+            path=$(printf '%s' "$item" | jq -r '.path')
+            parent=$(dirname "$path")
+            [ "$parent" = "." ] || mkdir -p "$parent"
+            curl -sSL --retry 3 "$url" -o "$path"
+            echo "-> $path $(wc -c < "$path") bytes"
+          done
+
+      - name: Commit
+        run: |
+          git config user.name "sync-bot"
+          git config user.email "sync-bot@users.noreply.github.com"
+          git add -A
+          if git diff --staged --quiet; then
+            echo "no change"
+          else
+            git commit -m "sync: 更新 listening.html"
+            git push
+          fi
