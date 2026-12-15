@@ -136,9 +136,9 @@ body.hide-zh .sent .zh{display:none}
     <div class="times"><span id="tCur">00:00</span><span id="tDur">18:21</span></div>
 
     <div class="ctrl">
-      <button class="btn icon" id="prev" title="上一句（←）">↑</button>
+      <button class="btn icon" id="prev" title="上一句（←）">‹</button>
       <button class="btn primary" id="play" style="min-width:74px;justify-content:center">播放</button>
-      <button class="btn icon" id="next" title="下一句（→）">↓</button>
+      <button class="btn icon" id="next" title="下一句（→）">›</button>
       <button class="btn" id="loop" title="单句循环">单句循环</button>
       <div class="spacer"></div>
       <span class="pill" id="rateWrap">
@@ -279,7 +279,7 @@ function seekTo(i, play){
   cur = i;
   A.currentTime = ALL[i].t;
   if (play) A.play();
-  paint();
+  paint(true);
 }
 document.getElementById('prev').onclick = () => seekTo(cur-1, !A.paused);
 document.getElementById('next').onclick = () => seekTo(cur+1, !A.paused);
@@ -326,15 +326,17 @@ function currentIndex(t){
   }
   return ans;
 }
-function paint(){
+function paint(allowScroll){
   const rows = document.querySelectorAll('.sent');
   rows.forEach(r => r.classList.remove('on'));
   const hit = document.querySelector('.sent[data-i="' + cur + '"]');
   if (hit) {
     hit.classList.add('on');
-    const rect = hit.getBoundingClientRect();
-    if (rect.top < 190 || rect.bottom > window.innerHeight - 40) {
-      hit.scrollIntoView({block:'center', behavior:'smooth'});
+    if (allowScroll) {
+      const rect = hit.getBoundingClientRect();
+      if (rect.top < 190 || rect.bottom > window.innerHeight - 40) {
+        hit.scrollIntoView({block:'center', behavior:'smooth'});
+      }
     }
   }
   const f = ALL[cur];
@@ -352,7 +354,7 @@ A.addEventListener('timeupdate', () => {
   knob.style.left = (t / D.duration * 100) + '%';
   document.getElementById('tCur').textContent = fmt(t);
   const i = currentIndex(t);
-  if (i !== cur) { cur = i; paint(); }
+  if (i !== cur) { cur = i; paint(true); }
   if (loopOne) {
     const s = ALL[cur];
     if (s && t > s.e + 0.25) A.currentTime = s.t;
