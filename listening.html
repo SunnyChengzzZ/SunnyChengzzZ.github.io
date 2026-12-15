@@ -427,7 +427,7 @@ function curIndex(t){
 }
 function paint(allowScroll){
   document.querySelectorAll('.sent.on').forEach(r => r.classList.remove('on'));
-  const hit = document.querySelector('.sent[data-i="' + cur + '"]');
+  const hit = document.querySelector('.sent[data-i="' + cur + '"]') || document.querySelector('.sent');
   if (hit) {
     hit.classList.add('on');
     if (allowScroll) {
@@ -445,7 +445,7 @@ A.addEventListener('timeupdate', () => {
   knob.style.left = (t / D.duration * 100) + '%';
   document.getElementById('tCur').textContent = tmm(t);
   const i = curIndex(t);
-  if (i !== cur) { cur = i; paint(true); }
+  if (i !== cur && ALL[i] && ALL[i].pi === segCache.no - 1) { cur = i; paint(true); }
   if (loopOne) {
     const s = ALL[cur];
     if (s && t > s.e + 0.25) A.currentTime = s.t;
