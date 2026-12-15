@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>微积分 · 核心公式与易错点</title>
-<meta name="description" content="2026.10.26 手写笔记整理：导数速查、三角恒等、极限与等价无穷小、泰勒高阶等价、积分公式表、定积分性质与变上限求导。">
+<title>考试笔记 · 微积分 / 英语四六级</title>
+<meta name="description" content="两份考试笔记：微积分的导数、极限、积分与易错点；英语四六级的题型分值、时间分配与各模块得分顺序。">
 <meta name="theme-color" content="#FBFAF7">
-<meta property="og:title" content="微积分 · 核心公式与易错点">
-<meta property="og:description" content="一份按考试顺序重排的微积分公式清单：导数、极限、等价无穷小、积分表、变上限求导。">
+<meta property="og:title" content="考试笔记 · 微积分 / 英语四六级">
+<meta property="og:description" content="微积分核心公式与易错点，英语四六级题型地图与得分顺序。">
 <script>
   (function () {
     var urls = [
@@ -36,18 +36,34 @@
 <!-- ============ 封面 ============ -->
 <div class="cover" id="cover">
   <div class="cover-inner">
-    <h1>微积分<br>核心公式与易错点</h1>
-    <p class="sub">2026.10.26 · 13 页手写笔记</p>
+    <p class="cover-kicker">Exam Notes</p>
+    <h1>两份笔记<br>陪你过期末</h1>
+    <p class="sub">微积分 · 英语四六级</p>
   </div>
 
-  <button class="orb" id="orb" type="button" aria-label="打开笔记">
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M6 4.5h9.5A2.5 2.5 0 0 1 18 7v12.5H8.5A2.5 2.5 0 0 1 6 17V4.5Z" stroke="currentColor" stroke-width="1.3"/>
-      <path d="M9.5 9h5M9.5 12.5h5M9.5 16h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-    </svg>
-  </button>
+  <div class="entries">
+    <button class="entry" type="button" data-go="doc" aria-label="打开微积分笔记">
+      <span class="entry-icon" aria-hidden="true">∫</span>
+      <span class="entry-body">
+        <span class="entry-title">微积分</span>
+        <span class="entry-desc">核心公式与易错点</span>
+        <span class="entry-meta">7 章 · 40+ 公式</span>
+      </span>
+      <span class="entry-arrow" aria-hidden="true">→</span>
+    </button>
 
-  <p class="hint">点开图标开始阅读</p>
+    <button class="entry" type="button" data-go="cet" aria-label="打开英语四六级笔记">
+      <span class="entry-icon" aria-hidden="true">Aa</span>
+      <span class="entry-body">
+        <span class="entry-title">英语四六级</span>
+        <span class="entry-desc">题型地图与得分顺序</span>
+        <span class="entry-meta">6 章 · 710 分制</span>
+      </span>
+      <span class="entry-arrow" aria-hidden="true">→</span>
+    </button>
+  </div>
+
+  <p class="hint">选一份开始阅读</p>
 </div>
 
 <!-- ============ 正文 ============ -->
@@ -305,10 +321,195 @@
   </div>
 </article>
 
+<!-- ============ 英语四六级 ============ -->
+<article class="view" id="cetView">
+  <div class="topbar">
+    <button class="back" type="button" data-go="cover">← 返回</button>
+    <div class="topbar-right">
+      <a class="board-link" href="#board">留言板 →</a>
+      <span class="stamp">2026 / 12</span>
+    </div>
+  </div>
+
+  <div class="doc-layout">
+  <header class="hero">
+    <h1>英语四六级：<em>题型地图</em><br>与得分顺序</h1>
+    <p class="lede">710 分怎么分布、130 分钟怎么切、每个模块先做什么后做什么。先搞清规则，再谈背单词。</p>
+    <ul class="meta">
+      <li>6 个模块</li>
+      <li>710 分制</li>
+      <li>130 分钟</li>
+    </ul>
+  </header>
+
+  <nav class="toc" aria-label="目录">
+    <a href="#e1">分值结构</a>
+    <a href="#e2">时间分配</a>
+    <a href="#e3">听力</a>
+    <a href="#e4">阅读</a>
+    <a href="#e5">写作</a>
+    <a href="#e6">翻译</a>
+  </nav>
+
+  <div class="doc-main">
+  <section class="chapter" id="e1">
+    <div class="chapter-head">
+      <h2>分值结构</h2>
+    </div>
+    <p>四级和六级都是 <b>710 分制</b>，四个模块占比固定。先记住这张表，后面所有复习时间都按占比来分。</p>
+
+    <div class="table-wrap">
+      <table class="score">
+        <thead>
+          <tr><th>模块</th><th>内容（四级）</th><th>占比</th><th>分值</th><th>用时</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="name">写作</td><td>1 篇短文，命题作文</td><td class="num">15%</td><td class="num">106.5</td><td class="num">30 分钟</td></tr>
+          <tr><td class="name">听力</td><td>短篇新闻 7 题 + 长对话 8 题 + 听力篇章 10 题</td><td class="num">35%</td><td class="num">248.5</td><td class="num">约 25 分钟</td></tr>
+          <tr><td class="name">阅读</td><td>选词填空 10 题 + 长篇匹配 10 题 + 仔细阅读 10 题</td><td class="num">35%</td><td class="num">248.5</td><td class="num">40 分钟</td></tr>
+          <tr><td class="name">翻译</td><td>汉译英段落（文化、社会、经济类）</td><td class="num">15%</td><td class="num">106.5</td><td class="num">30 分钟</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td>合计</td><td>—</td><td class="num">100%</td><td class="num">710</td><td class="num">130 分钟</td></tr>
+        </tfoot>
+      </table>
+    </div>
+    <p class="table-hint">手机上左右滑动可看完整表格</p>
+
+    <div class="note">
+      <b>六级听力不一样</b>：长对话 8 题（8%）+ 听力篇章 7 题（7%）+ 讲座/讲话 10 题（20%）。没有短篇新闻，讲座部分一篇就顶四级两篇的分。
+    </div>
+
+    <div class="note">
+      <b>425 分</b>：官方不设“及格线”，但 425 是大家公认的通过线，也常被当作报考六级的门槛。想稳过，听力 + 阅读必须拿到 <b>300 分以上</b>。
+    </div>
+  </section>
+
+  <section class="chapter" id="e2">
+    <div class="chapter-head">
+      <h2>时间分配</h2>
+    </div>
+    <p>这场考试的顺序是固定的，<b>写作和听力不能回头</b>，所以时间策略比做题技巧更值钱。</p>
+
+    <div class="grid two">
+      <div class="row"><span class="label">第一步</span><span class="fx">先写作文，30 分钟一次成稿</span></div>
+      <div class="row"><span class="label">第二步</span><span class="fx">听力边听边涂卡，结束立刻收答题卡 1</span></div>
+      <div class="row"><span class="label">第三步</span><span class="fx">仔细阅读 25 分钟（占 20%，优先做）</span></div>
+      <div class="row"><span class="label">第四步</span><span class="fx">长篇匹配 15 分钟</span></div>
+      <div class="row"><span class="label">第五步</span><span class="fx">翻译 20 分钟</span></div>
+      <div class="row"><span class="label">最后</span><span class="fx">选词填空 10 分钟，做不完就蒙</span></div>
+    </div>
+
+    <div class="warn">
+      <h3><span class="flag">注意</span>三个不能踩的坑</h3>
+      <ol>
+        <li>写作期间不能翻后面的题，作文写不完没有第二次机会。</li>
+        <li>听力一结束就收答题卡 1，<b>不要在试题册上记答案最后再涂</b>。</li>
+        <li>选词填空 10 题只有 5%，每题 3.55 分，卡住就是亏，放最后做。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="chapter" id="e3">
+    <div class="chapter-head">
+      <h2>听力</h2>
+    </div>
+    <p>听力 35%，是唯一“过了就没法补”的模块。核心不是听懂每个词，而是<b>在正确的位置等答案</b>。</p>
+
+    <div class="grid two">
+      <div class="row"><span class="label">预读</span><span class="fx">播放前先把选项扫一遍，圈出人名、数字、动词</span></div>
+      <div class="row"><span class="label">定位</span><span class="fx">答案常出现在 but / however / actually 之后</span></div>
+      <div class="row"><span class="label">同义替换</span><span class="fx">听到原词反而要警惕，正确选项多半换了说法</span></div>
+      <div class="row"><span class="label">放弃</span><span class="fx">一题没跟上立刻跳到下一题，别回头</span></div>
+    </div>
+
+    <div class="note">
+      <b>精听怎么练</b>：一段真题音频听三遍 —— 第一遍做题，第二遍逐句听写关键词，第三遍对着原文标出“没听出来的音”。每天 20 分钟，两周就能明显感觉语速变慢。
+    </div>
+  </section>
+
+  <section class="chapter" id="e4">
+    <div class="chapter-head">
+      <h2>阅读</h2>
+    </div>
+    <p>阅读也是 35%，但它是<b>最可控</b>的一块：题型固定，方法固定，练得出来。</p>
+
+    <div class="grid two">
+      <div class="row"><span class="label">仔细阅读</span><span class="fx">先读题干圈关键词，再回原文定位，答案在定位句前后一句</span></div>
+      <div class="row"><span class="label">干扰项</span><span class="fx">must / never / all / only 这类绝对化表述，多半是错的</span></div>
+      <div class="row"><span class="label">长篇匹配</span><span class="fx">先扫题干里的专有名词和数字，再对段落首尾句</span></div>
+      <div class="row"><span class="label">选词填空</span><span class="fx">先判词性再选词，词性不对直接排除</span></div>
+    </div>
+
+    <div class="note">
+      <b>顺序就是分数</b>：仔细阅读 20% ＞ 长篇匹配 10% ＞ 选词填空 5%。时间不够时，宁可空着选词填空，也要把仔细阅读做完。
+    </div>
+  </section>
+
+  <section class="chapter" id="e5">
+    <div class="chapter-head">
+      <h2>写作</h2>
+    </div>
+    <p>30 分钟、106.5 分，是<b>投入产出比最高</b>的一项：结构对了，分数就稳了。</p>
+
+    <div class="grid two">
+      <div class="row"><span class="label">第一段</span><span class="fx">描述现象 / 引出观点，2–3 句</span></div>
+      <div class="row"><span class="label">第二段</span><span class="fx">两个理由，每个理由配一句例证</span></div>
+      <div class="row"><span class="label">第三段</span><span class="fx">总结 + 建议，2 句收尾</span></div>
+      <div class="row"><span class="label">字数</span><span class="fx">四级 120–180，六级 150–200</span></div>
+    </div>
+
+    <div class="note">
+      <b>三个能直接用的句式</b>：<br>
+      开头：<span class="fx">It is widely acknowledged that …</span><br>
+      论证：<span class="fx">What matters most is that …</span><br>
+      结尾：<span class="fx">Only in this way can we …</span>（倒装，阅卷老师爱看）
+    </div>
+  </section>
+
+  <section class="chapter" id="e6">
+    <div class="chapter-head">
+      <h2>翻译</h2>
+    </div>
+    <p>汉译英 15%，考的多是文化、社会、经济类段落。评分看<b>信息完整 + 语法正确</b>，不看辞藻。</p>
+
+    <div class="grid two">
+      <div class="row"><span class="label">第一步</span><span class="fx">拆句：一句中文拆成几个短句</span></div>
+      <div class="row"><span class="label">第二步</span><span class="fx">找主干：谁 + 做什么 + 什么</span></div>
+      <div class="row"><span class="label">第三步</span><span class="fx">补修饰：定语从句、分词短语往后挂</span></div>
+      <div class="row"><span class="label">第四步</span><span class="fx">查时态、单复数、冠词</span></div>
+    </div>
+
+    <div class="warn">
+      <h3><span class="flag">技巧</span>不会的词怎么办</h3>
+      <ol>
+        <li>用上位词替换：不会 <code>dumplings</code> 就写 <code>a kind of traditional Chinese food</code>。</li>
+        <li>用解释代替直译：<code>剪纸</code> → <code>paper-cutting, a traditional folk art</code>。</li>
+        <li>宁可句子短、语法对，也不要长句错一片 —— 语法错误扣分比漏译更狠。</li>
+      </ol>
+    </div>
+  </section>
+
+  <a class="cta" href="#board">
+    <span>
+      <span class="t">有想补充的考点？去留言板说</span>
+      <span class="d">不用注册，写下就行；回复我来。</span>
+    </span>
+    <span class="arrow">→</span>
+  </a>
+
+  <footer class="end">
+    <span>按四级题型整理，六级差异已标注</span>
+    <span>共 6 章</span>
+  </footer>
+  </div>
+  </div>
+</article>
+
 <!-- ============ 留言板 ============ -->
 <article class="view" id="boardView">
   <div class="topbar">
-    <button class="back" type="button" data-go="doc">← 返回笔记</button>
+    <button class="back" type="button" data-go="lastdoc">← 返回笔记</button>
     <div class="topbar-right"></div>
   </div>
 
@@ -367,13 +568,16 @@
 <script>
   (function () {
     var cover = document.getElementById('cover');
-    var orb = document.getElementById('orb');
     var doc = document.getElementById('doc');
+    var cetView = document.getElementById('cetView');
     var boardView = document.getElementById('boardView');
+    var lastDoc = 'doc'; // 留言板返回时回到哪一份笔记
 
     function show(view) {
+      if (view === 'doc' || view === 'cet') lastDoc = view;
       cover.classList.toggle('is-hidden', view !== 'cover');
       doc.classList.toggle('is-open', view === 'doc');
+      cetView.classList.toggle('is-open', view === 'cet');
       boardView.classList.toggle('is-open', view === 'board');
       if (view === 'cover') { window.scrollTo(0, 0); }
       if (view === 'board') window.dispatchEvent(new Event('board:open'));
@@ -384,11 +588,18 @@
     var pendingAnchor = null;
 
     function chapterEl(hash) {
-      if (!hash || hash === '#notes' || hash === '#board' || !chapterRe.test(hash)) return null;
+      if (!hash || hash === '#notes' || hash === '#cet' || hash === '#board' || !chapterRe.test(hash)) return null;
       try {
         var el = document.querySelector(hash);
-        return el && el.closest('#doc') ? el : null;
+        return el && el.closest('.view') ? el : null;
       } catch (e) { return null; }
+    }
+
+    // 章节锚点属于哪一份笔记
+    function viewOfAnchor(hash) {
+      var el = chapterEl(hash);
+      if (!el) return null;
+      return el.closest('#cetView') ? 'cet' : 'doc';
     }
 
     function scrollToChapter(hash) {
@@ -399,24 +610,25 @@
     function route() {
       var h = location.hash;
       if (h === '#board') { show('board'); return; }
-      if (h === '#notes' || chapterEl(h)) {
-        show('doc');
-        if (chapterEl(h)) {
-          pendingAnchor = h;
-          requestAnimationFrame(function () { scrollToChapter(h); });
-        }
+      if (h === '#notes') { show('doc'); return; }
+      if (h === '#cet') { show('cet'); return; }
+      var which = viewOfAnchor(h);
+      if (which) {
+        show(which);
+        pendingAnchor = h;
+        requestAnimationFrame(function () { scrollToChapter(h); });
         return;
       }
       show('cover');
     }
 
+    var goMap = { cover: '', doc: '#notes', cet: '#cet' };
+
     function go(hash) {
-      if (location.hash === hash) { show(hash === '#board' ? 'board' : (hash === '#notes' ? 'doc' : 'cover')); return; }
-      if (hash) location.hash = hash;
-      else {
-        history.pushState('', document.title, location.pathname + location.search);
-        show('cover');
-      }
+      if (location.hash === hash) { route(); return; }
+      if (hash) { location.hash = hash; return; }
+      history.pushState('', document.title, location.pathname + location.search);
+      show('cover');
     }
 
     function renderMath() {
@@ -430,12 +642,11 @@
       });
     }
 
-    orb.addEventListener('click', function () { go('#notes'); });
-
     document.querySelectorAll('[data-go]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var target = btn.getAttribute('data-go');
-        go(target === 'doc' ? '#notes' : '');
+        if (target === 'lastdoc') { go(lastDoc === 'cet' ? '#cet' : '#notes'); return; }
+        go(goMap[target] === undefined ? '' : goMap[target]);
       });
     });
 
@@ -443,30 +654,45 @@
       a.addEventListener('click', function (e) { e.preventDefault(); go('#board'); });
     });
 
-    // 目录：不切换页面，只把右侧正文滚到对应章节
-    var tocLinks = Array.prototype.slice.call(document.querySelectorAll('nav.toc a[href^="#"]'));
-    function setActive(hash) {
-      tocLinks.forEach(function (a) {
-        a.classList.toggle('is-active', a.getAttribute('href') === hash);
-      });
-    }
-    tocLinks.forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        e.preventDefault();
-        var hash = a.getAttribute('href');
-        if (!doc.classList.contains('is-open')) show('doc');
-        if (location.hash !== hash) history.pushState(null, '', hash);
-        pendingAnchor = hash;
-        scrollToChapter(hash);
-        setActive(hash);
+    // 目录：不切换页面，只把右侧正文滚到对应章节（两份笔记各管各的）
+    Array.prototype.slice.call(document.querySelectorAll('nav.toc')).forEach(function (nav) {
+      var view = nav.closest('.view');
+      if (!view) return;
+      var name = view.id === 'cetView' ? 'cet' : 'doc';
+      var links = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]'));
+
+      nav.setActive = function (hash) {
+        links.forEach(function (a) {
+          a.classList.toggle('is-active', a.getAttribute('href') === hash);
+        });
+      };
+
+      links.forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          var hash = a.getAttribute('href');
+          if (!view.classList.contains('is-open')) show(name);
+          if (location.hash !== hash) history.pushState(null, '', hash);
+          pendingAnchor = hash;
+          scrollToChapter(hash);
+          nav.setActive(hash);
+        });
       });
     });
+
+    function markActive(el) {
+      var view = el.closest('.view');
+      if (!view) return;
+      var nav = view.querySelector('nav.toc');
+      if (!nav || !nav.setActive) return;
+      nav.setActive('#' + el.id);
+    }
 
     // 滚动时自动高亮当前章节
     if ('IntersectionObserver' in window) {
       var spy = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
-          if (en.isIntersecting) setActive('#' + en.target.id);
+          if (en.isIntersecting) markActive(en.target);
         });
       }, { rootMargin: '-80px 0px -72% 0px', threshold: 0 });
       document.querySelectorAll('section.chapter[id]').forEach(function (s) { spy.observe(s); });
@@ -474,8 +700,8 @@
 
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      if (location.hash === '#board') go('#notes');
-      else if (doc.classList.contains('is-open')) go('');
+      if (location.hash === '#board') go(lastDoc === 'cet' ? '#cet' : '#notes');
+      else if (doc.classList.contains('is-open') || cetView.classList.contains('is-open')) go('');
     });
 
     window.addEventListener('hashchange', route);
