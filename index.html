@@ -11,327 +11,16 @@
 <link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@waline/client@3/dist/waline.css">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap">
-<style>
-  :root{
-    --paper:#FBFAF7;
-    --paper-2:#F4F1EA;
-    --ink:#17161A;
-    --ink-2:#3B3730;
-    --muted:#7C7568;
-    --line:#E7E2D8;
-    --accent:#A63D22;
-    --accent-soft:#F6E9E2;
-    --serif:"Noto Serif SC","Songti SC",Georgia,serif;
-    --sans:"Noto Sans SC","PingFang SC",system-ui,-apple-system,sans-serif;
-    --mono:"DM Mono",ui-monospace,Consolas,monospace;
-    --t:260ms cubic-bezier(.2,.8,.2,1);
-
-    /* Waline 主题变量 */
-    --waline-theme-color:#A63D22;
-    --waline-active-color:#C4553A;
-    --waline-color:#17161A;
-    --waline-bg-color:#FFFDFA;
-    --waline-bg-color-light:#F4F1EA;
-    --waline-border-color:#E7E2D8;
-    --waline-disable-bg-color:#F4F1EA;
-    --waline-info-bg-color:#FFFDFA;
-    --waline-info-color:#7C7568;
-    --waline-font-size:14px;
-  }
-  *{box-sizing:border-box;}
-  html{scroll-behavior:smooth;}
-  body{
-    margin:0;
-    background:var(--paper);
-    color:var(--ink);
-    font-family:var(--sans);
-    font-size:16px;
-    line-height:1.75;
-    -webkit-font-smoothing:antialiased;
-    text-rendering:optimizeLegibility;
-  }
-  ::selection{background:var(--accent-soft);color:var(--accent);}
-  [hidden]{display:none !important;}
-
-  /* ============ 视图一：封面 ============ */
-  .cover{
-    min-height:100vh;
-    min-height:100dvh;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    gap:34px;
-    padding:48px 24px calc(48px + env(safe-area-inset-bottom));
-    position:relative;
-  }
-  .cover::before{
-    content:"";
-    position:absolute;
-    inset:0;
-    background:radial-gradient(720px 380px at 50% 12%, rgba(166,61,34,.06), rgba(166,61,34,0) 70%);
-    pointer-events:none;
-  }
-  .cover-inner{position:relative;text-align:center;max-width:440px;}
-  .kicker{
-    margin:0 0 14px;
-    font-family:var(--mono);
-    font-size:11px;
-    letter-spacing:.32em;
-    text-transform:uppercase;
-    color:var(--muted);
-  }
-  .cover h1{
-    margin:0;
-    font-family:var(--serif);
-    font-weight:600;
-    font-size:clamp(24px,5.6vw,32px);
-    letter-spacing:.06em;
-    line-height:1.5;
-  }
-  .cover p.sub{margin:12px 0 0;font-size:13.5px;color:var(--muted);font-weight:300;}
-  .orb{
-    position:relative;
-    width:104px;height:104px;
-    display:grid;place-items:center;
-    border:1px solid rgba(166,61,34,.22);
-    border-radius:50%;
-    background:linear-gradient(160deg,#FFFDFA,#F6EEE6);
-    box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 18px 34px -18px rgba(87,54,34,.35);
-    color:var(--accent);
-    cursor:pointer;
-    transition:transform var(--t), box-shadow var(--t), border-color var(--t);
-    -webkit-tap-highlight-color:transparent;
-  }
-  .orb::after{
-    content:"";
-    position:absolute;
-    inset:-9px;
-    border-radius:50%;
-    border:1px solid rgba(166,61,34,.12);
-    transition:transform var(--t), opacity var(--t);
-  }
-  .orb:hover{transform:translateY(-3px);box-shadow:0 24px 40px -20px rgba(87,54,34,.45);border-color:rgba(166,61,34,.4);}
-  .orb:hover::after{transform:scale(1.06);}
-  .orb:active{transform:translateY(0) scale(.97);}
-  .orb:focus-visible{outline:2px solid var(--accent);outline-offset:10px;}
-  .orb svg{width:34px;height:34px;}
-  .cover .hint{margin:0;font-size:12px;letter-spacing:.22em;color:var(--muted);}
-  .cover .foot{
-    position:absolute;
-    bottom:calc(26px + env(safe-area-inset-bottom));
-    font-family:var(--mono);
-    font-size:11px;
-    letter-spacing:.16em;
-    color:#B3AB9D;
-  }
-
-  /* ============ 视图二 / 三：正文与留言板 ============ */
-  .view{
-    max-width:760px;
-    margin:0 auto;
-    padding:0 22px calc(90px + env(safe-area-inset-bottom));
-    display:none;
-  }
-  .view.is-open{display:block;}
-  .cover.is-hidden{display:none;}
-
-  .topbar{
-    position:sticky;
-    top:0;
-    z-index:20;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:16px;
-    padding:14px 0;
-    background:linear-gradient(var(--paper) 72%, rgba(251,250,247,.86));
-    backdrop-filter:saturate(140%) blur(10px);
-    border-bottom:1px solid var(--line);
-  }
-  .back{
-    display:inline-flex;align-items:center;gap:8px;
-    border:0;background:none;padding:6px 2px;
-    font-family:var(--sans);font-size:13px;color:var(--ink-2);cursor:pointer;
-  }
-  .back span{color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.2em;}
-  .back:hover{color:var(--accent);}
-  .topbar-right{display:flex;align-items:center;gap:14px;}
-  .topbar .stamp{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.14em;}
-  .board-link{
-    display:inline-flex;align-items:center;gap:6px;
-    padding:6px 13px;
-    font-size:12.5px;
-    color:var(--accent);
-    background:var(--accent-soft);
-    border:1px solid rgba(166,61,34,.16);
-    border-radius:999px;
-    text-decoration:none;
-    transition:all var(--t);
-    white-space:nowrap;
-  }
-  .board-link:hover{background:#F1DBD1;border-color:rgba(166,61,34,.32);}
-
-  header.hero{padding:56px 0 8px;}
-  header.hero .kicker{margin-bottom:18px;}
-  header.hero h1{
-    margin:0;
-    font-family:var(--serif);
-    font-weight:600;
-    font-size:clamp(28px,6.4vw,40px);
-    line-height:1.35;
-    letter-spacing:.02em;
-  }
-  header.hero h1 em{font-style:normal;color:var(--accent);}
-  header.hero .lede{
-    margin:18px 0 0;
-    font-size:14.5px;
-    font-weight:300;
-    color:var(--ink-2);
-    max-width:58ch;
-  }
-  .meta{
-    display:flex;flex-wrap:wrap;gap:10px 22px;
-    margin:22px 0 0;padding:0;list-style:none;
-    font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--muted);
-  }
-  .meta li{display:flex;align-items:center;gap:7px;}
-  .meta li::before{content:"";width:5px;height:5px;border-radius:50%;background:#D8CFC0;}
-
-  nav.toc{
-    margin:34px 0 0;padding:18px 0 0;
-    border-top:1px solid var(--line);
-    display:flex;flex-wrap:wrap;gap:8px;
-  }
-  nav.toc a{
-    font-size:12.5px;letter-spacing:.02em;color:var(--ink-2);text-decoration:none;
-    padding:7px 13px;border:1px solid var(--line);border-radius:999px;
-    background:#FFFDFA;transition:all var(--t);white-space:nowrap;
-  }
-  nav.toc a:hover{border-color:rgba(166,61,34,.4);color:var(--accent);background:var(--accent-soft);}
-
-  section.chapter{margin:64px 0 0;scroll-margin-top:74px;}
-  .chapter-head{
-    display:flex;align-items:baseline;gap:14px;
-    padding-bottom:12px;border-bottom:1px solid var(--ink);
-  }
-  .chapter-head .no{
-    font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--accent);padding-top:2px;
-  }
-  .chapter-head h2{
-    margin:0;font-family:var(--serif);font-weight:600;font-size:20px;letter-spacing:.04em;
-  }
-  .chapter-head .en{
-    margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;
-    text-transform:uppercase;color:#B3AB9D;
-  }
-  .chapter > p{margin:18px 0 0;font-size:14.5px;font-weight:300;color:var(--ink-2);}
-
-  .grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px;}
-  @media (min-width:640px){ .grid.two{grid-template-columns:1fr 1fr;} }
-  .row{
-    display:flex;align-items:center;justify-content:space-between;gap:14px;
-    padding:13px 16px;background:#FFFDFA;border:1px solid var(--line);border-radius:12px;
-    transition:border-color var(--t), background var(--t);
-  }
-  .row:hover{border-color:#DCD3C4;background:#FFFCF6;}
-  .row .label{font-size:13px;color:var(--muted);white-space:nowrap;flex-shrink:0;}
-  .row .fx{
-    font-size:15px;color:var(--ink);
-    overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
-  }
-  .row .fx::-webkit-scrollbar{display:none;}
-
-  .note{
-    margin:20px 0 0;padding:16px 18px;
-    border-left:2px solid var(--accent);
-    background:linear-gradient(90deg,var(--accent-soft),rgba(246,233,226,.25));
-    border-radius:0 10px 10px 0;
-    font-size:13.5px;color:var(--ink-2);
-  }
-  .note b{color:var(--accent);font-weight:600;}
-
-  .warn{
-    margin:22px 0 0;padding:18px 20px;
-    border:1px solid #EADFD2;background:#FFFCF7;border-radius:14px;
-  }
-  .warn h3{
-    margin:0 0 10px;font-family:var(--serif);font-size:15px;font-weight:600;
-    letter-spacing:.04em;color:var(--accent);
-  }
-  .warn ol{margin:0;padding-left:20px;font-size:13.5px;color:var(--ink-2);}
-  .warn ol li{margin:6px 0;}
-  .warn code{
-    font-family:var(--mono);font-size:12px;
-    background:#F4F1EA;padding:1px 6px;border-radius:5px;color:var(--ink);
-  }
-
-  .ladder{
-    margin-top:22px;padding:20px 18px;
-    background:#FFFDFA;border:1px solid var(--line);border-radius:14px;
-  }
-  .ladder .cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--muted);margin-bottom:12px;}
-  .ladder .line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;color:var(--ink);}
-  .ladder .line + .line{margin-top:14px;}
-  .ladder .lt{color:#B3AB9D;font-size:12px;}
-
-  .eg{margin-top:22px;padding:16px 18px;background:var(--paper-2);border-radius:12px;}
-  .eg .tag{
-    display:inline-block;font-family:var(--mono);font-size:10.5px;
-    letter-spacing:.18em;color:var(--muted);margin-bottom:8px;
-  }
-  .eg p{margin:6px 0;font-size:14px;}
-
-  /* 底部去留言板 */
-  .cta{
-    display:flex;align-items:center;justify-content:space-between;gap:18px;
-    margin-top:56px;padding:22px 24px;
-    border:1px solid var(--line);border-radius:16px;
-    background:linear-gradient(120deg,#FFFDFA,#F8F2EA);
-    text-decoration:none;color:var(--ink);
-    transition:border-color var(--t), transform var(--t);
-  }
-  .cta:hover{border-color:rgba(166,61,34,.35);transform:translateY(-2px);}
-  .cta .t{font-family:var(--serif);font-size:16px;font-weight:600;letter-spacing:.03em;}
-  .cta .d{font-size:12.5px;color:var(--muted);font-weight:300;margin-top:4px;}
-  .cta .arrow{color:var(--accent);font-size:18px;flex-shrink:0;}
-
-  footer.end{
-    margin-top:72px;padding-top:22px;border-top:1px solid var(--line);
-    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
-    font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:#B3AB9D;
-  }
-
-  /* 留言板 */
-  .board-wrap{margin-top:30px;}
-  .board-hint{
-    margin:0 0 22px;font-size:12.5px;color:var(--muted);
-    padding:12px 16px;border:1px dashed var(--line);border-radius:12px;
-  }
-  /* 访客只能留言，不显示回复/编辑入口 */
-  .wl-reply, .wl-edit, .wl-delete{display:none !important;}
-  #waline{min-height:120px;}
-  .wl-panel{margin:0 !important;border-radius:14px !important;}
-  .wl-editor{min-height:96px !important;}
-  .wl-btn.primary{background:var(--accent) !important;border-color:var(--accent) !important;}
-
-  .katex{font-size:1.02em;}
-  .katex-display{margin:.35em 0;}
-
-  @media (prefers-reduced-motion:reduce){
-    *{transition:none !important;animation:none !important;}
-    html{scroll-behavior:auto;}
-  }
-</style>
+<link rel="stylesheet" href="./assets/theme.css">
 </head>
 <body>
+<a class="skip" href="#doc">跳到正文</a>
 
 <!-- ============ 封面 ============ -->
 <div class="cover" id="cover">
   <div class="cover-inner">
-    <p class="kicker">Notes · 2026.10.26</p>
     <h1>微积分<br>核心公式与易错点</h1>
-    <p class="sub">13 页手写笔记，按考试顺序重排</p>
+    <p class="sub">2026.10.26 · 13 页手写笔记</p>
   </div>
 
   <button class="orb" id="orb" type="button" aria-label="打开笔记">
@@ -341,8 +30,7 @@
     </svg>
   </button>
 
-  <p class="hint">点 开 阅 读</p>
-  <p class="foot">SCROLL TO EXPLORE</p>
+  <p class="hint">点开图标开始阅读</p>
 </div>
 
 <!-- ============ 正文 ============ -->
@@ -356,7 +44,6 @@
   </div>
 
   <header class="hero">
-    <p class="kicker">Calculus · Core Formulas</p>
     <h1>微积分：<em>核心公式</em><br>与易错点</h1>
     <p class="lede">把零散的手写推导，按“求导 → 极限 → 展开 → 积分 → 定积分”的考试顺序重排。每条公式都能直接查，每个坑都标了原因。</p>
     <ul class="meta">
@@ -376,12 +63,9 @@
     <a href="#c7">方法与易错</a>
   </nav>
 
-  <!-- 01 -->
   <section class="chapter" id="c1">
     <div class="chapter-head">
-      <span class="no">01</span>
       <h2>导数速查</h2>
-      <span class="en">Derivatives</span>
     </div>
     <p>反三角与三角函数的导数是最容易临场卡壳的一类，建议按“arc 一组、tan/cot 一组、sec/csc 一组”分开记。</p>
 
@@ -401,12 +85,9 @@
     </div>
   </section>
 
-  <!-- 02 -->
   <section class="chapter" id="c2">
     <div class="chapter-head">
-      <span class="no">02</span>
       <h2>三角恒等</h2>
-      <span class="en">Identities</span>
     </div>
     <p>用来降幂、化倍角。看到 \(\sin^{2}x\)、\(\cos^{2}x\) 在积分里出现，第一反应就是换成半角。</p>
 
@@ -428,12 +109,9 @@
     </div>
   </section>
 
-  <!-- 03 -->
   <section class="chapter" id="c3">
     <div class="chapter-head">
-      <span class="no">03</span>
       <h2>极限与等价无穷小</h2>
-      <span class="en">Limits</span>
     </div>
     <p>两个重要极限是所有等价替换的源头。真正拉开差距的，是知道什么时候<strong>不能</strong>替换。</p>
 
@@ -460,7 +138,7 @@
     </div>
 
     <div class="warn">
-      <h3>⚠ 加减不能直接替换</h3>
+      <h3><span class="flag">易错</span>加减不能直接替换</h3>
       <ol>
         <li>等价无穷小替换只对<b>乘除</b>成立，遇到加减要先变形（提取公因子、通分、化乘除）。</li>
         <li>反例：求 \(\lim\limits_{x\to 0}\dfrac{e^{x}-e^{\sin x}}{x-\sin x}\)。直接把分子换成 \(x-\sin x\) 得 1，是<b>错解</b>。</li>
@@ -469,12 +147,9 @@
     </div>
   </section>
 
-  <!-- 04 -->
   <section class="chapter" id="c4">
     <div class="chapter-head">
-      <span class="no">04</span>
       <h2>泰勒展开：高阶等价</h2>
-      <span class="en">Taylor</span>
     </div>
     <p>一阶等价分不出胜负时，往上再展一项。麦克劳林公式是这些结论的来源，记住结论能省一半时间。</p>
 
@@ -509,12 +184,9 @@
     </div>
   </section>
 
-  <!-- 05 -->
   <section class="chapter" id="c5">
     <div class="chapter-head">
-      <span class="no">05</span>
       <h2>不定积分公式表</h2>
-      <span class="en">Integrals</span>
     </div>
     <p>前三条是地基，4–5 条和 8–13 条是命题人最爱考的“看起来不认识”。带参数 \(a\) 的几条建议连同结构一起背。</p>
 
@@ -540,12 +212,9 @@
     </div>
   </section>
 
-  <!-- 06 -->
   <section class="chapter" id="c6">
     <div class="chapter-head">
-      <span class="no">06</span>
       <h2>定积分：性质与变上限求导</h2>
-      <span class="en">Definite Integral</span>
     </div>
     <p>定积分这一章考的不是算，是“估值”和“求导”。变上限求导只要记住一句话：<b>上限代入、下限代入、各自乘导数、相减</b>。</p>
 
@@ -565,7 +234,7 @@
     </div>
 
     <div class="warn">
-      <h3>⚠ 两个例外</h3>
+      <h3><span class="flag">例外</span>两个上限/下限的情况</h3>
       <ol>
         <li>上限不是单纯的 \(x\) 而是 \(u(x)\)：替换完<b>还要乘 \(u'(x)\)</b>。</li>
         <li>下限是变量：\(\dfrac{d}{dx}\displaystyle\int_{x}^{a}f(t)dt=-f(x)\)，<b>替换完要加负号</b>。</li>
@@ -573,12 +242,9 @@
     </div>
   </section>
 
-  <!-- 07 -->
   <section class="chapter" id="c7">
     <div class="chapter-head">
-      <span class="no">07</span>
       <h2>方法与易错清单</h2>
-      <span class="en">Methods &amp; Pitfalls</span>
     </div>
 
     <div class="grid two">
@@ -593,7 +259,7 @@
     </div>
 
     <div class="warn">
-      <h3>⚠ 五个高频错误</h3>
+      <h3><span class="flag">易错</span>五个高频错误</h3>
       <ol>
         <li>加减里乱用等价无穷小 —— 只在乘除中成立。</li>
         <li>变上限是复合函数忘了乘导数，或下限为变量忘了负号。</li>
@@ -614,7 +280,7 @@
 
   <footer class="end">
     <span>整理自 2026.10.26 手写笔记</span>
-    <span>7 CHAPTERS · 13 PAGES</span>
+    <span>共 7 章 · 13 页</span>
   </footer>
 </article>
 
@@ -622,14 +288,11 @@
 <article class="view" id="boardView">
   <div class="topbar">
     <button class="back" type="button" data-go="doc">← 返回笔记</button>
-    <div class="topbar-right">
-      <span class="stamp">GUESTBOOK</span>
-    </div>
+    <div class="topbar-right"></div>
   </div>
 
   <header class="hero">
-    <p class="kicker">Guestbook</p>
-    <h1>留 言 板</h1>
+    <h1>留言板</h1>
     <p class="lede">随便说点什么。留言不用注册；回复只有我能写。</p>
   </header>
 
@@ -645,7 +308,7 @@
         <li>在 Vercel 一键部署 Waline 服务端，把上面三个值填进环境变量。</li>
         <li>部署完得到一个 <code>https://xxx.vercel.app</code> 地址。</li>
         <li>打开 <code>该地址/ui</code> 注册第一个账号 —— 这个账号就是管理员，只有它能回复。</li>
-        <li>把地址填进 <code>assets/config.js</code> 里的 <code>WALINE_SERVER_URL</code>，刷新即可。</li>
+        <li>把地址填进页面脚本顶部的 <code>WALINE_SERVER_URL</code>，刷新即可。</li>
       </ol>
     </div>
   </div>
@@ -658,28 +321,27 @@
     var cover = document.getElementById('cover');
     var doc = document.getElementById('doc');
     var boardView = document.getElementById('boardView');
-    var orb = document.getElementById('orb');
 
     function show(view) {
       cover.classList.toggle('is-hidden', view !== 'cover');
       doc.classList.toggle('is-open', view === 'doc');
       boardView.classList.toggle('is-open', view === 'board');
-      window.scrollTo(0, 0);
-      if (view === 'doc') renderMath();
+      if (view === 'cover') { window.scrollTo(0, 0); }
       if (view === 'board') window.dispatchEvent(new Event('board:open'));
     }
 
     function route(push) {
       var v = location.hash === '#notes' ? 'doc' : (location.hash === '#board' ? 'board' : 'cover');
-      if (push) history.pushState({ view: v }, '', location.hash || location.pathname + location.search);
       show(v);
-      return v;
     }
 
     function go(hash) {
       if (location.hash === hash) { show(hash === '#board' ? 'board' : (hash === '#notes' ? 'doc' : 'cover')); return; }
-      history.pushState({ hash: hash }, '', hash);
-      route(false);
+      if (hash) location.hash = hash;
+      else {
+        history.pushState('', document.title, location.pathname + location.search);
+        show('cover');
+      }
     }
 
     function renderMath() {
