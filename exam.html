@@ -38,11 +38,10 @@ a{color:inherit}
 .modes a.on{background:var(--ink);color:#fbf8f2}
 
 .player{position:sticky;top:0;z-index:20;background:var(--paper);padding:9px 0 10px;border-bottom:1px solid var(--line)}
-.bar{position:relative;height:22px;cursor:pointer;display:flex;align-items:center}
+.bar{position:relative;height:22px;cursor:default;display:flex;align-items:center}
 .bar .track{position:absolute;left:0;right:0;height:3px;background:#e6ded0;border-radius:2px}
 .bar .fill{position:absolute;left:0;height:3px;background:var(--accent);border-radius:2px}
-.bar .knob{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-left:-4px;opacity:0;transition:opacity .15s}
-.bar:hover .knob{opacity:1}
+.bar .knob{display:none}
 .times{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:-2px}
 .ctrl{display:flex;align-items:center;gap:10px;margin-top:8px}
 .btn{
@@ -53,8 +52,33 @@ a{color:inherit}
 .btn svg{display:block;flex:0 0 auto}
 .btn:hover{border-color:#c9bda9}
 .btn.primary{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
-#play{min-width:92px}
-.hint{font-size:11.5px;color:var(--faint);margin-left:2px}
+#play{min-width:92px;white-space:nowrap;flex:0 0 auto}
+.hint{font-size:11.5px;color:var(--faint);margin-left:2px;line-height:1.45}
+.btn[disabled]{cursor:default;opacity:.72}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fbf8f2;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.live-dot{animation:none}}
+.locknote{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--faint);margin:7px 0 0}
+.locknote svg{display:block;flex:0 0 auto}
+
+/* ---------- 弹窗 ---------- */
+.mask{position:fixed;inset:0;z-index:60;background:rgba(38,34,31,.42);display:flex;align-items:center;justify-content:center;padding:18px}
+.mask[hidden]{display:none}
+.modal{width:100%;max-width:440px;background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:20px 20px 16px;box-shadow:0 18px 40px rgba(38,34,31,.18)}
+.modal h3{margin:0 0 12px;font-size:16px;font-weight:600}
+.modal ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.modal li{display:flex;gap:9px;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.modal li .mk{flex:0 0 auto;color:var(--accent);font-weight:600;min-width:14px}
+.modal li.warn .mk{color:var(--accent)}
+.modal p{margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
+.m-acts{display:flex;gap:9px;justify-content:flex-end;margin-top:18px}
+.m-acts .btn{height:38px;padding:0 16px}
+
+/* ---------- 轻提示 ---------- */
+.toast{position:fixed;left:50%;bottom:78px;z-index:70;transform:translate(-50%,8px);opacity:0;pointer-events:none;
+  background:var(--ink);color:#fbf8f2;font-size:12.5px;line-height:1.4;padding:9px 14px;border-radius:9px;
+  max-width:calc(100vw - 32px);text-align:center;transition:opacity .18s,transform .18s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 
 .sec{display:flex;align-items:baseline;gap:10px;margin:26px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}
 .sec h2{margin:0;font-size:12.5px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
@@ -93,7 +117,7 @@ a{color:inherit}
   .top h1{font-size:16px}
   .top h1 .sub{display:block;margin:3px 0 0;font-size:12px}
   .btn{height:34px;padding:0 12px;font-size:12.5px}
-  #play{min-width:84px}
+  #play{min-width:84px;padding:0 10px}
   .q{padding:12px 12px 10px}
   .q-stem{font-size:14px}
   .opt{font-size:13px;padding:6px 4px}
@@ -120,18 +144,31 @@ a{color:inherit}
     </div>
     <div class="times"><span id="tCur">00:00</span><span id="tDur">18:21</span></div>
     <div class="ctrl">
-      <button class="btn primary" id="play" aria-label="播放"></button>
-      <span class="hint">整段连播 · 与真实考试的播放方式一致</span>
+      <button class="btn primary" id="play" aria-label="开始听力"></button>
+      <span class="hint" id="hint"></span>
     </div>
+    <div class="locknote"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span>进度条已锁定：不能拖动、不能快进或回拉</span></div>
   </div>
 
   <main id="paper"></main>
 </div>
 
+<div class="mask" id="mask" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h3 id="mTitle"></h3>
+    <div id="mBody"></div>
+    <div class="m-acts">
+      <button class="btn" id="mCancel">取消</button>
+      <button class="btn primary" id="mOk">确认</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <div class="submitbar">
   <div class="inner">
     <button class="btn primary" id="grade">交卷 · 看答案</button>
-    <button class="btn" id="reset">重做</button>
+    <button class="btn" id="reset">从头重做</button>
     <div class="result" id="result"></div>
   </div>
 </div>
@@ -144,40 +181,141 @@ let store = {};
 try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { store = {}; }
 let graded = false;
 
-/* ---------- 播放器 ---------- */
+/* ---------- 播放器（锁定：确认后开始，不可暂停 / 拖动 / 快进） ---------- */
 const A = new Audio(E.audio);
 A.preload = 'metadata';
-const I = {
-  play:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',
-  pause:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>'
-};
-const playBtn = document.getElementById('play');
-function setPlay(playing){ playBtn.innerHTML = (playing ? I.pause : I.play) + '<span>' + (playing ? '暂停' : '播放') + '</span>'; playBtn.setAttribute('aria-label', playing ? '暂停' : '播放'); }
-setPlay(false);
-playBtn.onclick = () => { A.paused ? A.play() : A.pause(); };
-A.addEventListener('play', () => setPlay(true));
-A.addEventListener('pause', () => setPlay(false));
+let phase = 'idle';       // idle 未开始 | playing 播放中 | ended 已播完
+let lastT = 0;
 
-const fill = document.getElementById('fill'), knob = document.getElementById('knob');
+const playBtn = document.getElementById('play');
+const hint = document.getElementById('hint');
+const bar = document.getElementById('bar');
+const I = { play:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>' };
+
+function setBtn(){
+  if (phase === 'idle') {
+    playBtn.disabled = false;
+    playBtn.innerHTML = I.play + '<span>开始听力</span>';
+    playBtn.setAttribute('aria-label', '开始听力');
+  } else if (phase === 'playing') {
+    playBtn.disabled = true;
+    playBtn.innerHTML = '<span class="live-dot"></span><span>播放中</span>';
+    playBtn.setAttribute('aria-label', '播放中，不可暂停');
+  } else {
+    playBtn.disabled = true;
+    playBtn.innerHTML = '<span>已播完</span>';
+    playBtn.setAttribute('aria-label', '听力已播完');
+  }
+}
+setBtn();
+hint.textContent = '点击“开始听力”：确认后整段连播，不能暂停，也不能拖动进度条';
+
+const fill = document.getElementById('fill');
 const tCur = document.getElementById('tCur'), tDur = document.getElementById('tDur');
 function fmt(s){ s = Math.max(0, s|0); return (s/60|0) + ':' + String(s%60).padStart(2,'0'); }
 function draw(){
   const d = A.duration || E.duration || 0;
   const p = d ? A.currentTime / d : 0;
   fill.style.width = (p*100).toFixed(2) + '%';
-  knob.style.left = (p*100).toFixed(2) + '%';
   tCur.textContent = fmt(A.currentTime);
   if (d) tDur.textContent = fmt(d);
 }
-A.addEventListener('timeupdate', draw);
-A.addEventListener('loadedmetadata', draw);
-document.getElementById('bar').addEventListener('click', ev => {
-  const r = ev.currentTarget.getBoundingClientRect();
-  const d = A.duration || E.duration;
-  A.currentTime = Math.min(d, Math.max(0, (ev.clientX - r.left) / r.width * d));
+A.addEventListener('timeupdate', () => {
+  if (phase === 'playing') {
+    // 任何形式的拖动 / 跳转都会被拉回原位
+    if (A.currentTime - lastT > 1.5 || A.currentTime < lastT - 0.05) {
+      try { A.currentTime = lastT; } catch(e) {}
+    } else {
+      lastT = A.currentTime;
+    }
+  }
   draw();
 });
+A.addEventListener('loadedmetadata', draw);
+A.addEventListener('ended', () => {
+  phase = 'ended';
+  setBtn();
+  hint.textContent = '听力已播完 · 可以交卷看答案，或点“从头重做”再听一遍';
+  draw();
+});
+// 被系统 / 媒体键暂停时自动续播（模拟“停不了”）
+A.addEventListener('pause', () => {
+  if (phase === 'playing' && !A.ended) {
+    const p = A.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+});
 
+bar.addEventListener('click', () => {
+  if (phase === 'idle') toast('请先点击“开始听力”');
+  else if (phase === 'playing') toast('听力播放中：不能拖动进度条，也不能回拉或快进');
+  else toast('已经播完了，想再听请点“从头重做”');
+});
+
+/* ---------- 弹窗 / 轻提示 ---------- */
+const mask = document.getElementById('mask');
+const mTitle = document.getElementById('mTitle'), mBody = document.getElementById('mBody');
+const mOk = document.getElementById('mOk'), mCancel = document.getElementById('mCancel');
+let onOk = null, lastFocus = null;
+function openModal(opt){
+  lastFocus = document.activeElement;
+  mTitle.textContent = opt.title;
+  mBody.innerHTML = opt.body;
+  mCancel.textContent = opt.cancel || '取消';
+  mOk.textContent = opt.ok;
+  onOk = opt.onOk;
+  mask.hidden = false;
+  mCancel.focus();
+}
+function closeModal(){
+  mask.hidden = true;
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+mCancel.onclick = closeModal;
+mOk.onclick = () => { const f = onOk; closeModal(); if (f) f(); };
+mask.addEventListener('click', ev => { if (ev.target === mask) closeModal(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !mask.hidden) closeModal(); });
+
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2400);
+}
+
+/* ---------- 开始 / 从头重做 ---------- */
+function beginPlay(){
+  lastT = 0;
+  phase = 'playing';
+  try { A.currentTime = 0; } catch(e) {}
+  setBtn();
+  hint.textContent = '整段连播中 · 不可暂停、不可拖动、不可快进或回拉';
+  draw();
+  const p = A.play();
+  if (p && p.catch) p.catch(() => { phase = 'idle'; setBtn(); toast('浏览器拦住了自动播放，请再点一次“开始听力”'); });
+}
+
+playBtn.onclick = () => {
+  if (phase !== 'idle') return;
+  openModal({
+    title: '开始听力前，请确认',
+    body: '<ul>' +
+      '<li><span class="mk">1</span><span>我在安静的环境里，耳机已戴好、音量已调合适。</span></li>' +
+      '<li class="warn"><span class="mk">2</span><span>点击确认后<b>立刻开始播放</b>，中途<b>不能暂停</b>。</span></li>' +
+      '<li class="warn"><span class="mk">3</span><span>进度条已锁定：<b>不能拖动，也不能快进或回拉</b>。</span></li>' +
+      '<li><span class="mk">4</span><span>中途想停下，只能点“从头重做”——会清空已选的答案，从第 1 秒重新开始。</span></li>' +
+      '</ul>',
+    cancel: '还没准备好',
+    ok: '我确认，开始播放',
+    onOk: beginPlay
+  });
+};
+
+window.addEventListener('beforeunload', ev => {
+  if (phase === 'playing') { ev.preventDefault(); ev.returnValue = ''; }
+});
 /* ---------- 题目 ---------- */
 const paper = document.getElementById('paper');
 const bySec = { A: [], B: [], C: [] };
@@ -273,7 +411,7 @@ gradeBtn.onclick = () => {
   gradeBtn.style.opacity = .45;
 };
 
-resetBtn.onclick = () => {
+function clearAnswers(){
   store = {}; persist(); graded = false;
   paper.querySelectorAll('.opt').forEach(o => { o.className = 'opt'; o.setAttribute('aria-checked','false'); });
   paper.querySelectorAll('.q-foot').forEach(f => { f.className = 'q-foot'; f.innerHTML = ''; });
@@ -281,8 +419,26 @@ resetBtn.onclick = () => {
   gradeBtn.disabled = false;
   gradeBtn.style.opacity = 1;
   updateDone();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  A.pause(); A.currentTime = 0; draw();
+}
+
+resetBtn.onclick = () => {
+  if (phase === 'idle') {
+    clearAnswers();
+    A.currentTime = 0; draw();
+    toast('已清空作答');
+    return;
+  }
+  openModal({
+    title: '从头重做？',
+    body: '<p>会清空你已选的全部答案，并让听力<b>从第 1 秒重新开始播放</b>。重新开始后同样不能暂停、不能拖动进度条。</p>',
+    cancel: '算了',
+    ok: '清空并从头开始',
+    onOk: () => {
+      clearAnswers();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      beginPlay();
+    }
+  });
 };
 draw();
 </script>
