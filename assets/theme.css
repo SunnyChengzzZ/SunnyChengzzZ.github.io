@@ -31,7 +31,7 @@
   ::-webkit-scrollbar-thumb{background:#D8D1C2;border-radius:99px;border:3px solid var(--paper);}
   ::-webkit-scrollbar-track{background:transparent;}
 
-  html{scroll-behavior:smooth;}
+  html{scroll-behavior:smooth;overflow-x:clip;}
   body{
     margin:0;
     background:var(--paper);
@@ -229,7 +229,7 @@
   .grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:22px;}
   @media (min-width:640px){ .grid.two{grid-template-columns:1fr 1fr;} }
   .row{
-    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0;
     padding:13px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;
     transition:border-color var(--t), background var(--t);
   }
@@ -237,6 +237,7 @@
   .row .label{font-size:13px;color:var(--muted);white-space:nowrap;flex-shrink:0;}
   .row .fx{
     font-size:15px;color:var(--ink);
+    min-width:0;flex:1 1 auto;
     overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
   }
   .row .fx::-webkit-scrollbar{display:none;}
