@@ -1,0 +1,28 @@
+name: import-page
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-page.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch page from CDN
+        run: |
+          curl -sSL "https://aka.doubaocdn.com/s/l5kSMKG0YF" -o listening.html
+          wc -c listening.html
+          head -c 80 listening.html
+      - name: Commit
+        run: |
+          git config user.name "import-bot"
+          git config user.email "import-bot@users.noreply.github.com"
+          git add listening.html
+          git diff --staged --quiet && echo "no change" || (git commit -m "feat: 新增四级听力精听样张 listening.html" && git push)
