@@ -414,7 +414,7 @@ function applyText(){
   document.body.classList.toggle('hide-text', !showText);
   const b = document.getElementById('textToggle');
   b.textContent = showText ? '隐藏原文' : '显示原文';
-  b.classList.toggle('on', !showText);
+  b.classList.remove('on');
   b.setAttribute('aria-pressed', showText ? 'true' : 'false');
   document.getElementById('zhToggle2').hidden = !showText;
   document.getElementById('textOff').hidden = showText;
