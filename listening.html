@@ -127,6 +127,9 @@ body.hide-qzh .q-zh,body.hide-qzh .oz{display:none}
 .sent .en{font-family:Georgia,"Times New Roman","Songti SC",serif;font-size:15.5px;line-height:1.55;letter-spacing:.01em}
 .sent .zh{font-size:12.5px;line-height:1.6;color:var(--muted);margin-top:3px}
 body.hide-zh .sent .zh{display:none}
+body.hide-text #sents{display:none}
+.btn[hidden]{display:none!important}
+.text-off{padding:20px 4px;font-size:12.5px;color:var(--faint);line-height:1.6}
 
 .pager{display:flex;gap:10px;margin:24px 0 0;padding-top:16px;border-top:1px solid var(--line)}
 .pager .btn{flex:1;justify-content:center;height:36px}
@@ -215,9 +218,11 @@ body.hide-zh .sent .zh{display:none}
         <h2>听力原文</h2>
         <span class="m" id="sCount"></span>
         <span class="spacer"></span>
-        <button class="btn tiny" id="zhToggle2" title="显示 / 隐藏逐句中译">隐藏译文</button>
+        <button class="btn tiny" id="textToggle" title="显示 / 隐藏听力原文" aria-pressed="true">隐藏原文</button>
+        <button class="btn tiny" id="zhToggle2" title="显示 / 隐藏逐句中译" aria-pressed="true">隐藏译文</button>
       </div>
       <div id="sents"></div>
+      <div class="text-off" id="textOff" hidden>原文已隐藏 · 点右上角“显示原文”查看</div>
       <div class="pager">
         <button class="btn" id="pPrev">← 上一段</button>
         <button class="btn" id="pNext">下一段 →</button>
@@ -403,6 +408,19 @@ document.getElementById('next').onclick = () => seekTo(cur+1, !A.paused);
 const loopBtn = document.getElementById('loop');
 loopBtn.onclick = () => { loopOne = !loopOne; loopBtn.classList.toggle('on', loopOne); };
 
+/* 原文开关：隐藏原文时，旁边的译文按钮一起收起 */
+let showText = true;
+function applyText(){
+  document.body.classList.toggle('hide-text', !showText);
+  const b = document.getElementById('textToggle');
+  b.textContent = showText ? '隐藏原文' : '显示原文';
+  b.classList.toggle('on', !showText);
+  b.setAttribute('aria-pressed', showText ? 'true' : 'false');
+  document.getElementById('zhToggle2').hidden = !showText;
+  document.getElementById('textOff').hidden = showText;
+}
+document.getElementById('textToggle').onclick = () => { showText = !showText; applyText(); };
+
 /* 译文开关（两处按钮同步） */
 function applyZh(){
   document.body.classList.toggle('hide-zh', !showZh);
@@ -511,6 +529,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'ArrowRight') seekTo(cur+1, !A.paused);
 });
 
+applyText();
 applyZh();
 applyQZh();
 updateScore();
