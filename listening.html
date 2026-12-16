@@ -74,6 +74,7 @@ a{color:inherit}
 *{scrollbar-width:thin;scrollbar-color:#cbbfae transparent}
 .btn:hover{border-color:#c9bda9}
 .btn.icon{width:36px;padding:0;font-size:15px}
+#prev,#next{white-space:nowrap}
 .btn.primary{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
 #play{min-width:80px}
 .btn.on{background:rgba(158,58,32,.08);border-color:var(--accent);color:var(--accent)}
@@ -187,9 +188,9 @@ body.hide-text #sents{display:none}
     <div class="times"><span id="tCur">00:00</span><span id="tDur">18:21</span></div>
 
     <div class="ctrl">
-      <button class="btn icon" id="prev" title="上一句" aria-label="上一句"></button>
+      <button class="btn" id="prev" title="上一句（←）">上一句</button>
       <button class="btn primary" id="play" aria-label="播放"></button>
-      <button class="btn icon" id="next" title="下一句" aria-label="下一句"></button>
+      <button class="btn" id="next" title="下一句（→）">下一句</button>
       <button class="btn" id="loop" title="单句循环">单句循环</button>
       <div class="spacer"></div>
       <div class="rates">
@@ -370,14 +371,9 @@ function buildSeg(no){
 
 /* ---------- 播放控制 ---------- */
 const I = {
-  prev:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
-  next:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
   play:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',
   pause:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>'
 };
-document.getElementById('prev').innerHTML = I.prev;
-document.getElementById('next').innerHTML = I.next;
-
 const playBtn = document.getElementById('play');
 function setPlayLabel(playing){
   playBtn.innerHTML = (playing ? I.pause : I.play) + '<span>' + (playing ? '暂停' : '播放') + '</span>';
