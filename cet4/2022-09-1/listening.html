@@ -554,7 +554,7 @@ function applyZh(){
   document.body.classList.toggle('hide-zh', !showZh);
   const b2 = document.getElementById('zhToggle2');
   b2.textContent = showZh ? '隐藏译文' : '显示译文';
-  b2.classList.toggle('on', !showZh);
+  b2.classList.toggle('on', showZh);
   b2.setAttribute('aria-pressed', showZh ? 'true' : 'false');
 }
 document.getElementById('zhToggle2').onclick = () => { showZh = !showZh; applyZh(); };
@@ -564,7 +564,7 @@ function applyQZh(){
   document.body.classList.toggle('hide-qzh', !showQZh);
   const b = document.getElementById('qZhToggle');
   b.textContent = showQZh ? '隐藏题目译文' : '显示题目译文';
-  b.classList.toggle('on', !showQZh);
+  b.classList.toggle('on', showQZh);
   b.setAttribute('aria-pressed', showQZh ? 'true' : 'false');
 }
 document.getElementById('qZhToggle').onclick = () => { showQZh = !showQZh; applyQZh(); };
