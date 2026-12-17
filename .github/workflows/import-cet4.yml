@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "cet4-import-manifest.txt"
+      - ".github/workflows/import-cet4.yml"
   workflow_dispatch:
 
 permissions:
@@ -12,6 +13,7 @@ permissions:
 jobs:
   import-cet4:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Download and commit CET4 files
@@ -21,11 +23,33 @@ jobs:
             echo "Manifest already imported; nothing to do."
             exit 0
           fi
-          while IFS=$'\t' read -r path url; do
-            [ -z "$path" ] && continue
-            mkdir -p "cet4/$(dirname "$path")"
-            curl -fsSL --retry 3 "$url" -o "cet4/$path"
-          done < cet4-import-manifest.txt
+          python3 - <<'PY'
+          import os, sys, time, urllib.request
+          base = 'cet4'
+          for line in open('cet4-import-manifest.txt', encoding='utf-8'):
+              line = line.strip()
+              if not line:
+                  continue
+              path, url = line.split('\t', 1)
+              out = os.path.join(base, path)
+              os.makedirs(os.path.dirname(out), exist_ok=True)
+              ok = False
+              for attempt in range(4):
+                  try:
+                      req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+                      data = urllib.request.urlopen(req, timeout=30).read()
+                      if len(data) < 100:
+                          raise RuntimeError('empty response')
+                      open(out, 'wb').write(data)
+                      print('ok', path, len(data), flush=True)
+                      ok = True
+                      break
+                  except Exception as e:
+                      print('retry', path, repr(e), flush=True)
+                      time.sleep(3)
+              if not ok:
+                  sys.exit('FAILED ' + path)
+          PY
           rm -f cet4-import-manifest.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
