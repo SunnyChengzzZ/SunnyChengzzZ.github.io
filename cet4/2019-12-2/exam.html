@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四级听力模拟 · 2019.12 第2套</title>
+<style>
+:root{
+  --paper:#f8f5ee; --ink:#26221f; --muted:#6f675e; --faint:#766c60;
+  --line:#ded5c6; --accent:#9e3a20; --ok:#3d6b4a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important}}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased; padding-bottom:96px;
+}
+.wrap{max-width:840px;margin:0 auto;padding:0 22px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+::selection{background:rgba(158,58,32,.18)}
+*{scrollbar-width:thin;scrollbar-color:#cbbfae transparent}
+
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:22px 0 12px}
+.top h1{font-size:19px;font-weight:600;margin:0;letter-spacing:.01em}
+.top h1 .sub{display:block;font-size:26px;font-weight:600;color:var(--ink);margin:9px 0 0;letter-spacing:.02em;line-height:1.25}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;white-space:nowrap}
+.score{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.score b{color:var(--ink);font-weight:600}
+.back{font-size:13px;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:3px}
+.back:hover{color:var(--accent)}
+
+.modes{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:9px;padding:2px;background:#fffdf8}
+.modes a{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 12px;border-radius:7px;font-size:12.5px;color:var(--muted);text-decoration:none}
+.modes a:hover{color:var(--ink)}
+.modes a.on{background:var(--ink);color:#fbf8f2}
+
+.player{position:sticky;top:0;z-index:20;background:var(--paper);padding:9px 0 10px;border-bottom:1px solid var(--line)}
+.bar{position:relative;height:22px;cursor:default;display:flex;align-items:center}
+.bar .track{position:absolute;left:0;right:0;height:3px;background:#e6ded0;border-radius:2px}
+.bar .fill{position:absolute;left:0;height:3px;background:var(--accent);border-radius:2px}
+.bar .knob{display:none}
+.times{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:-2px}
+.ctrl{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.btn{
+  border:1px solid var(--line);background:#fffdf8;color:var(--ink);
+  height:36px;border-radius:8px;padding:0 14px;font-size:13px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;
+}
+.btn svg{display:block;flex:0 0 auto}
+.btn:hover{border-color:#c9bda9}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+#play{min-width:92px;white-space:nowrap;flex:0 0 auto}
+.btn.danger{color:var(--accent);border-color:rgba(158,58,32,.5);background:#fffdf8;white-space:nowrap;flex:0 0 auto}
+.btn.danger:hover{border-color:var(--accent);background:rgba(158,58,32,.07)}
+.btn.danger[hidden]{display:none}
+.hint{font-size:11.5px;color:var(--faint);margin-left:2px;line-height:1.45}
+.btn[disabled]{cursor:default;opacity:.72}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fbf8f2;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.live-dot{animation:none}}
+.locknote{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--faint);margin:7px 0 0}
+.locknote svg{display:block;flex:0 0 auto}
+
+/* ---------- 弹窗 ---------- */
+.mask{position:fixed;inset:0;z-index:60;background:rgba(38,34,31,.42);display:flex;align-items:center;justify-content:center;padding:18px}
+.mask[hidden]{display:none}
+.modal{width:100%;max-width:440px;background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:20px 20px 16px;box-shadow:0 18px 40px rgba(38,34,31,.18)}
+.modal h3{margin:0 0 12px;font-size:16px;font-weight:600}
+.modal ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.modal li{display:flex;gap:9px;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.modal li .mk{flex:0 0 auto;color:var(--accent);font-weight:600;min-width:14px}
+.modal li.warn .mk{color:var(--accent)}
+.modal p{margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
+.modal p.bye{margin-top:12px;font-size:14px;color:var(--accent);font-weight:600}
+.m-acts{display:flex;gap:9px;justify-content:flex-end;margin-top:18px}
+.m-acts .btn{height:38px;padding:0 16px}
+
+/* ---------- 轻提示 ---------- */
+.toast{position:fixed;left:50%;bottom:78px;z-index:70;transform:translate(-50%,8px);opacity:0;pointer-events:none;
+  background:var(--ink);color:#fbf8f2;font-size:12.5px;line-height:1.4;padding:9px 14px;border-radius:9px;
+  max-width:calc(100vw - 32px);text-align:center;transition:opacity .18s,transform .18s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.sec{display:flex;align-items:baseline;gap:10px;margin:26px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.sec h2{margin:0;font-size:12.5px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
+.sec span{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.cue{font-family:Georgia,"Times New Roman","Songti SC",serif;font-size:12.5px;font-style:italic;color:var(--muted);margin:16px 0 8px;line-height:1.5}
+
+.qs{display:flex;flex-direction:column;gap:9px}
+.q{border:1px solid var(--line);border-radius:12px;background:#fffdf8;padding:13px 15px 11px}
+.q-stem{display:flex;gap:8px;font-size:14.5px;line-height:1.5;margin:0 0 7px;font-weight:500}
+.q-stem .n{color:var(--faint);font-weight:600;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:13.5px;line-height:1.45;border:1px solid transparent}
+.opt:hover{background:rgba(38,34,31,.035)}
+.opt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.opt.pick{border-color:#cdbfa9;background:rgba(38,34,31,.045)}
+.opt .k{color:var(--faint);font-weight:600;font-size:12px;padding-top:2px;min-width:11px}
+.opt.right{background:rgba(61,107,74,.07);border-color:rgba(61,107,74,.35)}
+.opt.right .k{color:var(--ok)}
+.opt.wrong{background:rgba(158,58,32,.06);border-color:rgba(158,58,32,.3)}
+.opt.wrong .k{color:var(--accent)}
+.q-foot{display:none;margin-top:6px;font-size:12px;color:var(--muted)}
+.q-foot.on{display:block}
+.q-foot b{color:var(--ink)}
+.q-ex{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.65;color:var(--muted)}
+.q-ex.on{display:block}
+.q-ex p{margin:0 0 5px}
+.q-ex p:last-child{margin-bottom:0}
+.q-ex b{color:var(--ink);font-weight:600}
+.q-ex .lab{display:inline-block;font-size:11px;font-weight:600;color:var(--accent);border:1px solid rgba(158,58,32,.32);border-radius:5px;padding:0 5px;margin-right:6px;line-height:1.6;vertical-align:1px}
+
+
+.submitbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:rgba(248,245,238,.96);backdrop-filter:blur(6px);
+  border-top:1px solid var(--line);padding:10px 0;
+}
+.submitbar .inner{max-width:840px;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.result{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.result b{color:var(--ink);font-size:15px}
+.result .good{color:var(--ok)}
+.result .bad{color:var(--accent)}
+@media(max-width:560px){
+  .wrap{padding:0 16px}
+  .top h1{font-size:16px}
+  .top h1 .sub{display:block;margin:6px 0 0;font-size:20px}
+  .btn{height:34px;padding:0 12px;font-size:12.5px}
+  #play{min-width:84px;padding:0 10px}
+  .q{padding:12px 12px 10px}
+  .q-stem{font-size:14px}
+  .opt{font-size:13px;padding:6px 4px}
+  .submitbar .inner{padding:0 16px;gap:10px}
+}
+
+/* set-jump */
+.setnav{display:flex;align-items:center;gap:8px;margin-top:2px}
+.setjump{appearance:none;-webkit-appearance:none;height:29px;max-width:184px;padding:0 27px 0 10px;border:1px solid var(--line);border-radius:9px;background-color:#fffdf8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236f675e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;color:var(--muted);font:inherit;font-size:12.5px;line-height:1;cursor:pointer;text-overflow:ellipsis}
+.setjump:hover{color:var(--ink);border-color:#c9bda9}
+.setjump:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.setnav .back{margin-top:0}
+@media(max-width:640px){.top{flex-wrap:wrap}.side{align-items:flex-start}.setjump{max-width:170px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>四级听力模拟<span class="sub">2019 年 12 月 · 第 2 套</span></h1>
+    <div class="side">
+      <div class="modes"><a class="on" href="./exam.html">模拟</a><a href="./listening.html">精听</a></div>
+      <div class="score"><b id="doneN">0</b> / 25 题</div>
+      <div class="setnav"><select id="setJump" class="setjump" aria-label="切换套题" title="切换套题"><optgroup label="2026 年"><option value="2026-06-1">2026 年 6 月 · 第 1 套</option><option value="2026-06-2">2026 年 6 月 · 第 2 套</option></optgroup><optgroup label="2025 年"><option value="2025-06-1">2025 年 6 月 · 第 1 套</option><option value="2025-06-2">2025 年 6 月 · 第 2 套</option><option value="2025-12-1">2025 年 12 月 · 第 1 套</option><option value="2025-12-2">2025 年 12 月 · 第 2 套</option></optgroup><optgroup label="2024 年"><option value="2024-06-1">2024 年 6 月 · 第 1 套</option><option value="2024-06-2">2024 年 6 月 · 第 2 套</option><option value="2024-12-1">2024 年 12 月 · 第 1 套</option><option value="2024-12-2">2024 年 12 月 · 第 2 套</option></optgroup><optgroup label="2023 年"><option value="2023-06-1">2023 年 6 月 · 第 1 套</option><option value="2023-06-2">2023 年 6 月 · 第 2 套</option><option value="2023-12-1">2023 年 12 月 · 第 1 套</option><option value="2023-12-2">2023 年 12 月 · 第 2 套</option></optgroup><optgroup label="2022 年"><option value="2022-06-1">2022 年 6 月 · 第 1 套</option><option value="2022-06-2">2022 年 6 月 · 第 2 套</option><option value="2022-09-1">2022 年 9 月 · 第 1 套</option><option value="2022-09-2">2022 年 9 月 · 第 2 套</option><option value="2022-12-1">2022 年 12 月 · 第 1 套</option><option value="2022-12-2">2022 年 12 月 · 第 2 套</option></optgroup><optgroup label="2021 年"><option value="2021-06-1">2021 年 6 月 · 第 1 套</option><option value="2021-06-2">2021 年 6 月 · 第 2 套</option><option value="2021-12-1">2021 年 12 月 · 第 1 套</option><option value="2021-12-2">2021 年 12 月 · 第 2 套</option></optgroup><optgroup label="2020 年"><option value="2020-07">2020 年 7 月 · 四级</option><option value="2020-09-1">2020 年 9 月 · 第 1 套</option><option value="2020-09-2">2020 年 9 月 · 第 2 套</option><option value="2020-12-1">2020 年 12 月 · 第 1 套</option><option value="2020-12-2">2020 年 12 月 · 第 2 套</option></optgroup><optgroup label="2019 年"><option value="2019-06-1">2019 年 6 月 · 第 1 套</option><option value="2019-06-2">2019 年 6 月 · 第 2 套</option><option value="2019-12-1">2019 年 12 月 · 第 1 套</option><option value="2019-12-2" selected>2019 年 12 月 · 第 2 套</option></optgroup><optgroup label="2018 年"><option value="2018-06-1">2018 年 6 月 · 第 1 套</option><option value="2018-06-2">2018 年 6 月 · 第 2 套</option><option value="2018-12-1">2018 年 12 月 · 第 1 套</option><option value="2018-12-2">2018 年 12 月 · 第 2 套</option></optgroup><optgroup label="2017 年"><option value="2017-06-1">2017 年 6 月 · 第 1 套</option><option value="2017-06-2">2017 年 6 月 · 第 2 套</option><option value="2017-12-1">2017 年 12 月 · 第 1 套</option><option value="2017-12-2">2017 年 12 月 · 第 2 套</option></optgroup></select><a class="back" href="../index.html"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>回到首页</span></a></div>
+    </div>
+  </div>
+
+  <div class="player">
+    <div class="bar" id="bar">
+      <div class="track"></div>
+      <div class="fill" id="fill"></div>
+      <div class="knob" id="knob"></div>
+    </div>
+    <div class="times"><span id="tCur">00:00</span><span id="tDur">18:21</span></div>
+    <div class="ctrl">
+      <button class="btn primary" id="play" aria-label="开始听力"></button>
+      <button class="btn danger" id="abort" hidden>终止听力</button>
+      <span class="hint" id="hint"></span>
+    </div>
+    <div class="locknote"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span>进度条已锁定：不能拖动、不能快进或回拉</span></div>
+  </div>
+
+  <main id="paper"></main>
+</div>
+
+<div class="mask" id="mask" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h3 id="mTitle"></h3>
+    <div id="mBody"></div>
+    <div class="m-acts">
+      <button class="btn" id="mCancel">取消</button>
+      <button class="btn primary" id="mOk">确认</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="submitbar">
+  <div class="inner">
+    <button class="btn primary" id="grade">交卷 · 看答案</button>
+    <button class="btn" id="reset">从头重做</button>
+    <div class="result" id="result"></div>
+  </div>
+</div>
+
+<script>
+const E = {"key":"2019-12-2","title":"2019 年 12 月 · 第 2 套","short":"2019.12 第2套","audio":"../audio/2019-12-2.mp3","duration":1422.38,"qs":[{"no":1,"en":"What problem is Britain facing?","opts":["The number of nurses has dropped to a record low.","There is a growing shortage of medical personnel.","There is discrimination against male nurses.","The number of male nurses has gone down."],"ans":"D","sec":"A","cue":"Questions 1 and 2 are based on the news report you have just heard.","p":1,"ex":"1.英国现在正面临什么问题？ A）护士的数量已经降到了历史最低。 B）医护人员日益短缺。 详解D）。新闻开头提到，英国政府呼呼更多男性考虑从事护理工作。数据显示，男护士的数量在 过去的三年间有所下降。因此答案为D）。","exd":""},{"no":2,"en":"What is the cause of the problem according to the UK Health Secretary?","opts":["Cultural bias.","Inadequate pay.","Educational system.","Working conditions."],"ans":"A","sec":"A","cue":"Questions 1 and 2 are based on the news report you have just heard.","p":1,"ex":"2.根据英国卫生大臣的说法，产生这个问题的原因是什么？ A）文化偏见。 B）待遇不好。 详解A）。新闻中提到，英国卫生大臣指出这（男护士人数下降）显然是一个文化问题，而且可能是 世界上很多地区都存在的一个问题。完全没有理由说男性不能从事这个职业。由此可知，英国卫生大 臣认为是文化偏见导致了这一问题的产生，故答案为A）。 词汇注释 nursing['n3:sin]n.护士（护理）工作 figure[figa]n.（尤指官方公布的）数字 sector['sekta]n.部门 peak[pik]n.顶点 NewsReportTwo （3）A man from Libyawasenjoyingawalk along the sands at Southport Beach.Whenhe was about half a mileoutfrom the dock,hefelt abittired.Sohelay down and fell asleep.But the tide swept in quickly at thebeach.And themanwas shocked towakeup and find the tide hadcome in and completely surroundedhim，cuttinghimoff from theshore.Fortunately forhim，thebeachlifeguards 2019.12/11（第2套） were quickly on the scene to stophim from drowning.They act professionally to ensure the man was comfortable until an ambulance arrived.Hewas then taken to hospital.He is now in a stable condition. （4）When interviewed，Keith Porter of the Southport Beach said,","exd":""},{"no":3,"en":"What does the news report say about the Libyan man?","opts":["He fell out of a lifeboat.","He lost his way on a beach.","He was almost df ¡ed.","He enjoyed. swi.mmu.lg ·4t :the sea."],"ans":"C","sec":"A","cue":"Questions 3 and 4 are based on the news report you have just heard.","p":2,"ex":"3.关于这位利比亚男士，新闻报道说了什么？ A）他从救生艇里掉了出去。 B）他在海滩上迷路了。 详解C）。新闻开头提到，一位来自利比亚的男士正在南港海滩上散步，在离码头大约半英里远的 地方，他感觉有点累，所以就躺下来睡着了。但潮水很快袭来并包围了他，将他与岸边隔离。幸运的是， 海滩救生员发现了他，在他溺水前救了他。因此答案为C）。","exd":""},{"no":4,"en":"What did Keith Porter say at an interview?","opts":["The beach is a popular tourist resort.","The emergency services are efficient.","The beach is a:gooc! place.to watch the tide.","The lifeboats p¢ol · the area round the clock."],"ans":"B","sec":"A","cue":"Questions 3 and 4 are based on the news report you have just heard.","p":2,"ex":"4.吉斯·波特在采访中说了什么？ A）这片海滩是一个很受欢迎的旅游胜地。 B）急救服务很高效。 详解B）。新闻中提到，南港海滩的吉斯·波特在采访时说，这片海滩很平坦，所以经常会有潮水从 人们背后涌来，将他们与海滩隔开。万幸的是，急救服务人员再次通力合作，取得了积极的结果。因此 答案为B)。 词汇注释 dock[dpk]n.码头 tide[tard]n.潮汐，海潮 sweep[swi:p]u.扫过，掠过（某地） surround[sa'raund]u.围绕 shore[∫o:]n.岸，滨 lifeguard[“laifga:d]n.救生员 NewsReportThree （5）A raccoon,a smallcat-like animal,climbed to the topof a25-storey skyscraper early on Wednesday.Itwas capturedafterbecomingan online staracross theworld. At alittle before3a.m.，the animalmadeit to theroof of thebuilding after it took a long break on a 17th floor window edge.At the top of the building，animal control officers put cat food in traps and captured theraccoon.(6)Aprivatewildlifemanagement company will release the animal into thewild. The raccoon's upward joumey began on Monday.The brown animal was spotted stuck on a narrow window edgeof the office tower.On Tuesday，theraccoon slowly climbed the","exd":""},{"no":5,"en":"What does the news report say about the raccoon, a small cat-like animal?","opts":["It became an online star.","It broke into an office room.","It escaped from a local zoo.","It climbed 25 storeys at one go."],"ans":"A","sec":"A","cue":"Questions 5 to 7 are based on the news report you have just heard.","p":3,"ex":"5.这篇新闻报道说了这只浣熊（像小猫一样的动物）的什么事情？ A）它成了一个网络明星。 B）它闯人了一间办公室。 大楼，成了全球网络明星，随后就被抓住了。因此答案为A）。","exd":""},{"no":6,"en":"What will the wildlife management company do with the captured raccoon?","opts":["Send it back to the zoo.","Release it into the wild.","Return it to its owner.","Give it a physical checkup."],"ans":"B","sec":"A","cue":"Questions 5 to 7 are based on the news report you have just heard.","p":3,"ex":"6.野生动物管理公司将如何处置这只被抓住的浣熊？ A）把它送回动物园。 B）把它放归野外。 详解B）。新闻中提到，一个私人野生动物管理公司将会把这只动物（浣熊）放归野外。因此答案为B）。","exd":""},{"no":7,"en":"What did one online post say?","opts":["A raccoon can perform acts no human can.","A raccoon can climb much higher than a cat.","The raccoon became as famous as some politicians.",". Then mark the corresponding letter on Answer Sheet 1"],"ans":"D","sec":"A","cue":"Questions 5 to 7 are based on the news report you have just heard.","p":3,"ex":"7.网上的一篇帖子说了什么？ A）浣熊可以做人类无法做到的动作。 B）浣熊可以比猫爬得高出很多。 详解D）。新闻最后提到，网上有一篇帖子说，这只浣熊成功地实现了国家的团结，这是任何政治家 都做不到的。因此答案为D)。 词汇注释 raccoon[rs′kun]n.浣熊 skyscraper['skaiskreipa]n.摩天大楼 capture[kaeptfa]v.捕获（动物） edge[ed3]n.边缘 SectionB Conversation One W:(8-1)I have really amazingnews.I just got a text message from my bank, saying my salary has beendeposited inmyaccount. M:Getting paid is good.But I don't understand why you're so excited.It happens every month. time jobs then.(8-2)So this is thefirst time I'veever been paid for a month of full-timework. M:Wow，then you must feelgreat.（9）Imean，it's been two decades，butI can still rememberwhenI got my first real salary.I was happy for days.I felt like it was a small fortune, even though it wasn't. W:Yeah， I've never earned so much money before.And there are so many things Id like to do with it. What did you do with your first pay? M:(1o）Ibought anew suit for work","exd":""},{"no":8,"en":"Why did the woman feel excited?","opts":["She got a well-paying job in a bank.","She received a bonus unexpectedly.","She received her first monthly salary.","She got a pay raise for her performance."],"ans":"C","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"8.女士为什么感到激动？ A）她获得了一份在银行的高薪工作。 B）她意外收到了一笔奖金。 详解C）。对话开头，女士说她有一个着实令人惊喜的消息，她刚刚收到了银行的短信，说她的工资 已人账。男士对此感到不解，说工资每月到账很正常，不知道女士为什么如此激动。女士说她一直在做 兼职工作，这是她的第一份全职月薪。因此答案为C）。","exd":""},{"no":9,"en":"When did the man get his first full-time job?","opts":["Several years ago.","Two decades ago.","Right after graduation.","Just last month."],"ans":"B","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"9.男士什么时候找到了他的第一份全职工作？ A）儿年前。 B）20年前。 详解B）。男士在了解了女士为何如此激动之后提到，虽然已经20年了，但他仍然记得自已第一次 领到真正意义上的工资时的情形。录音中的realsalary即指“全职工作的工资”，因此答案为B）。","exd":""},{"no":10,"en":"What did the man do when he got his first pay?","opts":["He sent a small check to his parents.","He took a few of his friends to a gym.","He immediately deposited it in a bank.","He treated his parents to a nice meal."],"ans":"D","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"10.男士领到自己第一个月的工资后做了什么？ A）他给父母寄了一张小额支票。 B）他带了几个朋友去健身。 详解D）。女士问男士用第一个月的工资做了什么，男士回答说，他买了一套上班穿的新衣服，并 且带父母去了一家不错的餐馆庆祝。因此答案为D）。","exd":""},{"no":11,"en":"What does the woman say she is going to do?","opts":["Buy some professional clothes.","Budget her salary carefully.","Join her colleagues for gym exercise.","Visit her former university campus."],"ans":"C","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"11.女士说她将要做什么？ A）买一些职业服装。 B）仔细安排薪水的支出。 豫不决，男士对女士说：“如果我是你的话，我会去健身房，因为这是保持健康的一个好方法，而且可能 会让你和同事的关系更好，而良好的职场关系是事业成功的关键。”女士对男士的说法表示赞同。由此 可知，女士会选择和同事一起去健身房锻炼，因此答案为C）。 词汇注释 deposit[di'ppzit]v.将（钱或贵重物品）存入（银gym[d3im]n.健身房 行或其他安全的地方） fortune[fo：tfan]n.大笔的钱，巨款 suit[su:t]n.一套衣服 2019.12/14（第2套） ConversationTwo W:What‘s going on with you lately？You seem so distracted,like you arent really listening to anything I say. M:I know.Im sorry.（12）I can't seem to focus on anything，becauseI stillhaven't decidedif I should accept the offerfor thatPhDprogram inLondon,orif I should take thejoboffer inNewYork. W:Look,its a tough decision.But you're running out of time，aren't you？I thought you said the company expected an answer by the end of themonth. M:Actually，it's the beginning of next month for thejob，but the university needs a decision by the end of the week. So I have to act quickly. W:(13）You definitely need ","exd":""},{"no":12,"en":"Why does the man seem to be distracted?","opts":["He has a difficult decision to make.","He has been overworked recently.","He has just quarreled with his girlfriend.","He has just too many things to attend to."],"ans":"A","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"12.为什么男士看起来心不在焉？ A）他需要做一个艰难的决定。 B）他最近一直超负荷工作。 详解A）。女士问男士最近怎么了，因为男士看起来心不在焉，没有在听她说话。男士道款后解释 说，他无法集中精力是因为他仍然无法在“去伦敦攻读博士”还是“接受纽约的一份工作”之间做出决 定。由此可知，男士是因为一个艰难的决定而心不在焉，答案为A）。","exd":""},{"no":13,"en":"What does the woman say the man should do?","opts":["Give priority to things more urgent.","Turn to his girlfriend for assistance.","Think twice before making the decision.","Seek advice from his family and advisor."],"ans":"D","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"13.女士认为男士应该做什么？ A）优先处理更紧急的事情。 B）向女友寻求帮助。 详解D）。女士在了解了男士需要尽快做出决定后说，对于如此重要的决定，他确实需要一些建 议，并且询问男士都跟谁讨论过这个问题，他的家人和硕士课程的导师对此有何想法。也就是说，女士 认为男士应该向家人和导师寻求建议，因此答案为D）。","exd":""},{"no":14,"en":"What does the man say is part of his problem?","opts":["His parents and advisor have different opinions.","He is not particularly keen on the job offered.","He lacks the money for his doctoral program.","His girlfriend does not support his decision."],"ans":"A","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"14.男士说，他的部分问题是什么？ A）他的父母和导师想法不同。 B）他对所提供的工作不是特别喜欢。 详解A）。女士问男士有没有咨询过家人和导师的意见，男士回答说他已经问过了，而且这就是部 分问题的所在。父母希望他去获取学位，而导师则认为他是时候去积累更多的工作经验了。由此可 知，他的部分问题来自于父母和导师对这件事的想法不同，答案为A）。 2019.12/15（第2套）","exd":""},{"no":15,"en":"Why doesn't the man's girlfriend agree to get married right now?","opts":["They need time to make preparations.","They need to save enough money for it.","They haven't started their careers yet.",". Then mark the corresponding letter on Answer Sheet 1 with a"],"ans":"C","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"15.为什么男士的女朋友不同意现在结婚？ A）他们需要时间来准备。 B）他们需要为结婚存足够的钱。 详解C）。女士问男士是否应该考虑结婚的问题了，男士回答说他很想结婚，但他的女朋友认为他 们需要等到事业起步之后再结婚。因此答案为C）。 词汇注释 distracted[di'straektid]a.心神不定的 tough[taf]a.艰难的 definitely['definitli]ad.确切的，肯定的 Section C Passage One （16）Analyticalskillsare our ability tounderstandandsolveproblems usinginformation wehave available.Theseskillsareextremelyimportantforourprofessional,social，andintellectual lives.What are thebestways toimprove them?One wayis to expandyour worldview.Unfortunately，this takes time.Ultimately，itwill helpyou better evaluate information and analyze differentideas and outcomes. Travelling isa greatway to expand your worldview，although it can be expensive. （17）An entertainingway of enhancing your analytical skills is toengage them by playing brain games.These aregames thatchallengeyouto thinkdeeply and to developyour analytical skills.These gameswillgetyou used tothinkingin","exd":""},{"no":16,"en":"What kind of ability do analytical skills refer to in the passage?","opts":["Acquiring information and professional knowledge.","Using information to understand and solve problems.","Enriching social and intellectual lives.","Expressing ideas and opinions freely."],"ans":"B","sec":"C","cue":"Questions 16 to 18 are based on the passage you have just heard.","p":6,"ex":"16.在这篇短文中，分析能力是一种什么样的能力？ A）获取信息和专业知识的能力。 B）使用信息去理解并解决问题的能力。 详解B）。短文开头提到，分析能力是我们使用手头信息来理解并解决问题的能力。因此答案为B）。","exd":""},{"no":17,"en":"What does the passage say is an entertaining way of enhancing one's analytical skills?","opts":["Improving mind-reading strategies.","Reading classic scientific literature.","Playing games that challenge one's mind.","Traveling to different places in the world."],"ans":"C","sec":"C","cue":"Questions 16 to 18 are based on the passage you have just heard.","p":6,"ex":"17.这篇短文说，提高一个人分析能力的趣味性方法是什么？ A）提高读心术策略。 B）阅读经典科学文献。 2019.12/16（第2套） 详解C)。短文中提到，有一个趣味性的方法可以提高你的分析能力，那就是玩智力游戏。因此答 案为C)。","exd":""},{"no":18,"en":"What else does the speaker advise people to do to improve their analytical skills?","opts":["Give others freedom to express themselves.","Expose themselves to different cultures.","Discard personal biases and prejudices.","Participate in debates or discussions."],"ans":"D","sec":"C","cue":"Questions 16 to 18 are based on the passage you have just heard.","p":6,"ex":"18.讲话者还建议人们做什么来提高他们的分析能力？ A）给别人表达自己的自由。 B）让自己置身于不同的文化当中。 详解D)。短文中提到，参加辩论、加人读书俱乐部或组织也是提高分析能力的好方法。因此答案 为D)。 词汇注释 analyticalskill分析能力 intellectual[untr'lektfual]a.智力的 expand[1k'spaend]u.扩大 worldview世界观 evaluate[1'vaeljueit]v.评估 enhance[Inha:ns].提高；增强 Passage Two There's an endless amount of scientific data proving that dogs can develop strong bonds with their owners.(19)People arent kidding when they say they“love”their dog，or their dog“loves\"them. Butwe'reratherignorantabout thenatureof therelationships thatformbetweendogs. （20）Inaneffort to understand the matterfurther,I spoke withDr.MarcBekoff,a researcherand formerprofessor of animalbehavior.The doctor'sresponse tothequestionofwhetherornotdogscan fallin love like humans dowasa straight“Of course.\"He went on to say that if love is defined as a long-term commitment-meaning dogs seek one anotherout when they're apart，they're happy when the","exd":""},{"no":19,"en":"What does the passage say we don't know much about?","opts":["The nature of relationships between .dogs.","The reason a great many people love dogs.","Why dogs can be faithful friends of humans.","How dogs feel about their bonds with humans."],"ans":"A","sec":"C","cue":"Questions 19 to 21 are based on the passage you have just heard.","p":7,"ex":"19.这篇短文说，我们对什么知道的不多？ A）狗与狗之间关系的本质。 B）很多人喜欢狗的原因。 详解A）。短文中提到，人们在说他们“爱”狗或者狗“爱”他们的时候并不是在开玩笑，但人们对 狗与狗之间关系的本质却一无所知。因此答案为A)。 2019.12/17（第2套）","exd":""},{"no":20,"en":"What does Dr Mark Bekov say about dogs?","opts":["They have an unusual sense of responsibility.","They can respond to humans' questi9ns.","They can fall in love just like huma.QS.","They behave like other animals in many ways."],"ans":"C","sec":"C","cue":"Questions 19 to 21 are based on the passage you have just heard.","p":7,"ex":"20.马克·柏柯夫博士说了有关狗的什么？ A）它们有一种异乎寻常的责任感。 B）它们会对人类的问题做出反应。 详解C）。短文中提到，为了进一步了解狗与狗之间的关系，讲话者与马克·柏柯夫博士进行了一 场对话。马克·柏柯夫博士对“狗是否会像人类一样陷人爱情”这个问题的回应是一句直截了当的 “当然了”。因此答案为C）。","exd":""},{"no":21,"en":"What does the speaker say about most dogs?","opts":["They have their own joys and sorrows.","They experience true romantic love. :","They help humans in various ways.","They stay with one partner for life."],"ans":"D","sec":"C","cue":"Questions 19 to 21 are based on the passage you have just heard.","p":7,"ex":"21.讲话者说了有关大多数狗的什么信息？ A）它们有自己的喜乐与忧伤。 B）它们会经历真正浪漫的爱情。 详解D）。讲话者在短文最后提到，实际上有证据表明，大多数狗一生只有一个伴侣。因此答案 为D)。 词汇注释 bond[bond]n.关系；纽带 kid[kid]v.（拿.…..）开玩笑 ignorant['rgnarant]a.无知的 commitment[ka'mrtmant]n.承诺 reunite[riju:nart]v.重聚 Passage Three A piece ofhistory has been found thanks to a boy tripping on a rare,1.2-million-year-old animal fossil.（22）In November 2016,Jude Sparks，now10,wason an outingwith hisfamily near theirNew Mexicohome whenhe trippedoverwhat hethoughtwasa cowbone.（23）Now，researchers at New MexicoStateUniversity arepreservingthis discovery，whichwasidentifiedas anancientelephant-like animal. Kyle Sparks，father of Jude， said he let his son decide what to do with the fossil. So Jude reached out toPeterHoude，aprofessoratNewMexicoStateUniversity，whohad experiencewith the same type of fossil in the past.The next day，Houde came out to see the fossil for himself.（24)Houde told ABC News tha","exd":""},{"no":22,"en":"What did the boy, Jude Sparks, think he had discovered?","opts":["A cow bone.","A rare animal.","A historical site.","A precious stone."],"ans":"A","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"22.小男孩裘德·斯帕克斯认为他发现了什么？ A)一块牛骨。 B）一种稀有动物。 2019.12/18（第2套） 详解A）。短文开头部分提到，2016年11月，裘德·斯帕克斯和家人一起在他们位于新墨西哥州 的家附近游玩时，他被一块他认为是牛骨头的东西绊倒了。因此答案为A）。","exd":""},{"no":23,"en":"What are the researchers at New Mexico State University doing with the boy's discovery?","opts":["Measuring it.","Preserving it.","Dating it.","Identifying it."],"ans":"B","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"23.新墨西哥州立大学的研究人员对这个小男孩的发现做了什么？ A）对其进行测量。 B）把它保存起来。 大象的古老动物。因此答案为B）。","exd":""},{"no":24,"en":"What did Professor Peter Hode say when interviewed by ABC News?","opts":["The site should have been protected;","The boy's family had acted correctly.","The boy should have called an expert.","The channel needs to interview the boy."],"ans":"B","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"24.皮特·乌德教授在接受美国广播公司新闻频道的采访时说了什么？ A）这个遗迹本应该被保护起来。 B）这个男孩的家人做得很对。 详解B）。讲座中提到，皮特·乌德教授告诉美国广播公司新闻频道说，他对这一发现相当激动， 幸运的是这家人没有试图将这个化石挖出来，因为那样会毁掉这个标本。他们给知道该怎么做的人打 电话，这种做法是正确的。因此答案为B)。","exd":""},{"no":25,"en":"What do the researchers plan to do?","opts":["Search for similar fossils elsewhere.·","Ask the university to reward Jude.","Conduct a more detailed search.","The channel needs to interview the boy."],"ans":"C","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"25.研究人员计划做什么？ A）在其他地方搜索类似化石。 B）请大学奖励裘德。 详解C）。短文最后提到，乌德教授和他的同事们在5月底进行了这一化石的挖掘工作，他们希望 带着地质学家回到这个位置进一步搜寻，因为在这个位置附近可能还会有更多化石。因此答案为C）。 词汇注释 trip[trip]u.绊倒 fossil [fosal]n.化石 outing['autin]n.远足 preserve[prz3:v]v.保存 PartIlReading Comprehension SectionA 总体分析 本文选自2018年3月19日刊登在www.livescience.com网站上一篇标题为No，OneSick PassengerWontInfectEveryoneonthePlane（不，一个生病的乘客不会传染飞机上的所有人）的文章。 文章主要讲述呼吸道病毒在飞机上传染他人的问题。第一段说明一项新的研究发现：只有坐在生病乘客 附近的人容易被传染，这可以让很多飞机乘客放心了；第二段介绍研究的具体结果：经过乘坐10次不同的 航班，研究人员发现，坐在流感病人任何一侧两个座位之内的乘客，以及坐在此人前一排或后一排的乘客，","exd":""}]};
+const KEY = 'cet4-exam-' + E.title;
+const LET = 'ABCD';
+const SETKEY = E.key || (location.pathname.split('/').filter(Boolean).slice(-2)[0] || '');
+const EXAM_DONE_KEY = SETKEY ? ('cet4_exam_done_' + decodeURIComponent(SETKEY)) : '';
+function markExamDone(){ try { if (EXAM_DONE_KEY) localStorage.setItem(EXAM_DONE_KEY, '1'); } catch(e){} }
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { store = {}; }
+let graded = false;
+
+/* ---------- 播放器（锁定：确认后开始，不可暂停 / 拖动 / 快进） ---------- */
+const A = new Audio(E.audio);
+A.preload = 'metadata';
+let phase = 'idle';       // idle 未开始 | playing 播放中 | ended 已播完
+let lastT = 0;
+
+const playBtn = document.getElementById('play');
+const abortBtn = document.getElementById('abort');
+const hint = document.getElementById('hint');
+const bar = document.getElementById('bar');
+const I = { play:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>' };
+
+function setBtn(){
+  if (phase === 'idle') {
+    playBtn.disabled = false;
+    playBtn.innerHTML = I.play + '<span>开始听力</span>';
+    playBtn.setAttribute('aria-label', '开始听力');
+  } else if (phase === 'playing') {
+    playBtn.disabled = true;
+    playBtn.innerHTML = '<span class="live-dot"></span><span>播放中</span>';
+    playBtn.setAttribute('aria-label', '播放中，不可暂停');
+  } else {
+    playBtn.disabled = true;
+    playBtn.innerHTML = '<span>已播完</span>';
+    playBtn.setAttribute('aria-label', '听力已播完');
+  }
+  abortBtn.hidden = (phase !== 'playing');
+}
+setBtn();
+hint.textContent = '点击“开始听力”：确认后整段连播，不能暂停；完整听完后解锁本套精听原文';
+
+const fill = document.getElementById('fill');
+const tCur = document.getElementById('tCur'), tDur = document.getElementById('tDur');
+function fmt(s){ s = Math.max(0, s|0); return (s/60|0) + ':' + String(s%60).padStart(2,'0'); }
+function draw(){
+  const d = A.duration || E.duration || 0;
+  const p = d ? A.currentTime / d : 0;
+  fill.style.width = (p*100).toFixed(2) + '%';
+  tCur.textContent = fmt(A.currentTime);
+  if (d) tDur.textContent = fmt(d);
+}
+A.addEventListener('timeupdate', () => {
+  if (phase === 'playing') {
+    // 任何形式的拖动 / 跳转都会被拉回原位
+    if (A.currentTime - lastT > 1.5 || A.currentTime < lastT - 0.05) {
+      try { A.currentTime = lastT; } catch(e) {}
+    } else {
+      lastT = A.currentTime;
+    }
+  }
+  draw();
+});
+A.addEventListener('loadedmetadata', draw);
+A.addEventListener('ended', () => {
+  phase = 'ended';
+  markExamDone();
+  setBtn();
+  hint.textContent = '听力已播完 · 已解锁本套精听原文，可去“精听”或交卷看答案';
+  draw();
+});
+// 被系统 / 媒体键暂停时自动续播（模拟“停不了”）
+A.addEventListener('pause', () => {
+  if (phase === 'playing' && !A.ended) {
+    const p = A.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+});
+
+bar.addEventListener('click', () => {
+  if (phase === 'idle') toast('请先点击“开始听力”');
+  else if (phase === 'playing') toast('听力播放中：不能拖动进度条，也不能回拉或快进');
+  else toast('已经播完了，想再听请点“从头重做”');
+});
+
+/* ---------- 弹窗 / 轻提示 ---------- */
+const mask = document.getElementById('mask');
+const mTitle = document.getElementById('mTitle'), mBody = document.getElementById('mBody');
+const mOk = document.getElementById('mOk'), mCancel = document.getElementById('mCancel');
+let onOk = null, lastFocus = null;
+function openModal(opt){
+  lastFocus = document.activeElement;
+  mTitle.textContent = opt.title;
+  mBody.innerHTML = opt.body;
+  mCancel.textContent = opt.cancel || '取消';
+  mOk.textContent = opt.ok;
+  onOk = opt.onOk;
+  mask.hidden = false;
+  mCancel.focus();
+}
+function closeModal(){
+  mask.hidden = true;
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+mCancel.onclick = closeModal;
+mOk.onclick = () => { const f = onOk; closeModal(); if (f) f(); };
+mask.addEventListener('click', ev => { if (ev.target === mask) closeModal(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !mask.hidden) closeModal(); });
+
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2400);
+}
+
+/* ---------- 开始 / 从头重做 ---------- */
+function beginPlay(){
+  lastT = 0;
+  phase = 'playing';
+  try { A.currentTime = 0; } catch(e) {}
+  setBtn();
+  hint.textContent = '整段连播中 · 不可暂停、不可拖动、不可快进或回拉';
+  draw();
+  const p = A.play();
+  if (p && p.catch) p.catch(() => { phase = 'idle'; setBtn(); toast('浏览器拦住了自动播放，请再点一次“开始听力”'); });
+}
+
+playBtn.onclick = () => {
+  if (phase !== 'idle') return;
+  openModal({
+    title: '开始听力前，请确认',
+    body: '<ul>' +
+      '<li><span class="mk">1</span><span>我在安静的环境里，耳机已戴好、音量已调合适。</span></li>' +
+      '<li class="warn"><span class="mk">2</span><span>点击确认后<b>立刻开始播放</b>，中途<b>不能暂停</b>。</span></li>' +
+      '<li class="warn"><span class="mk">3</span><span>进度条已锁定：<b>不能拖动，也不能快进或回拉</b>。</span></li>' +
+      '<li><span class="mk">4</span><span>中途反悔了，可以点旁边出现的“终止听力”立刻停下——会清空本次作答，回到未开始的状态。</span></li>' +
+      '<li class="warn"><span class="mk">5</span><span>只有完整听到音频结束才会解锁本套“精听”的原文；中途终止或退出不会解锁。</span></li>' +
+      '</ul>',
+    cancel: '还没准备好',
+    ok: '我确认，开始播放',
+    onOk: beginPlay
+  });
+};
+
+/* ---------- 终止听力 ---------- */
+abortBtn.onclick = () => {
+  if (phase !== 'playing') return;
+  openModal({
+    title: '要终止本次听力吗？',
+    body: '<p>终止后会<b>立刻停止播放</b>，进度回到 0:00，<b>本次已选的答案也会清空</b>。</p>' +
+          '<p>想再听，需要重新点“开始听力”并再确认一次。</p>' +
+          '<p class="bye">下次记得准备好哦～</p>',
+    cancel: '继续听',
+    ok: '确认终止',
+    onOk: terminateListening
+  });
+};
+
+function terminateListening(){
+  phase = 'idle';
+  try { A.pause(); A.currentTime = 0; } catch(e) {}
+  lastT = 0;
+  draw();
+  clearAnswers();
+  setBtn();
+  hint.textContent = '点击“开始听力”：确认后整段连播，不能暂停；完整听完后解锁本套精听原文';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast('已终止 · 下次记得准备好哦～');
+}
+
+window.addEventListener('beforeunload', ev => {
+  if (phase === 'playing') { ev.preventDefault(); ev.returnValue = ''; }
+});
+/* ---------- 题目 ---------- */
+const paper = document.getElementById('paper');
+const bySec = { A: [], B: [], C: [] };
+E.qs.forEach(q => bySec[q.sec].push(q));
+const SECNAME = { A: 'Section A　新闻', B: 'Section B　长对话', C: 'Section C　短文' };
+
+Object.keys(bySec).forEach(s => {
+  const list = bySec[s];
+  if (!list.length) return;
+  const h = document.createElement('div');
+  h.className = 'sec';
+  h.innerHTML = '<h2>' + SECNAME[s] + '</h2><span>第 ' + list[0].no + '–' + list[list.length-1].no + ' 题</span>';
+  paper.appendChild(h);
+  let lastP = null;
+  list.forEach(q => {
+    if (q.p !== lastP) {
+      const c = document.createElement('div');
+      c.className = 'cue';
+      c.textContent = q.cue;
+      paper.appendChild(c);
+      lastP = q.p;
+    }
+    const el = document.createElement('div');
+    el.className = 'q';
+    el.dataset.no = q.no;
+    el.setAttribute('role','group');
+    el.setAttribute('aria-label','第 ' + q.no + ' 题');
+    el.innerHTML = '<p class="q-stem"><span class="n">' + q.no + '.</span><span>' + q.en + '</span></p>' +
+      q.opts.map((o,i) => '<div class="opt" role="radio" tabindex="0" aria-checked="false" data-k="' + LET[i] + '"><span class="k">' + LET[i] + '</span><span>' + o + '</span></div>').join('') +
+      '<div class="q-foot"></div>' +
+      '<div class="q-ex"></div>';
+    el.querySelectorAll('.opt').forEach(o => {
+      o.onclick = () => {
+        if (graded) return;
+        store[q.no] = o.dataset.k;
+        persist();
+        el.querySelectorAll('.opt').forEach(x => {
+          x.classList.toggle('pick', x === o);
+          x.setAttribute('aria-checked', x === o ? 'true' : 'false');
+        });
+        updateDone();
+      };
+      o.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); o.click(); } });
+    });
+    paper.appendChild(el);
+  });
+});
+
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+function updateDone(){
+  document.getElementById('doneN').textContent = Object.keys(store).filter(n => store[n]).length;
+}
+function restore(){
+  E.qs.forEach(q => {
+    const k = store[q.no];
+    if (!k) return;
+    const el = paper.querySelector('.q[data-no="' + q.no + '"]');
+    el.querySelectorAll('.opt').forEach(o => {
+      const on = o.dataset.k === k;
+      o.classList.toggle('pick', on);
+      o.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  });
+  updateDone();
+}
+restore();
+
+/* ---------- 交卷 ---------- */
+const gradeBtn = document.getElementById('grade'), resetBtn = document.getElementById('reset');
+const result = document.getElementById('result');
+
+gradeBtn.onclick = () => {
+  graded = true;
+  let right = 0, answered = 0;
+  E.qs.forEach(q => {
+    const el = paper.querySelector('.q[data-no="' + q.no + '"]');
+    const pick = store[q.no];
+    if (pick) answered++;
+    if (q.ans && pick === q.ans) right++;
+    el.querySelectorAll('.opt').forEach(o => {
+      o.classList.remove('pick');
+      if (q.ans && o.dataset.k === q.ans) o.classList.add('right');
+      else if (pick && o.dataset.k === pick) o.classList.add('wrong');
+    });
+    const f = el.querySelector('.q-foot');
+    f.className = 'q-foot on';
+    f.innerHTML = pick
+      ? (q.ans ? (pick === q.ans ? '<span style="color:var(--ok)">✔ 答对</span>' : '<span style="color:var(--accent)">✘ 你选了 ' + pick + '</span>') + '　正确答案 <b>' + q.ans + '</b>' : '<span style="color:var(--faint)">本题暂无答案</span>')
+      : (q.ans ? '<span style="color:var(--faint)">未作答</span>　正确答案 <b>' + q.ans + '</b>' : '<span style="color:var(--faint)">本题暂无答案</span>');
+    const xb = el.querySelector('.q-ex');
+    xb.innerHTML = '<p><span class="lab">解析</span>' + (q.ans ? '<b>答案为 ' + q.ans + '。</b>' : '<b>暂无答案</b>') + (q.ex || '') + ((q.ex) ? '' : '<span style="color:var(--faint)">（本题暂无文字解析）</span>') + '</p>' +
+      (q.exd ? '<p><span class="lab">干扰项排除</span>' + q.exd + '</p>' : '');
+    xb.classList.add('on');
+  });
+  const pct = Math.round(right / E.qs.length * 100);
+  result.innerHTML = '答对 <b class="' + (pct >= 60 ? 'good' : 'bad') + '">' + right + ' / ' + E.qs.length + '</b>　正确率 ' + pct + '%　已答 ' + answered + ' 题';
+  gradeBtn.disabled = true;
+  gradeBtn.style.opacity = .45;
+};
+
+function clearAnswers(){
+  store = {}; persist(); graded = false;
+  paper.querySelectorAll('.opt').forEach(o => { o.className = 'opt'; o.setAttribute('aria-checked','false'); });
+  paper.querySelectorAll('.q-foot').forEach(f => { f.className = 'q-foot'; f.innerHTML = ''; });
+  paper.querySelectorAll('.q-ex').forEach(x => { x.className = 'q-ex'; x.innerHTML = ''; });
+  result.innerHTML = '';
+  gradeBtn.disabled = false;
+  gradeBtn.style.opacity = 1;
+  updateDone();
+}
+
+resetBtn.onclick = () => {
+  if (phase === 'idle') {
+    clearAnswers();
+    A.currentTime = 0; draw();
+    toast('已清空作答');
+    return;
+  }
+  openModal({
+    title: '从头重做？',
+    body: '<p>会清空你已选的全部答案，并让听力<b>从第 1 秒重新开始播放</b>。重新开始后同样不能暂停、不能拖动进度条。</p>',
+    cancel: '算了',
+    ok: '清空并从头开始',
+    onOk: () => {
+      clearAnswers();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      beginPlay();
+    }
+  });
+};
+draw();
+</script>
+<script>
+(function(){
+  var sel = document.getElementById('setJump');
+  if (!sel) return;
+  sel.addEventListener('change', function(){
+    var mode = location.pathname.indexOf('exam.html') >= 0 ? 'exam.html' : 'listening.html';
+    if (mode === 'exam.html' && typeof phase !== 'undefined' && phase === 'playing') {
+      if (!confirm('正在模拟中，切换套题会结束当前模拟，确定切换吗？')) { sel.value = '2019-12-2'; return; }
+    }
+    location.href = '../' + encodeURIComponent(this.value) + '/' + mode;
+  });
+})();
+</script>
+</body>
+</html>

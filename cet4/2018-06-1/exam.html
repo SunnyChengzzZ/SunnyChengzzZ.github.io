@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四级听力模拟 · 2018.06 第1套</title>
+<style>
+:root{
+  --paper:#f8f5ee; --ink:#26221f; --muted:#6f675e; --faint:#766c60;
+  --line:#ded5c6; --accent:#9e3a20; --ok:#3d6b4a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important}}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased; padding-bottom:96px;
+}
+.wrap{max-width:840px;margin:0 auto;padding:0 22px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+::selection{background:rgba(158,58,32,.18)}
+*{scrollbar-width:thin;scrollbar-color:#cbbfae transparent}
+
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:22px 0 12px}
+.top h1{font-size:19px;font-weight:600;margin:0;letter-spacing:.01em}
+.top h1 .sub{display:block;font-size:26px;font-weight:600;color:var(--ink);margin:9px 0 0;letter-spacing:.02em;line-height:1.25}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;white-space:nowrap}
+.score{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.score b{color:var(--ink);font-weight:600}
+.back{font-size:13px;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:3px}
+.back:hover{color:var(--accent)}
+
+.modes{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:9px;padding:2px;background:#fffdf8}
+.modes a{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 12px;border-radius:7px;font-size:12.5px;color:var(--muted);text-decoration:none}
+.modes a:hover{color:var(--ink)}
+.modes a.on{background:var(--ink);color:#fbf8f2}
+
+.player{position:sticky;top:0;z-index:20;background:var(--paper);padding:9px 0 10px;border-bottom:1px solid var(--line)}
+.bar{position:relative;height:22px;cursor:default;display:flex;align-items:center}
+.bar .track{position:absolute;left:0;right:0;height:3px;background:#e6ded0;border-radius:2px}
+.bar .fill{position:absolute;left:0;height:3px;background:var(--accent);border-radius:2px}
+.bar .knob{display:none}
+.times{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:-2px}
+.ctrl{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.btn{
+  border:1px solid var(--line);background:#fffdf8;color:var(--ink);
+  height:36px;border-radius:8px;padding:0 14px;font-size:13px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;
+}
+.btn svg{display:block;flex:0 0 auto}
+.btn:hover{border-color:#c9bda9}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+#play{min-width:92px;white-space:nowrap;flex:0 0 auto}
+.btn.danger{color:var(--accent);border-color:rgba(158,58,32,.5);background:#fffdf8;white-space:nowrap;flex:0 0 auto}
+.btn.danger:hover{border-color:var(--accent);background:rgba(158,58,32,.07)}
+.btn.danger[hidden]{display:none}
+.hint{font-size:11.5px;color:var(--faint);margin-left:2px;line-height:1.45}
+.btn[disabled]{cursor:default;opacity:.72}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fbf8f2;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.live-dot{animation:none}}
+.locknote{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--faint);margin:7px 0 0}
+.locknote svg{display:block;flex:0 0 auto}
+
+/* ---------- 弹窗 ---------- */
+.mask{position:fixed;inset:0;z-index:60;background:rgba(38,34,31,.42);display:flex;align-items:center;justify-content:center;padding:18px}
+.mask[hidden]{display:none}
+.modal{width:100%;max-width:440px;background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:20px 20px 16px;box-shadow:0 18px 40px rgba(38,34,31,.18)}
+.modal h3{margin:0 0 12px;font-size:16px;font-weight:600}
+.modal ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.modal li{display:flex;gap:9px;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.modal li .mk{flex:0 0 auto;color:var(--accent);font-weight:600;min-width:14px}
+.modal li.warn .mk{color:var(--accent)}
+.modal p{margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
+.modal p.bye{margin-top:12px;font-size:14px;color:var(--accent);font-weight:600}
+.m-acts{display:flex;gap:9px;justify-content:flex-end;margin-top:18px}
+.m-acts .btn{height:38px;padding:0 16px}
+
+/* ---------- 轻提示 ---------- */
+.toast{position:fixed;left:50%;bottom:78px;z-index:70;transform:translate(-50%,8px);opacity:0;pointer-events:none;
+  background:var(--ink);color:#fbf8f2;font-size:12.5px;line-height:1.4;padding:9px 14px;border-radius:9px;
+  max-width:calc(100vw - 32px);text-align:center;transition:opacity .18s,transform .18s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.sec{display:flex;align-items:baseline;gap:10px;margin:26px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.sec h2{margin:0;font-size:12.5px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
+.sec span{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.cue{font-family:Georgia,"Times New Roman","Songti SC",serif;font-size:12.5px;font-style:italic;color:var(--muted);margin:16px 0 8px;line-height:1.5}
+
+.qs{display:flex;flex-direction:column;gap:9px}
+.q{border:1px solid var(--line);border-radius:12px;background:#fffdf8;padding:13px 15px 11px}
+.q-stem{display:flex;gap:8px;font-size:14.5px;line-height:1.5;margin:0 0 7px;font-weight:500}
+.q-stem .n{color:var(--faint);font-weight:600;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:13.5px;line-height:1.45;border:1px solid transparent}
+.opt:hover{background:rgba(38,34,31,.035)}
+.opt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.opt.pick{border-color:#cdbfa9;background:rgba(38,34,31,.045)}
+.opt .k{color:var(--faint);font-weight:600;font-size:12px;padding-top:2px;min-width:11px}
+.opt.right{background:rgba(61,107,74,.07);border-color:rgba(61,107,74,.35)}
+.opt.right .k{color:var(--ok)}
+.opt.wrong{background:rgba(158,58,32,.06);border-color:rgba(158,58,32,.3)}
+.opt.wrong .k{color:var(--accent)}
+.q-foot{display:none;margin-top:6px;font-size:12px;color:var(--muted)}
+.q-foot.on{display:block}
+.q-foot b{color:var(--ink)}
+.q-ex{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.65;color:var(--muted)}
+.q-ex.on{display:block}
+.q-ex p{margin:0 0 5px}
+.q-ex p:last-child{margin-bottom:0}
+.q-ex b{color:var(--ink);font-weight:600}
+.q-ex .lab{display:inline-block;font-size:11px;font-weight:600;color:var(--accent);border:1px solid rgba(158,58,32,.32);border-radius:5px;padding:0 5px;margin-right:6px;line-height:1.6;vertical-align:1px}
+
+
+.submitbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:rgba(248,245,238,.96);backdrop-filter:blur(6px);
+  border-top:1px solid var(--line);padding:10px 0;
+}
+.submitbar .inner{max-width:840px;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.result{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.result b{color:var(--ink);font-size:15px}
+.result .good{color:var(--ok)}
+.result .bad{color:var(--accent)}
+@media(max-width:560px){
+  .wrap{padding:0 16px}
+  .top h1{font-size:16px}
+  .top h1 .sub{display:block;margin:6px 0 0;font-size:20px}
+  .btn{height:34px;padding:0 12px;font-size:12.5px}
+  #play{min-width:84px;padding:0 10px}
+  .q{padding:12px 12px 10px}
+  .q-stem{font-size:14px}
+  .opt{font-size:13px;padding:6px 4px}
+  .submitbar .inner{padding:0 16px;gap:10px}
+}
+
+/* set-jump */
+.setnav{display:flex;align-items:center;gap:8px;margin-top:2px}
+.setjump{appearance:none;-webkit-appearance:none;height:29px;max-width:184px;padding:0 27px 0 10px;border:1px solid var(--line);border-radius:9px;background-color:#fffdf8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236f675e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;color:var(--muted);font:inherit;font-size:12.5px;line-height:1;cursor:pointer;text-overflow:ellipsis}
+.setjump:hover{color:var(--ink);border-color:#c9bda9}
+.setjump:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.setnav .back{margin-top:0}
+@media(max-width:640px){.top{flex-wrap:wrap}.side{align-items:flex-start}.setjump{max-width:170px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>四级听力模拟<span class="sub">2018 年 6 月 · 第 1 套</span></h1>
+    <div class="side">
+      <div class="modes"><a class="on" href="./exam.html">模拟</a><a href="./listening.html">精听</a></div>
+      <div class="score"><b id="doneN">0</b> / 25 题</div>
+      <div class="setnav"><select id="setJump" class="setjump" aria-label="切换套题" title="切换套题"><optgroup label="2026 年"><option value="2026-06-1">2026 年 6 月 · 第 1 套</option><option value="2026-06-2">2026 年 6 月 · 第 2 套</option></optgroup><optgroup label="2025 年"><option value="2025-06-1">2025 年 6 月 · 第 1 套</option><option value="2025-06-2">2025 年 6 月 · 第 2 套</option><option value="2025-12-1">2025 年 12 月 · 第 1 套</option><option value="2025-12-2">2025 年 12 月 · 第 2 套</option></optgroup><optgroup label="2024 年"><option value="2024-06-1">2024 年 6 月 · 第 1 套</option><option value="2024-06-2">2024 年 6 月 · 第 2 套</option><option value="2024-12-1">2024 年 12 月 · 第 1 套</option><option value="2024-12-2">2024 年 12 月 · 第 2 套</option></optgroup><optgroup label="2023 年"><option value="2023-06-1">2023 年 6 月 · 第 1 套</option><option value="2023-06-2">2023 年 6 月 · 第 2 套</option><option value="2023-12-1">2023 年 12 月 · 第 1 套</option><option value="2023-12-2">2023 年 12 月 · 第 2 套</option></optgroup><optgroup label="2022 年"><option value="2022-06-1">2022 年 6 月 · 第 1 套</option><option value="2022-06-2">2022 年 6 月 · 第 2 套</option><option value="2022-09-1">2022 年 9 月 · 第 1 套</option><option value="2022-09-2">2022 年 9 月 · 第 2 套</option><option value="2022-12-1">2022 年 12 月 · 第 1 套</option><option value="2022-12-2">2022 年 12 月 · 第 2 套</option></optgroup><optgroup label="2021 年"><option value="2021-06-1">2021 年 6 月 · 第 1 套</option><option value="2021-06-2">2021 年 6 月 · 第 2 套</option><option value="2021-12-1">2021 年 12 月 · 第 1 套</option><option value="2021-12-2">2021 年 12 月 · 第 2 套</option></optgroup><optgroup label="2020 年"><option value="2020-07">2020 年 7 月 · 四级</option><option value="2020-09-1">2020 年 9 月 · 第 1 套</option><option value="2020-09-2">2020 年 9 月 · 第 2 套</option><option value="2020-12-1">2020 年 12 月 · 第 1 套</option><option value="2020-12-2">2020 年 12 月 · 第 2 套</option></optgroup><optgroup label="2019 年"><option value="2019-06-1">2019 年 6 月 · 第 1 套</option><option value="2019-06-2">2019 年 6 月 · 第 2 套</option><option value="2019-12-1">2019 年 12 月 · 第 1 套</option><option value="2019-12-2">2019 年 12 月 · 第 2 套</option></optgroup><optgroup label="2018 年"><option value="2018-06-1" selected>2018 年 6 月 · 第 1 套</option><option value="2018-06-2">2018 年 6 月 · 第 2 套</option><option value="2018-12-1">2018 年 12 月 · 第 1 套</option><option value="2018-12-2">2018 年 12 月 · 第 2 套</option></optgroup><optgroup label="2017 年"><option value="2017-06-1">2017 年 6 月 · 第 1 套</option><option value="2017-06-2">2017 年 6 月 · 第 2 套</option><option value="2017-12-1">2017 年 12 月 · 第 1 套</option><option value="2017-12-2">2017 年 12 月 · 第 2 套</option></optgroup></select><a class="back" href="../index.html"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>回到首页</span></a></div>
+    </div>
+  </div>
+
+  <div class="player">
+    <div class="bar" id="bar">
+      <div class="track"></div>
+      <div class="fill" id="fill"></div>
+      <div class="knob" id="knob"></div>
+    </div>
+    <div class="times"><span id="tCur">00:00</span><span id="tDur">18:21</span></div>
+    <div class="ctrl">
+      <button class="btn primary" id="play" aria-label="开始听力"></button>
+      <button class="btn danger" id="abort" hidden>终止听力</button>
+      <span class="hint" id="hint"></span>
+    </div>
+    <div class="locknote"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span>进度条已锁定：不能拖动、不能快进或回拉</span></div>
+  </div>
+
+  <main id="paper"></main>
+</div>
+
+<div class="mask" id="mask" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h3 id="mTitle"></h3>
+    <div id="mBody"></div>
+    <div class="m-acts">
+      <button class="btn" id="mCancel">取消</button>
+      <button class="btn primary" id="mOk">确认</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="submitbar">
+  <div class="inner">
+    <button class="btn primary" id="grade">交卷 · 看答案</button>
+    <button class="btn" id="reset">从头重做</button>
+    <div class="result" id="result"></div>
+  </div>
+</div>
+
+<script>
+const E = {"key":"2018-06-1","title":"2018 年 6 月 · 第 1 套","short":"2018.06 第1套","audio":"../audio/2018-06-1.mp3","duration":1421.04,"qs":[{"no":1,"en":"What is the news report mainly about?","opts":["The return of a bottled message to its owner's daughter.","A New Hampshire man's joke with friends on his wife.","A father's message for his daughter.","The history of a century-old motel."],"ans":"A","sec":"A","cue":"Questions 1 and 2 are based on the news report you have just heard.","p":1,"ex":"1. What is the news report mainly about? 答案：A 详解：新闻开篇指出，新罕布什尔州的一位先生把一个装有便条的瓶子扔到海里，五十年后被人在1,500 英里外的 海滩捡到并归还给这位先生的女儿。由此可知，新闻的主要内容是漂流瓶中的便条归还主人女儿，答案为A。","exd":""},{"no":2,"en":"Why did Paula Pierce give Clint Buffington the reward?","opts":["She wanted to show gratitude for his kindness.","She wanted to honor her father's promise.","She had been asked by her father to do so.","She was excited to see her father's handwriting."],"ans":"B","sec":"A","cue":"Questions 1 and 2 are based on the news report you have just heard.","p":1,"ex":"2.Why did Paula Pierce give Clint Buffington the reward? 答案：B 详解：新闻中提到，Buffington 飞往新罕布什尔州，将便条给了Paula Pierce. Paula Pierce 遵守父亲的承诺，给予 Buffington 便条中所说的150 美元的奖励。由此可知，Paula Pierce 给Buffington 奖励就是为了遵守父亲当年的承诺， 答案为B。 News Report Two Millions of bees have died in South Carolina during aerial insect spraying operations that were carried out to combat the Zika virus. （3）The insects spraying over the weekend left more than 2 million bees dead on the spot in Dorchester County, South Carolina, where four travel-related cases of Zika disease have been confirmed in the area. (4)Most of the deaths came from Flower Town Bee farm, a company in Somerville that sells bees and honey products. Juanita Stanley who owns the company said the farm “looks like it's been destroyed.” The farm lost about 2.5 million bees. Dorchester County officials apologized for the accidental mass killing of bees. Dorchester C","exd":""},{"no":3,"en":"Why were spraying operations carried out in Dorchester County?","opts":["People were concerned about the number of bees.","Several cases of Zika disease had been identified.","Two million bees were infected with disease.","Zika virus had destroyed some bee farms."],"ans":"B","sec":"A","cue":"Questions 3 and 4 are based on the news report you have just heard.","p":2,"ex":"3.Why were spraying operations carried out in Dorchester County? 答案：B 详解：新闻开头提到，在进行针对寨卡病毒的空中昆虫喷洒操作期间，南卡罗来纳州多彻斯特县200 多万只蜜蜂 因此死亡，该地区已确认了四例寨卡病毒病，由此可知，空中喷洒的原因是该地区已经确认了多例寨卡病毒，答案 为B。","exd":""},{"no":4,"en":"What does the news report say about Flowertown Bee Farm?","opts":["It apologized to its customers.","It was forced to kill its bees.","It lost a huge stock of bees.","It lost 2.5 million dollars."],"ans":"C","sec":"A","cue":"Questions 3 and 4 are based on the news report you have just heard.","p":2,"ex":"4.What does the news report say about Flowertown Bee Farm? 答案：C 详解：新闻中提到，大部分死亡的蜜蜂来自一个叫作Flowertown 的养蜂场，死亡蜜蜂约250 万只。因此答案为C。 News Report Three The world’s largest aircraft has taken to the skies for the first time. (5)The Air lander 10 spent nearly two hours in the air, having taken off from Coddington Airfield in Bedfordshire. During its flight, it reached 3,000 feet and performed a series of gentle turns all over a safe area. The aircraft is massive—as long as a football field and as tall as six double decker buses and capable of flying for up to five days. (6)It was first developed for the US government as a long-range spy aircraft, but was abandoned following budget cutbacks. (7)The aircraft cost 25 million pounds and can carry heavier loads than huge jet planes while also producing less noise and emitting less pollution. The makers believe it’s the future of aircraft and one day we’ll","exd":""},{"no":5,"en":"What do we learn about the first flight of the Air Lander 10?","opts":["It stayed in the air for about two hours.","It took off and landed on a football field.","It proved to be of high commercial value.","It made a series of sharp turns in the sky."],"ans":"A","sec":"A","cue":"Questions 5 to 7 are based on the news report you have just heard.","p":3,"ex":"5.What do we learn about the first flight of the Airlander 10? 答案：A 详解：新闻开头指出，世界上最大的飞机Airalnder 10 第一次升空。该飞机在英国贝德福德郡的科丁顿机场起飞， 飞行了将近两个小时。因此答案为A。","exd":""},{"no":6,"en":"What caused the US government to abandon the Air Lander 10 as a spy aircraft?","opts":["Engineering problems.","The air pollution it produced.","Inadequate funding.","The opposition from the military."],"ans":"C","sec":"A","cue":"Questions 5 to 7 are based on the news report you have just heard.","p":3,"ex":"6. What cause the US government to abandon the Airlander 10 as a spy aircraft? 答案：C 详解：新闻中提到，Airlander 10 最初是作为远程间谍飞机位美国政府开发的，但（政府）预算削减后就被放弃了。 由此可知，美国政府放弃Airlander 10 的原因是资金不足，答案为C。","exd":""},{"no":7,"en":"What is the advantage of the Air Lander 10 over huge jet planes?","opts":["It uses the latest aviation technology.","It flies faster than a commercial jet.","It is a safer means of transportation.",". Then mark the corresponding letter on Answer Sheet 1with"],"ans":"D","sec":"A","cue":"Questions 5 to 7 are based on the news report you have just heard.","p":3,"ex":"7. What is the advantage of the Airlander 10 over huge jet planes? 答案：D 详解：新闻中提到，Airlander 10 耗资2,500 万英镑，比大型喷气飞机载重大，然而它的噪音却更小，污染也更少。 由此可知，Airlander 10 为更加环保型的飞机，答案为D。 Section B Conversation One M: Do you feel like going out tonight？ W:Yeah，why not? We haven’t been out for ages, What’s on? M: Well, there’s a film about climate change. Does it sound good to you? W: Oh, not really. It doesn’t really appeal to me. What’s it about? Just climate change? M: I think it’s about how climate change affects everyday life. I wonder how they make it entertaining. W: Well, (8)it sounds really awful. It’s an important subject, I agree, but I’m not in the mood for anything depressing. What else is on? M：There’s a Spanish Dance Festival. W: Oh, I love dance. That sounds really interesting. M: Apparently, it’s absolutely brilliant. Let’s see what it says in the paper. “Anna Gomez leads in an exciting prod","exd":""},{"no":8,"en":"What does the woman think of climate change?","opts":["It seems a depressing topic.","It sounds quite alarming.","It has little impact on our daily life.","It is getting more serious these days."],"ans":"A","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"8. What does the woman think of climate chande? 答案：A 详解：对话开头，男士说有一场关于气候变化的电影，问女士要不要去看，女士说气候变化是个重要的话题，但 是她没有心情看令人沮丧的内容，即女士认为气候变化是一个令人沮丧的话题，答案为A。","exd":""},{"no":9,"en":"Why do the speakers give up going to the Spanish dance festival tonight?","opts":["The man doesn't understand Spanish.","The woman doesn't really like dancing.","They don't want something too noisy.","They can't make it to the theatre in time."],"ans":"D","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"9. Why do the speakers give up going to the Spanish Dance Festival tonight? 答案：D 详解：对话中女士表示不喜欢有关气候变化的电影，继而追问是否还有其他娱乐项目，当男士告知女士7 点半有 西班牙舞蹈节表演的时候，女士表示没有足够的时间赶到那里。因此答案为D。","exd":""},{"no":10,"en":"What does the critics say about the comedy performed at the city theatre?","opts":["It would be more fun without Mr. Whitehead hosting.","It has too many acts to hold the audience's attention.","It is the most amusing show he has ever watched.","It is a show inappropriate for a night of charity."],"ans":"C","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"10.What does the critic say about the comedy performed at the City Theatre? 答案：C 详解：对话中，男士告知女士剧院今晚喜剧特别节目，评论员在当地报纸上说这是他看过的最滑稽的表演。因此 答案为C。","exd":""},{"no":11,"en":"What does the woman decide to do tomorrow?","opts":["Watch a comedy.","Go and see the dance.","Book the tickets online.","See a film with the man."],"ans":"B","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"11.What does the woman decide to do tomorrow? 答案：B 详解：对话末尾，女士说出自己的决定：明天晚上去看舞蹈表演。因此答案为B。 Conversation Two W: Good morning, Mr. Lee, May I have a minutes of your time? M: Sure, Catherine, What can I do for you? W: (12)I’m quiet anxious about transferring over to our college, I’m afraid I won’t fit in. M: don't worry, Catherine. It’s completely normal for you to be nervous about transferring schools. This happens to many transfer students. W: Yes, I know, but I’m younger than most students in my year. And that worries me a lot. M: (13)Well, you may be the only younger one in your year, but, you know, we have a lot of after-school activities you can join in. And so, this way, you will be able to meet new friends of different age groups. W: That’s nice. I love games and hobby groups. M: I’m sure you do. So you’ll be just fine. Don’t worry so much and try to make the most of what we have on of","exd":""},{"no":12,"en":"Why does Catherine feel anxious?","opts":["Most of her schoolmates are younger than she is.","She simply has no idea what school to transfer to.","There are too many activities for her to cope with.","She worries she won't fit in as a transfer student."],"ans":"D","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"12. Why does Catherine feel anxious? 答案：D 详解：对话中，男士询问女士能帮她做些什么，女士表示她担心自己作为转校生会不合群。因此答案为D。","exd":""},{"no":13,"en":"What does Mr Lee encourage Catherine to do?","opts":["Seek advice from senior students.","Pick up some meaningful hobbies.","Participate in after-school activities.","Look into what the school offers."],"ans":"C","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"13.What does Mr. Lee encourage Catherine to do? 答案：C 详解：女士非常担心自己年龄小不能适应新学校的生活。男士说她可以参加学校的各种课外活动，这样就能认识 不同年龄段的朋友。由此可知，男士鼓励女士参加课外活动，故答案为C。","exd":""},{"no":14,"en":"What does Mr Lee promise to do for Catherine?","opts":["Give her help whenever she needs it.","Accept her as a transfer student.","Find her accommodation on campus.","Introduce her to her roommates."],"ans":"A","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"14. Whan does Mr. Lee promise to do for Catherine? 答案：A 详解：对话中，男士建议女士参加课外活动，并安慰女士不要太担心，尽量充分利用学校提供的一切，并告诉女 士如果需哟啊帮助可以随时找他。因此答案为A。","exd":""},{"no":15,"en":"What do we learn about Catherine's schoolmate?","opts":["She has interests similar to Mr. Lee's.","She has become friends with Catherine.","She has chosen the major Catherine has.",". Then mark the corresponding letter on Answer Sheet 1 with a single line"],"ans":"D","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"15.What do we learn about Catherine’s schoolmate Bree? 答案：D 详解：对话末尾，男士指出，Bree 和女士一样，也是新来的学生。因此答案为D。 Section C Passage One Have you ever felt like you would do just about anything to satisfy your hunger? A new study in mice may help to explain why hunger can feel like such a powerful motivating force. （16）In the study, researchers found that hunger outweighed other physical drives, including fear, thirst and social needs. To determine which feeling won out, the researchers did a series of experiments. In one experiment, the mice were both hungry and thirsty. When given the choice of either eating food or drinking water, the mice went for the food, the researchers found. However, when the mice were well-fed but thirsty, they opted to drink, according to the study. In the second experiment meant to pit the mice’s hunger against their fear, hungry mice were placed in a cage that had certain ","exd":""},{"no":16,"en":"What is the researcher's purpose in carrying out the series of experiments with mice?","opts":["To investigate how being overweight impacts on health.","To find out which physical drive is the most powerful.","To discover what most mice like to eat.","To determine what feelings mice have."],"ans":"B","sec":"C","cue":"Questions 16 to 18 are based on the passage you have just heard.","p":6,"ex":"16. What is the researchers’ pirpose in carrying out the series of experiments with mice? 答案：B 详解：短文中提到，对老鼠的一项新研究解释了为什么饥饿是强大的动力源泉，饥饿战胜了其他身体本能的需求， 包括恐惧、口渴和社交需求。为了确定哪种感觉的影响更胜一筹，研究人员做了一系列的实验。因此答案为B。","exd":""},{"no":17,"en":"In what circumstances do mice venture into unsafe areas?","opts":["When they are hungry.","When they are thirsty.","When they smell food.","When they want company."],"ans":"A","sec":"C","cue":"Questions 16 to 18 are based on the passage you have just heard.","p":6,"ex":"17. In what circumstances, do mice venture into unsafe areas? 答案：A 详解：短文中提到，在第二个实验中研究者把老鼠的饥饿与恐惧作对照研究，结果表明，当老鼠饿了的时候，它 们会冒险进入不安全的地方寻找食物。因此答案为A。","exd":""},{"no":18,"en":"What is said about mice at the end of the passage?","opts":["They search for food in groups.","They are overweight when food is plenty.","They prefer to be with other mice.","They enjoy the company of other animals."],"ans":"C","sec":"C","cue":"Questions 16 to 18 are based on the passage you have just heard.","p":6,"ex":"18. What is said about mice at the end of the passage? 答案：C 详解：短文末尾提到，老鼠通常是群居动物，喜欢成群结伴。因此答案为C。 Passage Two （19）The United States has one of the best highway systems in the world. Interstate highways connect just about every large and mid-sized city in the country. Did you ever wonder why such a complete system of excellent roads exists? For an answer，you would have to go back to the early 1920s. (20)In those years, just after World War I, the military wanted to build an American highway system for national defense. Such a system could, if necessary, move troops quickly from one area to another. It could also get people out of cities in danger of being bombed. So-called roads of national importance were designated, but they were mostly small country roads. In 1944, Congress passed a bill to upgrade the system, but did not fund the plan right away. In the 1950s, the plan began to become a ","exd":""},{"no":19,"en":"What does the speaker say about the American Highway System?","opts":["Its construction started before World War I.","Its construction cost more than $ 40 billion.","It is efficiently used for transport.","It is one of the best in the world."],"ans":"D","sec":"C","cue":"Questions 19 to 21 are based on the passage you have just heard.","p":7,"ex":"19. What does the speaker say about the American highway system? 答案：D 详解：短文开头指出，美国拥有世界上最好的高速公路系统之一。因此答案为D。","exd":""},{"no":20,"en":"What was the original purpose of building a highway system?","opts":["To improve transportation in the countryside.","To move troops quickly from place to place.","To enable people to travel at a higher speed.","To speed up the transportation of goods."],"ans":"B","sec":"C","cue":"Questions 19 to 21 are based on the passage you have just heard.","p":7,"ex":"20. What was the original purpose of building a highway system? 答案：B 详解：短文中提到，美国的公路建造可追溯到20 世纪20 年代初，在第一次世界大战后的那些年里，军方想要建 造一个国防高速公路系统，以便在必要时迅速转移部队，也可以让人民离开有被轰炸危险的城市。由此可知，美国 建造公路的最初动机是部队转移的需求，答案为B。","exd":""},{"no":21,"en":"When was the Interstate Highway System mostly completed?","opts":["In the 1970s.","In the 1960s.","In the 1950s.","In the 1940s."],"ans":"A","sec":"C","cue":"Questions 19 to 21 are based on the passage you have just heard.","p":7,"ex":"21. When was the Interstate Highway System mostly completed? 答案：A 详解：短文末尾提到，从20 世纪50 年代起，美国国会拨款建造公路系统，直到1974 年，公路系统建造基本完成。 因此答案为A。 Passage Three （22）Texting while driving was listed as a major cause of road deaths among young Americans back in 2013. A recent study said that 40% of American teens claim to have been in a car when the driver used a cell phone in a way that put people in danger. This sounds like a widespread disease but it’s one that technology may now helped cure. T.J. Evarts, a 20- year-old inventor, has come up with a novel solution that could easily put texting drivers on notice. (23)It’s called Smart Wheel, and it’s designed to fit over the steering wheel of most standard vehicles to track whether or not the driver has two hands on the wheel at all times. (24)Evarts’ invention warns the drivers with a light and a sound when they hold the wheel with one hand only, but as","exd":""},{"no":22,"en":"What is a major cause of road deaths among young Americans?","opts":["Chatting while driving.","Messaging while driving.","Driving under age.","Speeding on highways."],"ans":"B","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"22. What is a major cause of road deaths among young Americans? 答案：B 详解：短文开头提到，开车时发短信被列为2013 年美国年轻人死于交通事故的一个主要原因。因此答案为B。","exd":""},{"no":23,"en":"What is smart wheel?","opts":["A gadget to hold a phone on the steering wheel.","A gadget to charge the phone in a car.","A device to control the speed of a vehicle.","A device to ensure people drive with both hands."],"ans":"D","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"23.What is Smart Wheel? 答案：D 详解：短文中提到，为提醒开车时发短信的驾驶员，Evarts 发明了智能方向盘（Smart Wheel），该设备适用于多 数标准车辆的方向盘，可以检测驾驶员是否一直用双手驾驶。因此答案为D。","exd":""},{"no":24,"en":"What happens if the driver has one hand on the wheel?","opts":["The car keeps flashing its headlights.","The car slows down gradually to a halt.","They are alerted with a light and a sound.","They get a warning on their smart phone."],"ans":"C","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"24. What happens if the driver has one hand on the wheel? 答案：C 详解：短文中提到，当驾驶员单手驾驶时，智能方向盘就会亮灯并发出声音以示警告；当驾驶员重新双手驾驶时， 灯就会重新变为绿色，声音也会消失。因此答案为C。","exd":""},{"no":25,"en":"How do parents keep track of their teen's driving habits?","opts":["Installing a camera.","Using a connected app.","Checking their emails.","Keeping a daily record"],"ans":"B","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"25. How do parents keep track of their teen’s driving havits? 答案：B 详解：短文末尾提到，智能方向盘收集的数据都会传到相应的App，父母只要安装了这个应用程序，就能追踪到 孩子的驾驶习惯。因此答案为B。 Part Ⅲ Reading Comprehension Section A 全文翻译： 曼彻斯特米勒街的一座办公大楼完全被太阳能电池板覆盖。它们被用来制造楼内保险公司所用的部分能源。当 这座大楼于1962 年首次（26）建造时，它的外墙都是薄薄的方形石板。但这些方形的小石板成了大楼的问题，四 十年来不断从外墙脱落，直到一项重大的翻新工程（27）开始进行。在这次翻新期间，大楼的所有者CIS 公司（28） 咨询了太阳能电池板公司Solarcentury。他们就用太阳能电池板覆盖整栋大楼达成一致。2004 年，完工后的CIS 大 楼成为欧洲最大的垂直太阳能电池板（29）组群。自那以后，再也没有如此大（30）规模的垂直太阳能电池板工程 了。 用太阳能电池板覆盖一幢摩天大楼以前从来没有做过，CIS 大楼当选为“十大最佳绿色能源项目”之一。这次","exd":""}]};
+const KEY = 'cet4-exam-' + E.title;
+const LET = 'ABCD';
+const SETKEY = E.key || (location.pathname.split('/').filter(Boolean).slice(-2)[0] || '');
+const EXAM_DONE_KEY = SETKEY ? ('cet4_exam_done_' + decodeURIComponent(SETKEY)) : '';
+function markExamDone(){ try { if (EXAM_DONE_KEY) localStorage.setItem(EXAM_DONE_KEY, '1'); } catch(e){} }
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { store = {}; }
+let graded = false;
+
+/* ---------- 播放器（锁定：确认后开始，不可暂停 / 拖动 / 快进） ---------- */
+const A = new Audio(E.audio);
+A.preload = 'metadata';
+let phase = 'idle';       // idle 未开始 | playing 播放中 | ended 已播完
+let lastT = 0;
+
+const playBtn = document.getElementById('play');
+const abortBtn = document.getElementById('abort');
+const hint = document.getElementById('hint');
+const bar = document.getElementById('bar');
+const I = { play:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>' };
+
+function setBtn(){
+  if (phase === 'idle') {
+    playBtn.disabled = false;
+    playBtn.innerHTML = I.play + '<span>开始听力</span>';
+    playBtn.setAttribute('aria-label', '开始听力');
+  } else if (phase === 'playing') {
+    playBtn.disabled = true;
+    playBtn.innerHTML = '<span class="live-dot"></span><span>播放中</span>';
+    playBtn.setAttribute('aria-label', '播放中，不可暂停');
+  } else {
+    playBtn.disabled = true;
+    playBtn.innerHTML = '<span>已播完</span>';
+    playBtn.setAttribute('aria-label', '听力已播完');
+  }
+  abortBtn.hidden = (phase !== 'playing');
+}
+setBtn();
+hint.textContent = '点击“开始听力”：确认后整段连播，不能暂停；完整听完后解锁本套精听原文';
+
+const fill = document.getElementById('fill');
+const tCur = document.getElementById('tCur'), tDur = document.getElementById('tDur');
+function fmt(s){ s = Math.max(0, s|0); return (s/60|0) + ':' + String(s%60).padStart(2,'0'); }
+function draw(){
+  const d = A.duration || E.duration || 0;
+  const p = d ? A.currentTime / d : 0;
+  fill.style.width = (p*100).toFixed(2) + '%';
+  tCur.textContent = fmt(A.currentTime);
+  if (d) tDur.textContent = fmt(d);
+}
+A.addEventListener('timeupdate', () => {
+  if (phase === 'playing') {
+    // 任何形式的拖动 / 跳转都会被拉回原位
+    if (A.currentTime - lastT > 1.5 || A.currentTime < lastT - 0.05) {
+      try { A.currentTime = lastT; } catch(e) {}
+    } else {
+      lastT = A.currentTime;
+    }
+  }
+  draw();
+});
+A.addEventListener('loadedmetadata', draw);
+A.addEventListener('ended', () => {
+  phase = 'ended';
+  markExamDone();
+  setBtn();
+  hint.textContent = '听力已播完 · 已解锁本套精听原文，可去“精听”或交卷看答案';
+  draw();
+});
+// 被系统 / 媒体键暂停时自动续播（模拟“停不了”）
+A.addEventListener('pause', () => {
+  if (phase === 'playing' && !A.ended) {
+    const p = A.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+});
+
+bar.addEventListener('click', () => {
+  if (phase === 'idle') toast('请先点击“开始听力”');
+  else if (phase === 'playing') toast('听力播放中：不能拖动进度条，也不能回拉或快进');
+  else toast('已经播完了，想再听请点“从头重做”');
+});
+
+/* ---------- 弹窗 / 轻提示 ---------- */
+const mask = document.getElementById('mask');
+const mTitle = document.getElementById('mTitle'), mBody = document.getElementById('mBody');
+const mOk = document.getElementById('mOk'), mCancel = document.getElementById('mCancel');
+let onOk = null, lastFocus = null;
+function openModal(opt){
+  lastFocus = document.activeElement;
+  mTitle.textContent = opt.title;
+  mBody.innerHTML = opt.body;
+  mCancel.textContent = opt.cancel || '取消';
+  mOk.textContent = opt.ok;
+  onOk = opt.onOk;
+  mask.hidden = false;
+  mCancel.focus();
+}
+function closeModal(){
+  mask.hidden = true;
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+mCancel.onclick = closeModal;
+mOk.onclick = () => { const f = onOk; closeModal(); if (f) f(); };
+mask.addEventListener('click', ev => { if (ev.target === mask) closeModal(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !mask.hidden) closeModal(); });
+
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2400);
+}
+
+/* ---------- 开始 / 从头重做 ---------- */
+function beginPlay(){
+  lastT = 0;
+  phase = 'playing';
+  try { A.currentTime = 0; } catch(e) {}
+  setBtn();
+  hint.textContent = '整段连播中 · 不可暂停、不可拖动、不可快进或回拉';
+  draw();
+  const p = A.play();
+  if (p && p.catch) p.catch(() => { phase = 'idle'; setBtn(); toast('浏览器拦住了自动播放，请再点一次“开始听力”'); });
+}
+
+playBtn.onclick = () => {
+  if (phase !== 'idle') return;
+  openModal({
+    title: '开始听力前，请确认',
+    body: '<ul>' +
+      '<li><span class="mk">1</span><span>我在安静的环境里，耳机已戴好、音量已调合适。</span></li>' +
+      '<li class="warn"><span class="mk">2</span><span>点击确认后<b>立刻开始播放</b>，中途<b>不能暂停</b>。</span></li>' +
+      '<li class="warn"><span class="mk">3</span><span>进度条已锁定：<b>不能拖动，也不能快进或回拉</b>。</span></li>' +
+      '<li><span class="mk">4</span><span>中途反悔了，可以点旁边出现的“终止听力”立刻停下——会清空本次作答，回到未开始的状态。</span></li>' +
+      '<li class="warn"><span class="mk">5</span><span>只有完整听到音频结束才会解锁本套“精听”的原文；中途终止或退出不会解锁。</span></li>' +
+      '</ul>',
+    cancel: '还没准备好',
+    ok: '我确认，开始播放',
+    onOk: beginPlay
+  });
+};
+
+/* ---------- 终止听力 ---------- */
+abortBtn.onclick = () => {
+  if (phase !== 'playing') return;
+  openModal({
+    title: '要终止本次听力吗？',
+    body: '<p>终止后会<b>立刻停止播放</b>，进度回到 0:00，<b>本次已选的答案也会清空</b>。</p>' +
+          '<p>想再听，需要重新点“开始听力”并再确认一次。</p>' +
+          '<p class="bye">下次记得准备好哦～</p>',
+    cancel: '继续听',
+    ok: '确认终止',
+    onOk: terminateListening
+  });
+};
+
+function terminateListening(){
+  phase = 'idle';
+  try { A.pause(); A.currentTime = 0; } catch(e) {}
+  lastT = 0;
+  draw();
+  clearAnswers();
+  setBtn();
+  hint.textContent = '点击“开始听力”：确认后整段连播，不能暂停；完整听完后解锁本套精听原文';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast('已终止 · 下次记得准备好哦～');
+}
+
+window.addEventListener('beforeunload', ev => {
+  if (phase === 'playing') { ev.preventDefault(); ev.returnValue = ''; }
+});
+/* ---------- 题目 ---------- */
+const paper = document.getElementById('paper');
+const bySec = { A: [], B: [], C: [] };
+E.qs.forEach(q => bySec[q.sec].push(q));
+const SECNAME = { A: 'Section A　新闻', B: 'Section B　长对话', C: 'Section C　短文' };
+
+Object.keys(bySec).forEach(s => {
+  const list = bySec[s];
+  if (!list.length) return;
+  const h = document.createElement('div');
+  h.className = 'sec';
+  h.innerHTML = '<h2>' + SECNAME[s] + '</h2><span>第 ' + list[0].no + '–' + list[list.length-1].no + ' 题</span>';
+  paper.appendChild(h);
+  let lastP = null;
+  list.forEach(q => {
+    if (q.p !== lastP) {
+      const c = document.createElement('div');
+      c.className = 'cue';
+      c.textContent = q.cue;
+      paper.appendChild(c);
+      lastP = q.p;
+    }
+    const el = document.createElement('div');
+    el.className = 'q';
+    el.dataset.no = q.no;
+    el.setAttribute('role','group');
+    el.setAttribute('aria-label','第 ' + q.no + ' 题');
+    el.innerHTML = '<p class="q-stem"><span class="n">' + q.no + '.</span><span>' + q.en + '</span></p>' +
+      q.opts.map((o,i) => '<div class="opt" role="radio" tabindex="0" aria-checked="false" data-k="' + LET[i] + '"><span class="k">' + LET[i] + '</span><span>' + o + '</span></div>').join('') +
+      '<div class="q-foot"></div>' +
+      '<div class="q-ex"></div>';
+    el.querySelectorAll('.opt').forEach(o => {
+      o.onclick = () => {
+        if (graded) return;
+        store[q.no] = o.dataset.k;
+        persist();
+        el.querySelectorAll('.opt').forEach(x => {
+          x.classList.toggle('pick', x === o);
+          x.setAttribute('aria-checked', x === o ? 'true' : 'false');
+        });
+        updateDone();
+      };
+      o.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); o.click(); } });
+    });
+    paper.appendChild(el);
+  });
+});
+
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+function updateDone(){
+  document.getElementById('doneN').textContent = Object.keys(store).filter(n => store[n]).length;
+}
+function restore(){
+  E.qs.forEach(q => {
+    const k = store[q.no];
+    if (!k) return;
+    const el = paper.querySelector('.q[data-no="' + q.no + '"]');
+    el.querySelectorAll('.opt').forEach(o => {
+      const on = o.dataset.k === k;
+      o.classList.toggle('pick', on);
+      o.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  });
+  updateDone();
+}
+restore();
+
+/* ---------- 交卷 ---------- */
+const gradeBtn = document.getElementById('grade'), resetBtn = document.getElementById('reset');
+const result = document.getElementById('result');
+
+gradeBtn.onclick = () => {
+  graded = true;
+  let right = 0, answered = 0;
+  E.qs.forEach(q => {
+    const el = paper.querySelector('.q[data-no="' + q.no + '"]');
+    const pick = store[q.no];
+    if (pick) answered++;
+    if (q.ans && pick === q.ans) right++;
+    el.querySelectorAll('.opt').forEach(o => {
+      o.classList.remove('pick');
+      if (q.ans && o.dataset.k === q.ans) o.classList.add('right');
+      else if (pick && o.dataset.k === pick) o.classList.add('wrong');
+    });
+    const f = el.querySelector('.q-foot');
+    f.className = 'q-foot on';
+    f.innerHTML = pick
+      ? (q.ans ? (pick === q.ans ? '<span style="color:var(--ok)">✔ 答对</span>' : '<span style="color:var(--accent)">✘ 你选了 ' + pick + '</span>') + '　正确答案 <b>' + q.ans + '</b>' : '<span style="color:var(--faint)">本题暂无答案</span>')
+      : (q.ans ? '<span style="color:var(--faint)">未作答</span>　正确答案 <b>' + q.ans + '</b>' : '<span style="color:var(--faint)">本题暂无答案</span>');
+    const xb = el.querySelector('.q-ex');
+    xb.innerHTML = '<p><span class="lab">解析</span>' + (q.ans ? '<b>答案为 ' + q.ans + '。</b>' : '<b>暂无答案</b>') + (q.ex || '') + ((q.ex) ? '' : '<span style="color:var(--faint)">（本题暂无文字解析）</span>') + '</p>' +
+      (q.exd ? '<p><span class="lab">干扰项排除</span>' + q.exd + '</p>' : '');
+    xb.classList.add('on');
+  });
+  const pct = Math.round(right / E.qs.length * 100);
+  result.innerHTML = '答对 <b class="' + (pct >= 60 ? 'good' : 'bad') + '">' + right + ' / ' + E.qs.length + '</b>　正确率 ' + pct + '%　已答 ' + answered + ' 题';
+  gradeBtn.disabled = true;
+  gradeBtn.style.opacity = .45;
+};
+
+function clearAnswers(){
+  store = {}; persist(); graded = false;
+  paper.querySelectorAll('.opt').forEach(o => { o.className = 'opt'; o.setAttribute('aria-checked','false'); });
+  paper.querySelectorAll('.q-foot').forEach(f => { f.className = 'q-foot'; f.innerHTML = ''; });
+  paper.querySelectorAll('.q-ex').forEach(x => { x.className = 'q-ex'; x.innerHTML = ''; });
+  result.innerHTML = '';
+  gradeBtn.disabled = false;
+  gradeBtn.style.opacity = 1;
+  updateDone();
+}
+
+resetBtn.onclick = () => {
+  if (phase === 'idle') {
+    clearAnswers();
+    A.currentTime = 0; draw();
+    toast('已清空作答');
+    return;
+  }
+  openModal({
+    title: '从头重做？',
+    body: '<p>会清空你已选的全部答案，并让听力<b>从第 1 秒重新开始播放</b>。重新开始后同样不能暂停、不能拖动进度条。</p>',
+    cancel: '算了',
+    ok: '清空并从头开始',
+    onOk: () => {
+      clearAnswers();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      beginPlay();
+    }
+  });
+};
+draw();
+</script>
+<script>
+(function(){
+  var sel = document.getElementById('setJump');
+  if (!sel) return;
+  sel.addEventListener('change', function(){
+    var mode = location.pathname.indexOf('exam.html') >= 0 ? 'exam.html' : 'listening.html';
+    if (mode === 'exam.html' && typeof phase !== 'undefined' && phase === 'playing') {
+      if (!confirm('正在模拟中，切换套题会结束当前模拟，确定切换吗？')) { sel.value = '2018-06-1'; return; }
+    }
+    location.href = '../' + encodeURIComponent(this.value) + '/' + mode;
+  });
+})();
+</script>
+</body>
+</html>

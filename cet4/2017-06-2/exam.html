@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四级听力模拟 · 2017.06 第2套</title>
+<style>
+:root{
+  --paper:#f8f5ee; --ink:#26221f; --muted:#6f675e; --faint:#766c60;
+  --line:#ded5c6; --accent:#9e3a20; --ok:#3d6b4a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important}}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased; padding-bottom:96px;
+}
+.wrap{max-width:840px;margin:0 auto;padding:0 22px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+::selection{background:rgba(158,58,32,.18)}
+*{scrollbar-width:thin;scrollbar-color:#cbbfae transparent}
+
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:22px 0 12px}
+.top h1{font-size:19px;font-weight:600;margin:0;letter-spacing:.01em}
+.top h1 .sub{display:block;font-size:26px;font-weight:600;color:var(--ink);margin:9px 0 0;letter-spacing:.02em;line-height:1.25}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;white-space:nowrap}
+.score{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.score b{color:var(--ink);font-weight:600}
+.back{font-size:13px;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:3px}
+.back:hover{color:var(--accent)}
+
+.modes{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:9px;padding:2px;background:#fffdf8}
+.modes a{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 12px;border-radius:7px;font-size:12.5px;color:var(--muted);text-decoration:none}
+.modes a:hover{color:var(--ink)}
+.modes a.on{background:var(--ink);color:#fbf8f2}
+
+.player{position:sticky;top:0;z-index:20;background:var(--paper);padding:9px 0 10px;border-bottom:1px solid var(--line)}
+.bar{position:relative;height:22px;cursor:default;display:flex;align-items:center}
+.bar .track{position:absolute;left:0;right:0;height:3px;background:#e6ded0;border-radius:2px}
+.bar .fill{position:absolute;left:0;height:3px;background:var(--accent);border-radius:2px}
+.bar .knob{display:none}
+.times{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:-2px}
+.ctrl{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.btn{
+  border:1px solid var(--line);background:#fffdf8;color:var(--ink);
+  height:36px;border-radius:8px;padding:0 14px;font-size:13px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;
+}
+.btn svg{display:block;flex:0 0 auto}
+.btn:hover{border-color:#c9bda9}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+#play{min-width:92px;white-space:nowrap;flex:0 0 auto}
+.btn.danger{color:var(--accent);border-color:rgba(158,58,32,.5);background:#fffdf8;white-space:nowrap;flex:0 0 auto}
+.btn.danger:hover{border-color:var(--accent);background:rgba(158,58,32,.07)}
+.btn.danger[hidden]{display:none}
+.hint{font-size:11.5px;color:var(--faint);margin-left:2px;line-height:1.45}
+.btn[disabled]{cursor:default;opacity:.72}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fbf8f2;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.live-dot{animation:none}}
+.locknote{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--faint);margin:7px 0 0}
+.locknote svg{display:block;flex:0 0 auto}
+
+/* ---------- 弹窗 ---------- */
+.mask{position:fixed;inset:0;z-index:60;background:rgba(38,34,31,.42);display:flex;align-items:center;justify-content:center;padding:18px}
+.mask[hidden]{display:none}
+.modal{width:100%;max-width:440px;background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:20px 20px 16px;box-shadow:0 18px 40px rgba(38,34,31,.18)}
+.modal h3{margin:0 0 12px;font-size:16px;font-weight:600}
+.modal ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.modal li{display:flex;gap:9px;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.modal li .mk{flex:0 0 auto;color:var(--accent);font-weight:600;min-width:14px}
+.modal li.warn .mk{color:var(--accent)}
+.modal p{margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
+.modal p.bye{margin-top:12px;font-size:14px;color:var(--accent);font-weight:600}
+.m-acts{display:flex;gap:9px;justify-content:flex-end;margin-top:18px}
+.m-acts .btn{height:38px;padding:0 16px}
+
+/* ---------- 轻提示 ---------- */
+.toast{position:fixed;left:50%;bottom:78px;z-index:70;transform:translate(-50%,8px);opacity:0;pointer-events:none;
+  background:var(--ink);color:#fbf8f2;font-size:12.5px;line-height:1.4;padding:9px 14px;border-radius:9px;
+  max-width:calc(100vw - 32px);text-align:center;transition:opacity .18s,transform .18s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.sec{display:flex;align-items:baseline;gap:10px;margin:26px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.sec h2{margin:0;font-size:12.5px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
+.sec span{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.cue{font-family:Georgia,"Times New Roman","Songti SC",serif;font-size:12.5px;font-style:italic;color:var(--muted);margin:16px 0 8px;line-height:1.5}
+
+.qs{display:flex;flex-direction:column;gap:9px}
+.q{border:1px solid var(--line);border-radius:12px;background:#fffdf8;padding:13px 15px 11px}
+.q-stem{display:flex;gap:8px;font-size:14.5px;line-height:1.5;margin:0 0 7px;font-weight:500}
+.q-stem .n{color:var(--faint);font-weight:600;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:13.5px;line-height:1.45;border:1px solid transparent}
+.opt:hover{background:rgba(38,34,31,.035)}
+.opt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.opt.pick{border-color:#cdbfa9;background:rgba(38,34,31,.045)}
+.opt .k{color:var(--faint);font-weight:600;font-size:12px;padding-top:2px;min-width:11px}
+.opt.right{background:rgba(61,107,74,.07);border-color:rgba(61,107,74,.35)}
+.opt.right .k{color:var(--ok)}
+.opt.wrong{background:rgba(158,58,32,.06);border-color:rgba(158,58,32,.3)}
+.opt.wrong .k{color:var(--accent)}
+.q-foot{display:none;margin-top:6px;font-size:12px;color:var(--muted)}
+.q-foot.on{display:block}
+.q-foot b{color:var(--ink)}
+.q-ex{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.65;color:var(--muted)}
+.q-ex.on{display:block}
+.q-ex p{margin:0 0 5px}
+.q-ex p:last-child{margin-bottom:0}
+.q-ex b{color:var(--ink);font-weight:600}
+.q-ex .lab{display:inline-block;font-size:11px;font-weight:600;color:var(--accent);border:1px solid rgba(158,58,32,.32);border-radius:5px;padding:0 5px;margin-right:6px;line-height:1.6;vertical-align:1px}
+
+
+.submitbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:rgba(248,245,238,.96);backdrop-filter:blur(6px);
+  border-top:1px solid var(--line);padding:10px 0;
+}
+.submitbar .inner{max-width:840px;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.result{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.result b{color:var(--ink);font-size:15px}
+.result .good{color:var(--ok)}
+.result .bad{color:var(--accent)}
+@media(max-width:560px){
+  .wrap{padding:0 16px}
+  .top h1{font-size:16px}
+  .top h1 .sub{display:block;margin:6px 0 0;font-size:20px}
+  .btn{height:34px;padding:0 12px;font-size:12.5px}
+  #play{min-width:84px;padding:0 10px}
+  .q{padding:12px 12px 10px}
+  .q-stem{font-size:14px}
+  .opt{font-size:13px;padding:6px 4px}
+  .submitbar .inner{padding:0 16px;gap:10px}
+}
+
+/* set-jump */
+.setnav{display:flex;align-items:center;gap:8px;margin-top:2px}
+.setjump{appearance:none;-webkit-appearance:none;height:29px;max-width:184px;padding:0 27px 0 10px;border:1px solid var(--line);border-radius:9px;background-color:#fffdf8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236f675e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;color:var(--muted);font:inherit;font-size:12.5px;line-height:1;cursor:pointer;text-overflow:ellipsis}
+.setjump:hover{color:var(--ink);border-color:#c9bda9}
+.setjump:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.setnav .back{margin-top:0}
+@media(max-width:640px){.top{flex-wrap:wrap}.side{align-items:flex-start}.setjump{max-width:170px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>四级听力模拟<span class="sub">2017 年 6 月 · 第 2 套</span></h1>
+    <div class="side">
+      <div class="modes"><a class="on" href="./exam.html">模拟</a><a href="./listening.html">精听</a></div>
+      <div class="score"><b id="doneN">0</b> / 25 题</div>
+      <div class="setnav"><select id="setJump" class="setjump" aria-label="切换套题" title="切换套题"><optgroup label="2026 年"><option value="2026-06-1">2026 年 6 月 · 第 1 套</option><option value="2026-06-2">2026 年 6 月 · 第 2 套</option></optgroup><optgroup label="2025 年"><option value="2025-06-1">2025 年 6 月 · 第 1 套</option><option value="2025-06-2">2025 年 6 月 · 第 2 套</option><option value="2025-12-1">2025 年 12 月 · 第 1 套</option><option value="2025-12-2">2025 年 12 月 · 第 2 套</option></optgroup><optgroup label="2024 年"><option value="2024-06-1">2024 年 6 月 · 第 1 套</option><option value="2024-06-2">2024 年 6 月 · 第 2 套</option><option value="2024-12-1">2024 年 12 月 · 第 1 套</option><option value="2024-12-2">2024 年 12 月 · 第 2 套</option></optgroup><optgroup label="2023 年"><option value="2023-06-1">2023 年 6 月 · 第 1 套</option><option value="2023-06-2">2023 年 6 月 · 第 2 套</option><option value="2023-12-1">2023 年 12 月 · 第 1 套</option><option value="2023-12-2">2023 年 12 月 · 第 2 套</option></optgroup><optgroup label="2022 年"><option value="2022-06-1">2022 年 6 月 · 第 1 套</option><option value="2022-06-2">2022 年 6 月 · 第 2 套</option><option value="2022-09-1">2022 年 9 月 · 第 1 套</option><option value="2022-09-2">2022 年 9 月 · 第 2 套</option><option value="2022-12-1">2022 年 12 月 · 第 1 套</option><option value="2022-12-2">2022 年 12 月 · 第 2 套</option></optgroup><optgroup label="2021 年"><option value="2021-06-1">2021 年 6 月 · 第 1 套</option><option value="2021-06-2">2021 年 6 月 · 第 2 套</option><option value="2021-12-1">2021 年 12 月 · 第 1 套</option><option value="2021-12-2">2021 年 12 月 · 第 2 套</option></optgroup><optgroup label="2020 年"><option value="2020-07">2020 年 7 月 · 四级</option><option value="2020-09-1">2020 年 9 月 · 第 1 套</option><option value="2020-09-2">2020 年 9 月 · 第 2 套</option><option value="2020-12-1">2020 年 12 月 · 第 1 套</option><option value="2020-12-2">2020 年 12 月 · 第 2 套</option></optgroup><optgroup label="2019 年"><option value="2019-06-1">2019 年 6 月 · 第 1 套</option><option value="2019-06-2">2019 年 6 月 · 第 2 套</option><option value="2019-12-1">2019 年 12 月 · 第 1 套</option><option value="2019-12-2">2019 年 12 月 · 第 2 套</option></optgroup><optgroup label="2018 年"><option value="2018-06-1">2018 年 6 月 · 第 1 套</option><option value="2018-06-2">2018 年 6 月 · 第 2 套</option><option value="2018-12-1">2018 年 12 月 · 第 1 套</option><option value="2018-12-2">2018 年 12 月 · 第 2 套</option></optgroup><optgroup label="2017 年"><option value="2017-06-1">2017 年 6 月 · 第 1 套</option><option value="2017-06-2" selected>2017 年 6 月 · 第 2 套</option><option value="2017-12-1">2017 年 12 月 · 第 1 套</option><option value="2017-12-2">2017 年 12 月 · 第 2 套</option></optgroup></select><a class="back" href="../index.html"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>回到首页</span></a></div>
+    </div>
+  </div>
+
+  <div class="player">
+    <div class="bar" id="bar">
+      <div class="track"></div>
+      <div class="fill" id="fill"></div>
+      <div class="knob" id="knob"></div>
+    </div>
+    <div class="times"><span id="tCur">00:00</span><span id="tDur">18:21</span></div>
+    <div class="ctrl">
+      <button class="btn primary" id="play" aria-label="开始听力"></button>
+      <button class="btn danger" id="abort" hidden>终止听力</button>
+      <span class="hint" id="hint"></span>
+    </div>
+    <div class="locknote"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span>进度条已锁定：不能拖动、不能快进或回拉</span></div>
+  </div>
+
+  <main id="paper"></main>
+</div>
+
+<div class="mask" id="mask" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h3 id="mTitle"></h3>
+    <div id="mBody"></div>
+    <div class="m-acts">
+      <button class="btn" id="mCancel">取消</button>
+      <button class="btn primary" id="mOk">确认</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="submitbar">
+  <div class="inner">
+    <button class="btn primary" id="grade">交卷 · 看答案</button>
+    <button class="btn" id="reset">从头重做</button>
+    <div class="result" id="result"></div>
+  </div>
+</div>
+
+<script>
+const E = {"key":"2017-06-2","title":"2017 年 6 月 · 第 2 套","short":"2017.06 第2套","audio":"../audio/2017-06-2.mp3","duration":1481.51,"qs":[{"no":1,"en":"What is the finding of the AAA survey?","opts":["The majority of drivers prefer to drive and park themselves.","Human drivers become easily distracted or tired while driving.","Most drivers feel uncertain about the safety of self-driving cars.","Most drivers have test driven cars with automatic braking features."],"ans":"C","sec":"A","cue":"Questions 1 and 2 are based on the news report you have just heard.","p":1,"ex":"1. What is the finding of the AAA survey? C)。详解新闻开头提到，在AAA对1800位驾驶员进行的一项新的调查中，75%的驾驶员说他们在自动 驾驶汽车里会感觉不安全，但是有60%的驾驶员表示在下次购买新汽车的时候想要一些自动驾驶的功 能，比如自动刹车和自动停车。因此答案为C)。","exd":""},{"no":2,"en":"What does John Nielsen say about self-driving cars?","opts":["Their drivers would feel safe after getting used to the automatic devices.","They would be unpopular with drivers who only trust their own skills.","Their increased comfort levels have boosted their sales.","They are not actually as safe as automakers advertise."],"ans":"A","sec":"A","cue":"Questions 1 and 2 are based on the news report you have just heard.","p":1,"ex":"2.What does John Nielsen say about self-driving cars? A)。详解新闻结尾提到，约翰·尼尔森说，测试表明，驾驶员可能高估了他们自已的驾驶能力，他还认 为，当驾驶员们对自动刹车和自动停车这样的功能熟悉之后，他们可能会更相信自动驾驶汽车。因此答 案为A)。 News Report Two (3) One dog has been killed and multiple dogs have been injured by a snowmobile driver in what appears 2017.6/10（第2套） to be an intentional attack on competitors in the Iditarod Race in Alaska. Aliy Zirkle was the first to report an attack. A snowmobile driver had repeatedly attempted to harm her and her team, and one of Zirkle's dogs had received a non-life-threatening injury. Zirkle reported the attack when she arrived in Nulato, Alaska, in the early hours of the morning. (4) Then Jeff King, a four-time champion, reported a similar attack. His team was hit by a snowmobile driver, injuring several dogs and killing a 3-year-old male dog. Reporter Zachariah Hughes says that neither King nor Zirkle was injured. Although this","exd":""},{"no":3,"en":"What is the news report mainly about?","opts":["Thefts of snowmobile dogs in Alaska.","A series of injuries to snowmobile drivers.","Attacks on some Iditarod Race competitors.","A serious accident in the Alaska sports event."],"ans":"C","sec":"A","cue":"Questions 3 and 4 are based on the news report you have just heard.","p":2,"ex":"3. What is the news report mainly about? C)。详解新闻开头提到，在阿拉斯加一次似乎针对艾迪塔罗德雪撬比赛选手的故意袭击事件中，一条狗 被一名摩托雪机手杀死，多条狗受伤。接下来，新闻对此次袭击事件进行了详细讲述。因此答案为C)。","exd":""},{"no":4,"en":"What do we learn about Jeff King?","opts":["He stayed behind to look after his injured dogs.","He has won the Alaska Iditarod Race four times.","He received a minor injury in the Iditarod Race.","He has quit the competition in Alaska for good."],"ans":"B","sec":"A","cue":"Questions 3 and 4 are based on the news report you have just heard.","p":2,"ex":"4. What do we learn about Jeff King? B)。详解新闻中提到，获得过四次冠军的杰夫·金报告说遭遇了相似的袭击。由此可知，杰夫·金获得 了四次阿拉斯加艾迪塔罗德雪撬比赛的冠军，故答案为B）。 News Report Three (5-1） A tour boat turmed over off the coast of Nicaragua, killing at least 13 people and leaving more passengers missing, official said. (6） The boat was carrying 32 people—25 Costa Ricans, four Americans and three Nicaraguans. The 13 dead were all Costa Rican, the Foreign Ministry said. The boat, traveling between Nicaragua's Big Corn Island and Little Corn Island, turned over Saturday near the larger island. A local radio said an unspecified number of people were rescued, including the tour boat's owner, Hilario Blandon. (5-2) Nicaraguan naval authorities had banned sea travel in the area because of bad weather and strong winds, but the tour boat proceeded anyway. (7）Blandon, the boat's owner, has been arrested by Nicaraguan authorities, the state-run news a","exd":""},{"no":5,"en":"What happened to the tour boat sailing off the Nicaraguan coast?","opts":["It sank into the sea due to overloading.","It ran into Nicaragua’s Big Corn Island.","It disappeared between two large islands.","It turned over because of strong winds."],"ans":"D","sec":"A","cue":"Questions 5 to 7 are based on the news report you have just heard.","p":3,"ex":"5. What happened to the tour boat sailing off the Nicaraguan coast? D)。详解新闻开头提到，在离尼加拉瓜海岸不远处，一艘观光船翻了。接下来新闻又提到，由于恶劣的 天气和大风，尼加拉瓜海军当局已经禁止在这片海域进行海上旅行，但这艘观光船对此置若罔闻。由此 可知，观光船翻船是大风导致的，故答案为D）。","exd":""},{"no":6,"en":"How many people was the boat carrying?","opts":["13.","25.","30.","32."],"ans":"D","sec":"A","cue":"Questions 5 to 7 are based on the news report you have just heard.","p":3,"ex":"6.How many people was the boat carrying? D)。详解新闻中提到，这艘观光船当时载客32名。因此答案为D)。","exd":""},{"no":7,"en":"What do we know about the owner of the boat?","opts":["He has helped with the rescue effort.","He is being investigated by the police.","He was drowned with the passengers.","He is among those people missing."],"ans":"B","sec":"A","cue":"Questions 5 to 7 are based on the news report you have just heard.","p":3,"ex":"7.What do we know about the owner of the boat? B)。详解新闻结尾提到，船主布兰登已被尼加拉瓜当局逮捕，并将接受审讯。因此答案为B）。 2017.6/11（第2套） Section B Conversation One M: Hi, Susan, you're looking very smart today. W: I always look smart, James. Actually, I'm on my way to a job interview. M: What job? Oh, you mean, for the summer holidays? firm in the city center. You know the one. M: That's fantastic. W: (9) The work is just helping out with data input, you know, but the pay isn't too bad. It might suit you too.I know they have at least two temporary positions available. And I don't think they have anyone else M: Hmm...If they take you on, tell them you know a friend who'd be really good too. (10) I really need the money and the experience would look good on my resume. Maybe we'll be working together. The dream team. W: OK. We'll do. If the boss likes me , Ill mention it. Itll be good to have someone around who I know. I","exd":""},{"no":8,"en":"Where will Susan probably get a job?","opts":["At a shopping centre.","At a community college.","At an accountancy firm.","At an IT company."],"ans":"C","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"8. Where will Susan probably get a job? C)。详解对话中女士提到，她在市中心一家大型外资会计公司得到了第二次面试的机会。由此可推断， 女士可能会在这家会计公司得到一份工作，故答案为C）。","exd":""},{"no":9,"en":"What will Susan's future job involve?","opts":["Helping out with data input.","Arranging interviews.","Sorting application forms.","Making phone calls."],"ans":"A","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"9.What will Susan's future job involve? A)。详解对话中女士提到，她将要得到的这份工作只是帮忙输人数据。因此答案为A)。","exd":""},{"no":10,"en":"Why does James want the job in that company?","opts":["He enjoys using computers.","He needs the money badly.","He wants to work in the city centre.","He has relevant working experience."],"ans":"B","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"10. Why does James want the job in that company? B)。详解对话中男士提到，他也想要女士提到的这份工作，是因为他很需要钱，而且这个工作经验会给 他的简历增色添彩。因此答案为B)。","exd":""},{"no":11,"en":"What does James say he will have to do to prepare for the interview?","opts":["Purchase some business suits.","Learn some computer language.","Improve his programming skills.","Review some accountancy terms."],"ans":"D","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"11. What does James say he will have to do to prepare for the interview? D)。详解对话结尾，当女士问及男士在会计方面的知识时，男士说他没问题，只需要复习一些会计术 语。因此答案为D)。 ConversationTwo W: There's new data out today that confirms that many Americans are not good at math, and when it comes to everyday technology skills, we are dead last when compared to other developed countries. Here's Gabrielle Emanuel of National Public Radio. M: ( 12) Let's start with the bad news that Americans are terrible at technology skills, using email, naming a file on a computer, using a link on a webpage, or just texting someone. W: No country scored below the U. S. ? M: Only one country. Poland performed as poorly as we did. ( 13) Who came out the first? Japan did the best and then Finland. If you look at data about reading and math, you'll notice something interesting. 2017.6/12（第2套） Younger adlults who went to college or graduate school were doi","exd":""},{"no":12,"en":"What does the man say about Americans?","opts":["They are keen on high technology.","They are poor at technology skills.","They often listen to National Public Radio.","They feel superior in science and technology."],"ans":"B","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"12. What does the man say about Americans? B）。详解对话中男士提到，美国人对科技技能的掌握非常糟糕，他们不擅长使用电子邮件，不擅长命名 电脑上的文件夹，不擅长使用网页上的链接，甚至不擅长给他人发短信。因此答案为B）。","exd":""},{"no":13,"en":"Who performed the best in technology skills?","opts":["Japanese.","Germans.","Poles.","Americans."],"ans":"A","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"13.Who performed the best in technology skills according to the man? A)。详解对话中男士提到，对科技技能掌握最好的是日本，芬兰次之。因此答案为A）。","exd":""},{"no":14,"en":"In what aspect did American college students perform well?","opts":["Emailing.","Texting.","Science.","Literacy."],"ans":"D","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"14. In what aspect did American college students perform well? D)。详解对话中男士提到，在读写能力方面，美国大学生实际上比其他国家的同龄人更优秀。因此答 案为D)。","exd":""},{"no":15,"en":"What do we learn from the conversation about American high school education?","opts":["It is undergoing a drastic reform.","It lays emphasis on creative thinking.","It has much room for improvement.",". Then mark the corresponding letter on Answer"],"ans":"C","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"15.What do we learn from the conversation about American high school education? C)。详解对话中男士说：“美国拥有高中学历的人看起来很像其他国家高中学的人，因此我们有许多 工作要做”。由此可知，美国的高中教育有很大的提升空间，故答案为C)。 Section C Passage One Wild carrots probably evolved with the other flowering plants about 360 million years ago. Like apples, carrots are native to Central Asia. That's why horses, which also come from Central Asia, like both apples and carrots so much. (16) With wild carrots, the roots are white, small and skinny, so you'd have to pick a lot of wild carrots to get enough to eat. Doctors used carrot seeds and roots as medicine, on the theory that foods that taste bad must be good for you. Around 800 AD, people in Central Asia managed to develop a new kind of carrot—a purple carrot—that attracted more interest from intermational traders. （17） Then, in the late 1500s, food scientists in the Netherlands cultivated large, straight, s","exd":""},{"no":16,"en":"What do we learn from the talk about wild carrots?","opts":["They have small roots.","They grow white flowers.","They taste like apples.","They come from Central Africa."],"ans":"A","sec":"C","cue":"Questions 16 to 18 are based on the passage you have just heard.","p":6,"ex":"16. What do we learn from the talk about wild carrots? A)。详解短文中提到，野生胡萝卜的根是白色的，又小又细。因此答案为A)。","exd":""},{"no":17,"en":"What does the speaker say about carrots in the late 1500s?","opts":["They turned from white to purple in color.","They became popular on the world market.","They became an important food for humans.","They began to look like modern-day carrots."],"ans":"D","sec":"C","cue":"Questions 16 to 18 are based on the passage you have just heard.","p":6,"ex":"17.What does the speaker say about carrots in the late 1500s? D)。详解短文中提到，在16世纪后期，荷兰的食物科学家培育出了又大又直的红色甜味胡萝卜，与我 们今天所吃的胡萝卜相似。因此答案为D）。","exd":""},{"no":18,"en":"Why did people turn to carrots for food during the two world wars?","opts":["They were found quite nutritious.","There were serious food shortages.","People discovered their medicinal value.","Farm machines helped lower their prices."],"ans":"B","sec":"C","cue":"Questions 16 to 18 are based on the passage you have just heard.","p":6,"ex":"18. Why did people turn to carrots for food during the two world wars? B)。详解短文中提到，两次世界大战期间，食物乏迫使人们食用胡萝卜，政府告诉人们胡萝卜如何有 益健康，胡萝卜数量得到了最大的增长。由此可知，两次世界大战期间的食物乏使得人们转向食用胡 萝卜，答案为B)。 Passage Two Katherine loved Facebook. With Facebook, she could stay connected with her family no matter how far away they were. She could see their photos and read their status updates. With Facebook, she could keep her relatives up-to-date on what she was doing. ( 19) Another thing Katherine loved about Facebook was that she didn't have to think about time zones when updating family. Whenever she called her parents or other relatives, she always had to think about the time difference so that she wouldn't wake someone up or call when she knew they were at church. Facebook was so convenient. When Katherine joined Facebook, some of her classmates at high school started to add her as a friend. At first, this didn't bother","exd":""},{"no":19,"en":"What was one particular convenience Catherine loved about Facebook?","opts":["She could update her family any time she liked.","She could call up her family whenever she liked","She could locate her friends wherever they were.","She could download as many pictures as she liked."],"ans":"A","sec":"C","cue":"Questions 19 to 21 are based on the passage you have just heard.","p":7,"ex":"19.What was one particular convenience Katherine loved about Facebook? 要考虑时区。因此答案为A)。","exd":""},{"no":20,"en":"How did Catherine feel when her classmates added her as a Facebook friend?","opts":["She liked to inform her friends about her success.","She enjoyed reading her friends’ status updates.","She felt quite popular among them.","She felt she was a teenager again."],"ans":"B","sec":"C","cue":"Questions 19 to 21 are based on the passage you have just heard.","p":7,"ex":"20.How did Katherine feel when her classmates added her as a Facebook friend? B)。详解短文中提到，凯瑟琳开始使用Facebook时，她的一些高中同学就加她为好友。她喜欢了解青 少年时期认识的人所取得的成功，喜欢得知他们结婚、生子和旅行的情况。由此可知，凯瑟琳喜欢看朋 友们更新动态，故答案为B)。","exd":""},{"no":21,"en":"What made Catherine feel bad about herself later on?","opts":["She could barely respond to all her 500 Facebook friends.","She spent more time updating her friends than her family.","She could barely balance Facebook updates and her work.","She didn’t seem to be doing as well as her Facebook friends."],"ans":"D","sec":"C","cue":"Questions 19 to 21 are based on the passage you have just heard.","p":7,"ex":"21. What made Katherine feel bad about herself later on? D)。详解短文中提到，很快凯瑟琳就发现自己会拿自己与在Facebook上看到的人进行比较，当 Facebook上有人看起来比自己过得好太多的时候，她会感觉自己很糟糕。因此答案为D）。 Passage Three Do you know where a mule comes from? It is the child of a donkey and a horse. (22) Mules have strong muscles like horses, but they eat less, can work longer, and are gentler, like donkeys. George Washington was the first person in the United States to own mules. He had heard that mules made 2017.6/14（第2套） good farm animals and he contacted the U. S. ambassador in Spain to ask about them. (23） In 1785, King Charles Il of Spain sent Washington a male donkey as a gift. That male donkey became the father of the mule industry in the U. S. Every April, Maury County holds a Mule Day celebration. Held in Columbia, Tennessee, Mule Day had its beginnings as “Breeder's Day\" in the 1840s. (24) Farmers and farm animal breeders would bring t","exd":""},{"no":22,"en":"What does the speaker say about mules?","opts":["They have strong muscles.","They live a longer life than horses.","They eat much less in winter.","They can work longer than donkeys."],"ans":"A","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"22. What does the speaker say about mules? A)。详解短文开头提到，骡子像马一样拥有强健的肌肉，但是它们比马吃得少，比马工作的时间更长， 而且像驴一样，比马更加温和。因此答案为A)。","exd":""},{"no":23,"en":"What do we learn about the donkey which is said to be the father of the U.S. mule industry?","opts":["It was a pet of a Spanish king.","It was bought by George Washington.","It was brought over from Spain.","It was donated by a U.S. Ambassador."],"ans":"C","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"23.What do we learn about the donkey which is said to be the father of the U.S. mule industry? C)。详解短文中提到，1785年西班牙国王查尔斯三世送给了华盛顿一头公驴作为礼物，这头公驴成了 美国的骡界之父。因此答案为C）。","exd":""},{"no":24,"en":"What did farmers usually do on mule day in the 1840s?","opts":["They met and exchanged ideas on animal breeding.","They participated in a mule-driving competition.","They showed and traded animals in the market.","They fed mules with the best food they could find."],"ans":"C","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"24. What did farmers usually do on Mule Day in the 1840s? C)。详解短文中提到，19世纪40年代，每年四月骤子节时，农民和农畜饲养员会将他们的牲畜带到市 场上展出、购买和交易。因此答案为C)。","exd":""},{"no":25,"en":"What made mules less in demand in America?","opts":["The wider use of horses.","The arrival of tractors.","A shrinking animal trade.","A growing donkey population."],"ans":"B","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"25. What made mules less in demand in America? B)。详解短文中提到，最后拖拉机开始替代骤子，这让骤子的需求量变少了。因此答案为B)。 Part IlReading Comprehension Section A 全文翻译 好像你还需要其他理由病恨健身馆似的，现在证明锻炼不仅使肌肉感到疲劳，还会让眼睛困倦。但是不用 害怕，因为咖啡能使它们重新恢复活力。在（26）剧烈运动时，随着能量耗尽、废物积累，我们的肌肉会感到疲 劳。肌肉的性能也受被称之为“中央疲倦”（27）现象的影响，即身体中传递化学物质的信使不均衡，导致中央神 的运动肌肉系统，例如那些使眼晴活动的肌肉。为了查明这一点，在3小时的（31）骑行中，研究人员给11名自 不含咖啡因。在锻炼后，科学家用追踪眼动的摄像机检测这些车手，以发现他们的大脑对视觉系统（32）控制如 何。研究团队发现，锻炼大约降低了快速眼动速度的8%，从而（33）妨碍了眼晴捕捉新的视觉信息的能力。溶 剂中的咖啡因相当于两杯浓咖啡，（34）足以扭转这一影响，有的自行车手眼动速度甚至（35）加快了。因此，跑 完马拉松后，找人开车送你回家也许是个好主意。 选项归类 名词：C）control控制；D）cycling骑自行车；I）phenomenon现象；M）solution溶剂，解决方法 动词：B）commit犯（罪），致力于；C）control控制；F）increased增加；G）involved涉及，包含；H）limited 限制；J）preventing妨碍，阻止；L）slowing减缓 形容词：F）increased增加的；G）involved参与的，卷人的；H）limited有限的；K）sensitive敏感的，善解人意","exd":""}]};
+const KEY = 'cet4-exam-' + E.title;
+const LET = 'ABCD';
+const SETKEY = E.key || (location.pathname.split('/').filter(Boolean).slice(-2)[0] || '');
+const EXAM_DONE_KEY = SETKEY ? ('cet4_exam_done_' + decodeURIComponent(SETKEY)) : '';
+function markExamDone(){ try { if (EXAM_DONE_KEY) localStorage.setItem(EXAM_DONE_KEY, '1'); } catch(e){} }
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { store = {}; }
+let graded = false;
+
+/* ---------- 播放器（锁定：确认后开始，不可暂停 / 拖动 / 快进） ---------- */
+const A = new Audio(E.audio);
+A.preload = 'metadata';
+let phase = 'idle';       // idle 未开始 | playing 播放中 | ended 已播完
+let lastT = 0;
+
+const playBtn = document.getElementById('play');
+const abortBtn = document.getElementById('abort');
+const hint = document.getElementById('hint');
+const bar = document.getElementById('bar');
+const I = { play:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>' };
+
+function setBtn(){
+  if (phase === 'idle') {
+    playBtn.disabled = false;
+    playBtn.innerHTML = I.play + '<span>开始听力</span>';
+    playBtn.setAttribute('aria-label', '开始听力');
+  } else if (phase === 'playing') {
+    playBtn.disabled = true;
+    playBtn.innerHTML = '<span class="live-dot"></span><span>播放中</span>';
+    playBtn.setAttribute('aria-label', '播放中，不可暂停');
+  } else {
+    playBtn.disabled = true;
+    playBtn.innerHTML = '<span>已播完</span>';
+    playBtn.setAttribute('aria-label', '听力已播完');
+  }
+  abortBtn.hidden = (phase !== 'playing');
+}
+setBtn();
+hint.textContent = '点击“开始听力”：确认后整段连播，不能暂停；完整听完后解锁本套精听原文';
+
+const fill = document.getElementById('fill');
+const tCur = document.getElementById('tCur'), tDur = document.getElementById('tDur');
+function fmt(s){ s = Math.max(0, s|0); return (s/60|0) + ':' + String(s%60).padStart(2,'0'); }
+function draw(){
+  const d = A.duration || E.duration || 0;
+  const p = d ? A.currentTime / d : 0;
+  fill.style.width = (p*100).toFixed(2) + '%';
+  tCur.textContent = fmt(A.currentTime);
+  if (d) tDur.textContent = fmt(d);
+}
+A.addEventListener('timeupdate', () => {
+  if (phase === 'playing') {
+    // 任何形式的拖动 / 跳转都会被拉回原位
+    if (A.currentTime - lastT > 1.5 || A.currentTime < lastT - 0.05) {
+      try { A.currentTime = lastT; } catch(e) {}
+    } else {
+      lastT = A.currentTime;
+    }
+  }
+  draw();
+});
+A.addEventListener('loadedmetadata', draw);
+A.addEventListener('ended', () => {
+  phase = 'ended';
+  markExamDone();
+  setBtn();
+  hint.textContent = '听力已播完 · 已解锁本套精听原文，可去“精听”或交卷看答案';
+  draw();
+});
+// 被系统 / 媒体键暂停时自动续播（模拟“停不了”）
+A.addEventListener('pause', () => {
+  if (phase === 'playing' && !A.ended) {
+    const p = A.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+});
+
+bar.addEventListener('click', () => {
+  if (phase === 'idle') toast('请先点击“开始听力”');
+  else if (phase === 'playing') toast('听力播放中：不能拖动进度条，也不能回拉或快进');
+  else toast('已经播完了，想再听请点“从头重做”');
+});
+
+/* ---------- 弹窗 / 轻提示 ---------- */
+const mask = document.getElementById('mask');
+const mTitle = document.getElementById('mTitle'), mBody = document.getElementById('mBody');
+const mOk = document.getElementById('mOk'), mCancel = document.getElementById('mCancel');
+let onOk = null, lastFocus = null;
+function openModal(opt){
+  lastFocus = document.activeElement;
+  mTitle.textContent = opt.title;
+  mBody.innerHTML = opt.body;
+  mCancel.textContent = opt.cancel || '取消';
+  mOk.textContent = opt.ok;
+  onOk = opt.onOk;
+  mask.hidden = false;
+  mCancel.focus();
+}
+function closeModal(){
+  mask.hidden = true;
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+mCancel.onclick = closeModal;
+mOk.onclick = () => { const f = onOk; closeModal(); if (f) f(); };
+mask.addEventListener('click', ev => { if (ev.target === mask) closeModal(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !mask.hidden) closeModal(); });
+
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2400);
+}
+
+/* ---------- 开始 / 从头重做 ---------- */
+function beginPlay(){
+  lastT = 0;
+  phase = 'playing';
+  try { A.currentTime = 0; } catch(e) {}
+  setBtn();
+  hint.textContent = '整段连播中 · 不可暂停、不可拖动、不可快进或回拉';
+  draw();
+  const p = A.play();
+  if (p && p.catch) p.catch(() => { phase = 'idle'; setBtn(); toast('浏览器拦住了自动播放，请再点一次“开始听力”'); });
+}
+
+playBtn.onclick = () => {
+  if (phase !== 'idle') return;
+  openModal({
+    title: '开始听力前，请确认',
+    body: '<ul>' +
+      '<li><span class="mk">1</span><span>我在安静的环境里，耳机已戴好、音量已调合适。</span></li>' +
+      '<li class="warn"><span class="mk">2</span><span>点击确认后<b>立刻开始播放</b>，中途<b>不能暂停</b>。</span></li>' +
+      '<li class="warn"><span class="mk">3</span><span>进度条已锁定：<b>不能拖动，也不能快进或回拉</b>。</span></li>' +
+      '<li><span class="mk">4</span><span>中途反悔了，可以点旁边出现的“终止听力”立刻停下——会清空本次作答，回到未开始的状态。</span></li>' +
+      '<li class="warn"><span class="mk">5</span><span>只有完整听到音频结束才会解锁本套“精听”的原文；中途终止或退出不会解锁。</span></li>' +
+      '</ul>',
+    cancel: '还没准备好',
+    ok: '我确认，开始播放',
+    onOk: beginPlay
+  });
+};
+
+/* ---------- 终止听力 ---------- */
+abortBtn.onclick = () => {
+  if (phase !== 'playing') return;
+  openModal({
+    title: '要终止本次听力吗？',
+    body: '<p>终止后会<b>立刻停止播放</b>，进度回到 0:00，<b>本次已选的答案也会清空</b>。</p>' +
+          '<p>想再听，需要重新点“开始听力”并再确认一次。</p>' +
+          '<p class="bye">下次记得准备好哦～</p>',
+    cancel: '继续听',
+    ok: '确认终止',
+    onOk: terminateListening
+  });
+};
+
+function terminateListening(){
+  phase = 'idle';
+  try { A.pause(); A.currentTime = 0; } catch(e) {}
+  lastT = 0;
+  draw();
+  clearAnswers();
+  setBtn();
+  hint.textContent = '点击“开始听力”：确认后整段连播，不能暂停；完整听完后解锁本套精听原文';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast('已终止 · 下次记得准备好哦～');
+}
+
+window.addEventListener('beforeunload', ev => {
+  if (phase === 'playing') { ev.preventDefault(); ev.returnValue = ''; }
+});
+/* ---------- 题目 ---------- */
+const paper = document.getElementById('paper');
+const bySec = { A: [], B: [], C: [] };
+E.qs.forEach(q => bySec[q.sec].push(q));
+const SECNAME = { A: 'Section A　新闻', B: 'Section B　长对话', C: 'Section C　短文' };
+
+Object.keys(bySec).forEach(s => {
+  const list = bySec[s];
+  if (!list.length) return;
+  const h = document.createElement('div');
+  h.className = 'sec';
+  h.innerHTML = '<h2>' + SECNAME[s] + '</h2><span>第 ' + list[0].no + '–' + list[list.length-1].no + ' 题</span>';
+  paper.appendChild(h);
+  let lastP = null;
+  list.forEach(q => {
+    if (q.p !== lastP) {
+      const c = document.createElement('div');
+      c.className = 'cue';
+      c.textContent = q.cue;
+      paper.appendChild(c);
+      lastP = q.p;
+    }
+    const el = document.createElement('div');
+    el.className = 'q';
+    el.dataset.no = q.no;
+    el.setAttribute('role','group');
+    el.setAttribute('aria-label','第 ' + q.no + ' 题');
+    el.innerHTML = '<p class="q-stem"><span class="n">' + q.no + '.</span><span>' + q.en + '</span></p>' +
+      q.opts.map((o,i) => '<div class="opt" role="radio" tabindex="0" aria-checked="false" data-k="' + LET[i] + '"><span class="k">' + LET[i] + '</span><span>' + o + '</span></div>').join('') +
+      '<div class="q-foot"></div>' +
+      '<div class="q-ex"></div>';
+    el.querySelectorAll('.opt').forEach(o => {
+      o.onclick = () => {
+        if (graded) return;
+        store[q.no] = o.dataset.k;
+        persist();
+        el.querySelectorAll('.opt').forEach(x => {
+          x.classList.toggle('pick', x === o);
+          x.setAttribute('aria-checked', x === o ? 'true' : 'false');
+        });
+        updateDone();
+      };
+      o.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); o.click(); } });
+    });
+    paper.appendChild(el);
+  });
+});
+
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+function updateDone(){
+  document.getElementById('doneN').textContent = Object.keys(store).filter(n => store[n]).length;
+}
+function restore(){
+  E.qs.forEach(q => {
+    const k = store[q.no];
+    if (!k) return;
+    const el = paper.querySelector('.q[data-no="' + q.no + '"]');
+    el.querySelectorAll('.opt').forEach(o => {
+      const on = o.dataset.k === k;
+      o.classList.toggle('pick', on);
+      o.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  });
+  updateDone();
+}
+restore();
+
+/* ---------- 交卷 ---------- */
+const gradeBtn = document.getElementById('grade'), resetBtn = document.getElementById('reset');
+const result = document.getElementById('result');
+
+gradeBtn.onclick = () => {
+  graded = true;
+  let right = 0, answered = 0;
+  E.qs.forEach(q => {
+    const el = paper.querySelector('.q[data-no="' + q.no + '"]');
+    const pick = store[q.no];
+    if (pick) answered++;
+    if (q.ans && pick === q.ans) right++;
+    el.querySelectorAll('.opt').forEach(o => {
+      o.classList.remove('pick');
+      if (q.ans && o.dataset.k === q.ans) o.classList.add('right');
+      else if (pick && o.dataset.k === pick) o.classList.add('wrong');
+    });
+    const f = el.querySelector('.q-foot');
+    f.className = 'q-foot on';
+    f.innerHTML = pick
+      ? (q.ans ? (pick === q.ans ? '<span style="color:var(--ok)">✔ 答对</span>' : '<span style="color:var(--accent)">✘ 你选了 ' + pick + '</span>') + '　正确答案 <b>' + q.ans + '</b>' : '<span style="color:var(--faint)">本题暂无答案</span>')
+      : (q.ans ? '<span style="color:var(--faint)">未作答</span>　正确答案 <b>' + q.ans + '</b>' : '<span style="color:var(--faint)">本题暂无答案</span>');
+    const xb = el.querySelector('.q-ex');
+    xb.innerHTML = '<p><span class="lab">解析</span>' + (q.ans ? '<b>答案为 ' + q.ans + '。</b>' : '<b>暂无答案</b>') + (q.ex || '') + ((q.ex) ? '' : '<span style="color:var(--faint)">（本题暂无文字解析）</span>') + '</p>' +
+      (q.exd ? '<p><span class="lab">干扰项排除</span>' + q.exd + '</p>' : '');
+    xb.classList.add('on');
+  });
+  const pct = Math.round(right / E.qs.length * 100);
+  result.innerHTML = '答对 <b class="' + (pct >= 60 ? 'good' : 'bad') + '">' + right + ' / ' + E.qs.length + '</b>　正确率 ' + pct + '%　已答 ' + answered + ' 题';
+  gradeBtn.disabled = true;
+  gradeBtn.style.opacity = .45;
+};
+
+function clearAnswers(){
+  store = {}; persist(); graded = false;
+  paper.querySelectorAll('.opt').forEach(o => { o.className = 'opt'; o.setAttribute('aria-checked','false'); });
+  paper.querySelectorAll('.q-foot').forEach(f => { f.className = 'q-foot'; f.innerHTML = ''; });
+  paper.querySelectorAll('.q-ex').forEach(x => { x.className = 'q-ex'; x.innerHTML = ''; });
+  result.innerHTML = '';
+  gradeBtn.disabled = false;
+  gradeBtn.style.opacity = 1;
+  updateDone();
+}
+
+resetBtn.onclick = () => {
+  if (phase === 'idle') {
+    clearAnswers();
+    A.currentTime = 0; draw();
+    toast('已清空作答');
+    return;
+  }
+  openModal({
+    title: '从头重做？',
+    body: '<p>会清空你已选的全部答案，并让听力<b>从第 1 秒重新开始播放</b>。重新开始后同样不能暂停、不能拖动进度条。</p>',
+    cancel: '算了',
+    ok: '清空并从头开始',
+    onOk: () => {
+      clearAnswers();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      beginPlay();
+    }
+  });
+};
+draw();
+</script>
+<script>
+(function(){
+  var sel = document.getElementById('setJump');
+  if (!sel) return;
+  sel.addEventListener('change', function(){
+    var mode = location.pathname.indexOf('exam.html') >= 0 ? 'exam.html' : 'listening.html';
+    if (mode === 'exam.html' && typeof phase !== 'undefined' && phase === 'playing') {
+      if (!confirm('正在模拟中，切换套题会结束当前模拟，确定切换吗？')) { sel.value = '2017-06-2'; return; }
+    }
+    location.href = '../' + encodeURIComponent(this.value) + '/' + mode;
+  });
+})();
+</script>
+</body>
+</html>

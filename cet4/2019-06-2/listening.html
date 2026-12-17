@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四级听力精听 · 2019.06 第2套</title>
+<style>
+:root{
+  --paper:#f8f5ee; --ink:#26221f; --muted:#6f675e; --faint:#9a9086;
+  --line:#ded5c6; --accent:#9e3a20; --ok:#3d6b4a;
+  --faint:#766c60;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important}}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:50px;
+}
+.wrap{max-width:1200px;margin:0 auto;padding:0 26px}
+a{color:inherit}
+
+/* ---------- 顶部 ---------- */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:24px 0 14px}
+.top h1{font-size:19px;font-weight:600;margin:0;letter-spacing:.01em}
+.top h1 .sub{display:block;font-size:26px;font-weight:600;color:var(--ink);margin:12px 0 0;letter-spacing:.02em;line-height:1.25}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;white-space:nowrap}
+.modes{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:9px;padding:2px;background:#fffdf8}
+.modes a{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 12px;border-radius:7px;font-size:12.5px;color:var(--muted);text-decoration:none}
+.modes a:hover{color:var(--ink)}
+.modes a.on{background:var(--ink);color:#fbf8f2}
+.score{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.score b{color:var(--ink);font-weight:600}
+.back{font-size:13px;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:3px;margin-top:4px}
+.back:hover{color:var(--accent)}
+
+/* ---------- 分段切换 ---------- */
+.tabs{position:relative;display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px;border-bottom:1px solid var(--line);scrollbar-width:none;scroll-behavior:smooth}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;
+  border:1px solid var(--line);background:transparent;color:var(--muted);
+  height:34px;padding:0 13px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;
+}
+.tab:hover{color:var(--ink);border-color:#c9bda9}
+.tab .n{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+.tab.on .n{color:rgba(251,248,242,.6)}
+.tab .dot{width:5px;height:5px;border-radius:50%;background:var(--ok);display:none}
+.tab.has-answer .dot{display:inline-block}
+.tab.on .dot{background:#9ed4ae}
+
+/* ---------- 播放器 ---------- */
+.player{position:sticky;top:0;z-index:20;background:var(--paper);padding:10px 0 11px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.bar{position:relative;height:24px;cursor:pointer;display:flex;align-items:center}
+.bar .track{position:absolute;left:0;right:0;height:3px;background:#e6ded0;border-radius:2px}
+.bar .segzone{position:absolute;top:6px;height:9px;background:rgba(158,58,32,.16);border-radius:2px}
+.bar .fill{position:absolute;left:0;height:3px;background:var(--accent);border-radius:2px}
+.bar .knob{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-left:-4px;opacity:0;transition:opacity .15s}
+.bar:hover .knob{opacity:1}
+.times{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:-3px}
+
+.ctrl{display:flex;align-items:center;gap:9px;margin-top:8px;flex-wrap:wrap}
+.btn{
+  border:1px solid var(--line);background:#fffdf8;color:var(--ink);
+  height:36px;border-radius:8px;padding:0 13px;font-size:13px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;
+}
+.btn svg{display:block;flex:0 0 auto}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+::selection{background:rgba(158,58,32,.18)}
+*{scrollbar-width:thin;scrollbar-color:#cbbfae transparent}
+.btn:hover{border-color:#c9bda9}
+.btn.icon{width:36px;padding:0;font-size:15px}
+#prev,#next{white-space:nowrap}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+#play{min-width:80px}
+.btn.on{background:rgba(158,58,32,.08);border-color:var(--accent);color:var(--accent)}
+.spacer{flex:1}
+
+.rates{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rates .lab{font-size:11.5px;color:var(--faint);margin-right:2px}
+.rate{
+  border:1px solid var(--line);background:transparent;color:var(--muted);
+  height:31px;padding:0 10px;border-radius:6px;font-size:12px;cursor:pointer;
+  font-variant-numeric:tabular-nums;font-family:inherit;
+}
+.rate:hover{border-color:#c9bda9;color:var(--ink)}
+.rate.on{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+
+/* ---------- 两栏 ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:38px;align-items:start;padding-bottom:30px}
+.col-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;padding-bottom:9px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.col-head h2{font-size:13px;font-weight:600;margin:0;color:var(--muted);letter-spacing:.05em}
+.col-head .m{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.col-head .spacer{flex:1}
+.btn.tiny{height:28px;font-size:11.5px;padding:0 9px;border-radius:6px}
+.opt .oz{display:block;font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px}
+body.hide-qzh .q-zh,body.hide-qzh .oz{display:none}
+
+/* ---------- 题目 ---------- */
+.qs{display:flex;flex-direction:column;gap:9px}
+.q{border:1px solid var(--line);border-radius:12px;background:#fffdf8;padding:14px 15px 12px}
+.q-stem{font-size:16.5px;line-height:1.45;margin:0 0 3px;font-weight:600}
+.q-zh{font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 9px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:7px;cursor:pointer;font-size:14.5px;line-height:1.45;border:1px solid transparent}
+.opt:hover{background:rgba(38,34,31,.035)}
+.opt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.opt.pick{border-color:#cdbfa9;background:rgba(38,34,31,.04)}
+.opt .k{color:var(--faint);font-weight:600;font-size:12px;padding-top:2px;min-width:11px}
+.opt.right{background:rgba(61,107,74,.07);border-color:rgba(61,107,74,.35)}
+.opt.right .k{color:var(--ok)}
+.opt.wrong{background:rgba(158,58,32,.06);border-color:rgba(158,58,32,.3)}
+.opt.wrong .k{color:var(--accent)}
+.q-foot{display:flex;align-items:center;gap:10px;margin-top:7px;font-size:12px;color:var(--muted)}
+.q-foot .res{margin-left:auto;font-variant-numeric:tabular-nums}
+.q-foot .res.ok{color:var(--ok)}
+.q-foot .res.no{color:var(--accent)}
+.q-foot .btn{height:29px;font-size:12px;padding:0 11px}
+.q-ex{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.65;color:var(--muted)}
+.q-ex.on{display:block}
+.q-ex p{margin:0 0 5px}
+.q-ex p:last-child{margin-bottom:0}
+.q-ex b{color:var(--ink);font-weight:600}
+.q-ex .lab{display:inline-block;font-size:11px;font-weight:600;color:var(--accent);border:1px solid rgba(158,58,32,.32);border-radius:5px;padding:0 5px;margin-right:6px;line-height:1.6;vertical-align:1px}
+
+
+/* ---------- 逐句 ---------- */
+.p-title{font-size:14px;font-weight:700;color:var(--ink);letter-spacing:.02em;margin:0 0 10px;padding:2px 4px 10px;border-bottom:1px solid var(--line)}
+.sent{display:grid;grid-template-columns:52px 1fr;gap:11px;padding:8px 10px;border-radius:8px;cursor:pointer}
+.sent:hover{background:rgba(38,34,31,.03)}
+.sent.on{background:rgba(158,58,32,.065);box-shadow:inset 0 0 0 1px rgba(158,58,32,.26)}
+.sent .t{font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums;padding-top:4px}
+.sent .en{font-family:Georgia,"Times New Roman","Songti SC",serif;font-size:15.5px;line-height:1.55;letter-spacing:.01em}
+.sent .zh{font-size:12.5px;line-height:1.6;color:var(--muted);margin-top:3px}
+body.hide-zh .sent .zh{display:none}
+b.vhl-w,b.vhl-p{font-weight:inherit;color:inherit}
+.phm{display:none}
+body.show-w b.vhl-w,body.show-p b.vhl-p{font-weight:700;color:#7a2a14}
+body.show-p .phm{display:inline;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:11.5px;font-weight:500;color:#8a4a32;margin-left:1px;letter-spacing:0}
+body.nozh #zhToggle2,body.nozh #qZhToggle,body.nozh .zh,body.nozh .q-zh,body.nozh .oz{display:none!important}
+body.hide-text #sents{display:none}
+.btn[hidden]{display:none!important}
+.text-off{padding:20px 4px;font-size:12.5px;color:var(--faint);line-height:1.6}
+/* 模拟完成后才解锁精听原文 */
+#toExamBtn.examlink{border-color:var(--accent);color:var(--accent);text-decoration:none;display:inline-flex;align-items:center}
+#toExamBtn.examlink:hover{background:var(--accent);color:#fff}
+.lock-box{display:flex;flex-direction:column;align-items:flex-start;gap:10px;background:var(--paper);border:1px dashed var(--line);border-radius:12px;padding:22px 20px;margin:4px 0 2px}
+.lock-box .lock-ico{width:38px;height:38px;border-radius:50%;background:#f1e7d8;color:var(--accent);display:flex;align-items:center;justify-content:center}
+.lock-box h3{margin:0;font-size:15px;color:var(--ink)}
+.lock-box p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.75}
+.lock-box .btn{height:34px;padding:0 16px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;border-color:var(--accent)}
+body.locked #sents,body.locked #textOff,body.locked .pager{display:none!important}
+body.locked #wToggle,body.locked #pToggle,body.locked #textToggle,body.locked #zhToggle2{display:none!important}
+body.locked .bar{cursor:not-allowed}
+body.locked .bar .fill,body.locked .bar .knob{opacity:.45}
+body.locked #play,body.locked #prev,body.locked #next,body.locked #loop,body.locked .rate{opacity:.4;cursor:not-allowed}
+
+
+.pager{display:flex;gap:10px;margin:24px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.pager .btn{flex:1;justify-content:center;height:36px}
+.pager .btn[disabled]{opacity:.35;cursor:default}
+
+/* ---------- 窄屏：单栏 ---------- */
+@media(max-width:980px){
+  .wrap{padding:0 18px}
+  .grid{gap:22px}
+  .sent .en{font-size:15px}
+  .q-stem{font-size:15.5px}
+}
+@media(max-width:740px){
+  .grid{grid-template-columns:1fr;gap:26px}
+}
+@media(max-width:560px){
+  .top{padding:18px 0 12px}
+  .top h1{font-size:16px}
+  .top h1 .sub{display:block;margin:6px 0 0;font-size:20px}
+  .score{font-size:11.5px}
+  .tab{height:31px;padding:0 10px;font-size:12.5px}
+  .btn{height:34px;padding:0 11px;font-size:12.5px}
+  .btn.icon{width:34px}
+  #play{min-width:66px;padding:0 12px}
+  .ctrl{gap:7px}
+  .rate{height:30px;padding:0 9px;font-size:11.5px}
+  .sent{grid-template-columns:44px 1fr;gap:8px}
+  .sent .en{font-size:15px}
+  .q{padding:12px 12px 10px}
+  .q-stem{font-size:15px}
+  .opt{font-size:14px;padding:7px 4px}
+}
+
+/* set-jump */
+.setnav{display:flex;align-items:center;gap:8px;margin-top:2px}
+.setjump{appearance:none;-webkit-appearance:none;height:29px;max-width:184px;padding:0 27px 0 10px;border:1px solid var(--line);border-radius:9px;background-color:#fffdf8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236f675e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;color:var(--muted);font:inherit;font-size:12.5px;line-height:1;cursor:pointer;text-overflow:ellipsis}
+.setjump:hover{color:var(--ink);border-color:#c9bda9}
+.setjump:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.setnav .back{margin-top:0}
+@media(max-width:640px){.top{flex-wrap:wrap}.side{align-items:flex-start}.setjump{max-width:170px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>四级听力精听<span class="sub">2019 年 6 月 · 第 2 套</span></h1>
+    <div class="side">
+      <div class="modes"><a href="./exam.html">模拟</a><a class="on" href="./listening.html">精听</a></div>
+      <div class="score"><b id="doneN">0</b> / 25 题</div>
+      <div class="setnav"><select id="setJump" class="setjump" aria-label="切换套题" title="切换套题"><optgroup label="2026 年"><option value="2026-06-1">2026 年 6 月 · 第 1 套</option><option value="2026-06-2">2026 年 6 月 · 第 2 套</option></optgroup><optgroup label="2025 年"><option value="2025-06-1">2025 年 6 月 · 第 1 套</option><option value="2025-06-2">2025 年 6 月 · 第 2 套</option><option value="2025-12-1">2025 年 12 月 · 第 1 套</option><option value="2025-12-2">2025 年 12 月 · 第 2 套</option></optgroup><optgroup label="2024 年"><option value="2024-06-1">2024 年 6 月 · 第 1 套</option><option value="2024-06-2">2024 年 6 月 · 第 2 套</option><option value="2024-12-1">2024 年 12 月 · 第 1 套</option><option value="2024-12-2">2024 年 12 月 · 第 2 套</option></optgroup><optgroup label="2023 年"><option value="2023-06-1">2023 年 6 月 · 第 1 套</option><option value="2023-06-2">2023 年 6 月 · 第 2 套</option><option value="2023-12-1">2023 年 12 月 · 第 1 套</option><option value="2023-12-2">2023 年 12 月 · 第 2 套</option></optgroup><optgroup label="2022 年"><option value="2022-06-1">2022 年 6 月 · 第 1 套</option><option value="2022-06-2">2022 年 6 月 · 第 2 套</option><option value="2022-09-1">2022 年 9 月 · 第 1 套</option><option value="2022-09-2">2022 年 9 月 · 第 2 套</option><option value="2022-12-1">2022 年 12 月 · 第 1 套</option><option value="2022-12-2">2022 年 12 月 · 第 2 套</option></optgroup><optgroup label="2021 年"><option value="2021-06-1">2021 年 6 月 · 第 1 套</option><option value="2021-06-2">2021 年 6 月 · 第 2 套</option><option value="2021-12-1">2021 年 12 月 · 第 1 套</option><option value="2021-12-2">2021 年 12 月 · 第 2 套</option></optgroup><optgroup label="2020 年"><option value="2020-07">2020 年 7 月 · 四级</option><option value="2020-09-1">2020 年 9 月 · 第 1 套</option><option value="2020-09-2">2020 年 9 月 · 第 2 套</option><option value="2020-12-1">2020 年 12 月 · 第 1 套</option><option value="2020-12-2">2020 年 12 月 · 第 2 套</option></optgroup><optgroup label="2019 年"><option value="2019-06-1">2019 年 6 月 · 第 1 套</option><option value="2019-06-2" selected>2019 年 6 月 · 第 2 套</option><option value="2019-12-1">2019 年 12 月 · 第 1 套</option><option value="2019-12-2">2019 年 12 月 · 第 2 套</option></optgroup><optgroup label="2018 年"><option value="2018-06-1">2018 年 6 月 · 第 1 套</option><option value="2018-06-2">2018 年 6 月 · 第 2 套</option><option value="2018-12-1">2018 年 12 月 · 第 1 套</option><option value="2018-12-2">2018 年 12 月 · 第 2 套</option></optgroup><optgroup label="2017 年"><option value="2017-06-1">2017 年 6 月 · 第 1 套</option><option value="2017-06-2">2017 年 6 月 · 第 2 套</option><option value="2017-12-1">2017 年 12 月 · 第 1 套</option><option value="2017-12-2">2017 年 12 月 · 第 2 套</option></optgroup></select><a class="back" href="../index.html"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>回到首页</span></a></div>
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <div class="player">
+    <div class="bar" id="bar">
+      <div class="track"></div>
+      <div class="segzone" id="segzone"></div>
+      <div class="fill" id="fill"></div>
+      <div class="knob" id="knob"></div>
+    </div>
+    <div class="times"><span id="tCur">00:00</span><span id="tDur">18:21</span></div>
+
+    <div class="ctrl">
+      <button class="btn" id="prev" title="上一句（←）">上一句</button>
+      <button class="btn primary" id="play" aria-label="播放"></button>
+      <button class="btn" id="next" title="下一句（→）">下一句</button>
+      <button class="btn" id="loop" title="单句循环">单句循环</button>
+      <div class="spacer"></div>
+      <div class="rates">
+        <span class="lab">倍速</span>
+        <button class="rate" data-r="0.75">0.75×</button>
+        <button class="rate on" data-r="1">1×</button>
+        <button class="rate" data-r="1.25">1.25×</button>
+        <button class="rate" data-r="1.5">1.5×</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="grid">
+    <section class="col-q">
+      <div class="col-head">
+        <h2>题目</h2>
+        <span class="m" id="qMeta"></span>
+        <span class="spacer"></span>
+        <button class="btn tiny" id="qZhToggle" title="显示 / 隐藏题干与选项的中文">隐藏题目译文</button>
+      </div>
+      <div class="qs" id="qs"></div>
+    </section>
+
+    <section class="col-s">
+      <div class="col-head">
+        <h2>听力原文</h2>
+        <a class="btn tiny examlink" id="toExamBtn" href="./exam.html" title="先去模拟听力">去模拟</a>
+        <span class="m" id="sCount"></span>
+        <span class="spacer"></span>
+        <button class="btn tiny" id="wToggle" title="显示 / 隐藏四级单词" aria-pressed="false">显示四级单词</button>
+        <button class="btn tiny" id="pToggle" title="显示 / 隐藏四级词组" aria-pressed="false">显示四级词组</button>
+        <button class="btn tiny" id="textToggle" title="显示 / 隐藏听力原文" aria-pressed="true">隐藏原文</button>
+        <button class="btn tiny" id="zhToggle2" title="显示 / 隐藏逐句中译" aria-pressed="true">隐藏译文</button>
+      </div>
+      <div id="sents"></div>
+      <div class="lock-box" id="lockBox" hidden>
+        <div class="lock-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div>
+        <h3>先完成本套模拟听力</h3>
+        <p>完整听完本套「模拟」里的听力音频后，才会解锁这里的听力原文、译文和精听播放。</p>
+        <a class="btn primary" href="./exam.html">去模拟听力</a>
+      </div>
+      <div class="text-off" id="textOff" hidden>原文已隐藏 · 点右上角“显示原文”查看</div>
+      <div class="pager">
+        <button class="btn" id="pPrev">← 上一段</button>
+        <button class="btn" id="pNext">下一段 →</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const D = {"id":"cet4-2019-06-2","title":"2019 年 6 月 · 第 2 套","short":"2019.06 第2套","duration":1413.82,"audio":"../audio/2019-06-2.mp3","passages":[{"no":1,"section":"Section A","label":"News Report 1","start":55.5,"end":176.58,"sents":[{"t":55.5,"e":66.66,"en":"Of the biggest <b class=\"vhl-w\">reasons<\/b> why the country has lost over half a <b class=\"vhl-w\">billion<\/b> in <b class=\"vhl-w\">revenue<\/b> already In the first six months of 2016.","zh":"该国在2016年前六个月已损失超过5亿收入，这是导致这一损失的最主要原因之一。"},{"t":66.66,"e":73.82,"en":"The <b class=\"vhl-w\">terror<\/b> <b class=\"vhl-w\">attacks<\/b> in Paris last November were called Europe's worst in the past <b class=\"vhl-w\">decade<\/b>.","zh":"去年11月在巴黎发生的恐怖袭击被称作过去十年来欧洲最严重的恐怖袭击。"},{"t":73.82,"e":84.06,"en":"Besides <b class=\"vhl-w\">violence<\/b>, workers' <b class=\"vhl-w\">strikes<\/b> and <b class=\"vhl-w\">heavy<\/b> <b class=\"vhl-w\">floods<\/b> are said to have also been why international Tourists have stayed away.","zh":"据报道，除了暴力事件外，工人罢工和严重洪灾也被认为是国际游客不愿前来的原因。"},{"t":84.06,"e":97.94,"en":"So far in the Paris <b class=\"vhl-w\">region<\/b>, there's been a 46% <b class=\"vhl-w\">decline<\/b> in Japanese visitors, 35% fewer Russians, and 27% fewer Italians.","zh":"截至目前，在巴黎地区，日本游客数量下降了46%，俄罗斯游客减少了35%，意大利游客则减少了27%。"},{"t":97.94,"e":101.18,"en":"American travelers seem the least <b class=\"vhl-w\">affected<\/b>.","zh":"美国旅行者似乎受到的影响最小。"},{"t":101.18,"e":105.5,"en":"Their numbers have only <b class=\"vhl-w\">dropped<\/b> by <b class=\"vhl-w\">roughly<\/b> 5%.","zh":"他们的数量仅下降了约5%。"},{"t":105.5,"e":116.4,"en":"<b class=\"vhl-p\">According to<\/b><span class=\"phm\">（根据；按照）<\/span> the French government, the country is the number one tourist <b class=\"vhl-w\">destination<\/b> in The world, and <b class=\"vhl-w\">tourism<\/b> is <b class=\"vhl-w\">extremely<\/b> important to the French <b class=\"vhl-w\">economy<\/b>.","zh":"据法国政府称，该国是全球排名第一的旅游目的地，旅游业对法国经济至关重要。"},{"t":116.4,"e":120.41,"en":"The <b class=\"vhl-w\">sector<\/b> <b class=\"vhl-w\">represents<\/b> <b class=\"vhl-w\">Roughly<\/b> 9% of its GDP.","zh":"该行业约占其GDP的9%。"},{"t":120.41,"e":132.06,"en":"The <b class=\"vhl-w\">head<\/b> of Paris' <b class=\"vhl-w\">tourism<\/b> <b class=\"vhl-w\">board<\/b> said, it's time to realize That the <b class=\"vhl-w\">tourism<\/b> <b class=\"vhl-w\">sector<\/b> is going through an <b class=\"vhl-w\">industrial<\/b> <b class=\"vhl-w\">disaster<\/b>.","zh":"巴黎旅游局负责人表示，现在是时候认识到，旅游业正经历一场产业灾难。"},{"t":137.66,"e":157.56,"en":"Question 1. What <b class=\"vhl-w\">accounts<\/b> most for the huge <b class=\"vhl-w\">declines<\/b> in <b class=\"vhl-w\">tourism<\/b> in France?","zh":"问题1：导致法国旅游业大幅下滑的最主要因素是什么？"},{"t":157.56,"e":176.58,"en":"Question 2. What do we learn from the report about <b class=\"vhl-w\">tourism<\/b> In France?","zh":"问题2：从这份关于法国旅游业的报告中，我们能了解到什么？"}],"questions":[{"no":1,"en":"What accounts most for the huge declines in tourism in France?","zh":"法国旅游业大幅下滑的主要原因是什么？","opts":["<b class=\"vhl-w\">Heavy<\/b> <b class=\"vhl-w\">floods<\/b>.","Safety <b class=\"vhl-w\">concerns<\/b>.","Bad <b class=\"vhl-w\">economy<\/b>.","Workers’ <b class=\"vhl-w\">strikes<\/b>."],"ans":"B","oz":["严重洪水。","安全方面的担忧。","经济状况不佳。","工人罢工。"],"ex":"","exd":""},{"no":2,"en":"What do we learn from the report about tourism in France?","zh":"我们从这份关于法国旅游业的报告中能了解到什么？","opts":["It is <b class=\"vhl-w\">competitive<\/b> with its <b class=\"vhl-w\">numerous<\/b> tourist <b class=\"vhl-w\">destinations<\/b>.","It provides many job <b class=\"vhl-w\">opportunities<\/b> for French people.","It is the biggest <b class=\"vhl-w\">concern<\/b> of the French government.","It <b class=\"vhl-w\">plays<\/b> an important role in the <b class=\"vhl-w\">nation<\/b>’s <b class=\"vhl-w\">economy<\/b>."],"ans":"D","oz":["它在众多旅游目的地中具有竞争力。","它为法国人提供了许多就业机会。","这是法国政府最关切的问题。","它在国家经济中发挥着重要作用。"],"ex":"Q2: What do we learn from the report about tourism in France? 【答案】D 【解析】D）是对末段①句第二分句“旅游业对法国经济至关重要\"的同义改写。A）将末段 ①句第一分句\"法国是世界第一大旅游胜地\"曲解为\"法国有很多旅游胜地”。B）将ⅡI段原因 “工人罢工\"与末段影响\"对经济至关重要\"杂颗臆断出原文未提及的信息\"提供就业机会”。C) 源自末段法国政府对本国旅游业的关切，但绝对词biggest文中无根据。 11 The father of four posted a video clip of his playful venture on Facebook, advising parents to \"do fun and creative stuff with their kids.\" The video shows him launching the helicopter into the air and flying just far enough to successfully remove the loose tooth. At the end of the video, Mr. Rahim assures watchers that the circumstances were safe, and in life, and that's what I did today,\" he said. Mr. Rahim later said that although some parents have used remote control helicopters to pull teeth before, he might be the first to use a full-sized aircraft, as he can't find evidence that it has been done before. 【译文】 弗吉尼亚一名飞行员用直升机为儿子拔掉了一颗松动的牙齿。来自弗吉尼亚的瑞克·拉 ","exd":""}]},{"no":2,"section":"Section A","label":"News Report 2","start":176.58,"end":298.97,"sents":[{"t":176.58,"e":191.57,"en":"A small plane with two sick US workers arrived safely in Chile <b class=\"vhl-w\">late<\/b> Wednesday After <b class=\"vhl-w\">leaving<\/b> Antarctica in a <b class=\"vhl-w\">daring<\/b> <b class=\"vhl-w\">rescue<\/b> <b class=\"vhl-w\">mission<\/b> from a <b class=\"vhl-w\">remote<\/b> South <b class=\"vhl-w\">Pole<\/b> research Station.","zh":"一架载有两名患病美国工作人员的小型飞机于周三晚间安全抵达智利。这些工作人员此前在一次大胆的救援行动中离开南极洲，从偏远的南极点研究站出发。"},{"t":191.57,"e":204.06,"en":"After making a stop for a few hours at a British station on the <b class=\"vhl-w\">edge<\/b> of Antarctica, The two workers were flown to the southernmost Chilean city of Punta Arenas.","zh":"在南极洲边缘的一座英国站点停留了几个小时后，这两名工作人员乘飞机前往智利最南端的城市蓬塔阿雷纳斯。"},{"t":205.1,"e":218.46,"en":"In a <b class=\"vhl-w\">chaotic<\/b> two days of flying, the <b class=\"vhl-w\">rescue<\/b> team flew 3,000 miles round-trip from the British Station Rothera to <b class=\"vhl-p\">pick up<\/b><span class=\"phm\">（捡起；接人；学会）<\/span> the workers at the US Amundsen-Scott station at the South <b class=\"vhl-w\">Pole<\/b>.","zh":"在混乱不堪的两天飞行过程中，救援队从英国罗瑟拉站往返飞行了3,000英里，以接回在南极点美国阿蒙森-斯科特站工作的人员。"},{"t":218.46,"e":231.82,"en":"The two patients <b class=\"vhl-w\">aboard<\/b> will be <b class=\"vhl-w\">transported<\/b> to a medical <b class=\"vhl-w\">facility<\/b> that can provide a level Of care that is not <b class=\"vhl-w\">available<\/b> at Ammons and Scott, says a <b class=\"vhl-w\">spokesperson<\/b>.","zh":"一名发言人表示，机上的两名患者将被转运至一家能够提供阿蒙斯和斯科特医院无法提供的医疗护理水平的医疗机构。"},{"t":231.82,"e":241.58,"en":"<b class=\"vhl-w\">Normally<\/b>, planes don't go to the <b class=\"vhl-w\">polar<\/b> <b class=\"vhl-w\">post<\/b> from February to October because of the dangers Of flying in the <b class=\"vhl-w\">pitch<\/b> dark and cold.","zh":"通常情况下，飞机不会在2月至10月期间飞往极地邮递站，这是因为在这种极度黑暗且寒冷的环境中飞行存在危险。"},{"t":241.58,"e":249.11,"en":"Antarctica creates a <b class=\"vhl-w\">hostile<\/b> environment, says the <b class=\"vhl-w\">operations<\/b> director for the British Antarctic Survey.","zh":"英国南极调查局运营主管表示，南极洲形成了一个恶劣的环境。"},{"t":249.11,"e":254.6,"en":"If you are not careful, it'll come round and <b class=\"vhl-w\">bite<\/b> you.","zh":"如果你不小心，它就会转过来咬你。"},{"t":260.26,"e":278.7,"en":"Question 3. What was the small plane's <b class=\"vhl-w\">mission<\/b> to Antarctica?","zh":"问题3：这架小型飞机前往南极洲的使命是什么？"},{"t":278.7,"e":298.97,"en":"Question 4. What makes flying to Antarctica dangerous from February to October?","zh":"问题4：为什么从2月到10月，飞往南极洲会变得危险？"}],"questions":[{"no":3,"en":"What was the small plane's mission to Antarctica?","zh":"这架小型飞机前往南极洲的使命是什么？","opts":["To <b class=\"vhl-p\">carry out<\/b><span class=\"phm\">（完成；实现）<\/span> a <b class=\"vhl-w\">scientific<\/b> survey.","To <b class=\"vhl-w\">establish<\/b> a new research station.","To <b class=\"vhl-w\">rescue<\/b> two sick American workers.","To <b class=\"vhl-w\">deliver<\/b> <b class=\"vhl-w\">urgent<\/b> medical <b class=\"vhl-w\">supplies<\/b>."],"ans":"C","oz":["开展一项科学调查。","建立一个新的研究站。","为了营救两名患病的美国工人。","运送紧急医疗物资。"],"ex":"Q3: What was the small plane's mission to Antarctica? 【答案】C 【解析】C）完整体现1段小型飞机执行任务性质“营救任务（inadaringrescue mission)\"及 其营救对象\"两名患病的美国工作者（with two sickUSworkers）”。A）、B）均由I段营救行 动地点research station臆断而来。D）将1段with two sickUS workers、2段to pick up the workers所体现的飞机运送对象“两名患病的美国工作者\"偷换为“医药物资”。","exd":""},{"no":4,"en":"What makes flying to Antarctica dangerous from February to October?","zh":"为什么从2月到10月，飞往南极洲会变得危险？","opts":["The <b class=\"vhl-w\">darkness<\/b> and cold.","The <b class=\"vhl-w\">heavy<\/b> snow and <b class=\"vhl-w\">fog<\/b>.","The <b class=\"vhl-w\">biting<\/b> winds.","The ice all around."],"ans":"A","oz":["黑暗与寒冷。","大雪和浓雾。","刺骨的寒风。","四周都是冰。"],"ex":"Q4: What makes flying to Antarctica dangerous from February to October? 【答案】A 【解析】A)复现IV段①句thepitch-dark and cold,体现二月至十月间南极环境条件，为此时 间段内飞行的危险因素。B）、C)、D）均由南极环境条件相关常识臆断而来，文中并未提 及。 【听力原文】 NewsReportThree A pilot from Virginia removed his son's loose tooth using a helicopter. Rick Rahim from Virginia, flies helicopters for a living, and when his 7-year-old son's tooth became loose, he did not waste time by tying it to a door handle. Instead, Mr. Rahim tied one end of a string around his son's tooth, and the other end to his full-sized commercial helicopter.","exd":""}]},{"no":3,"section":"Section A","label":"News Report 3","start":298.97,"end":483.48,"sents":[{"t":298.97,"e":306.52,"en":"A pilot from Virginia <b class=\"vhl-w\">removed<\/b> his son's <b class=\"vhl-w\">loose<\/b> Tooth using a <b class=\"vhl-w\">helicopter<\/b>.","zh":"一名来自弗吉尼亚州的飞行员用直升机取出了他儿子松动的牙齿。"},{"t":306.52,"e":319.1,"en":"Rick Raheem from Virginia flies <b class=\"vhl-w\">helicopters<\/b> for a <b class=\"vhl-w\">living<\/b>, and When his seven-year-old son's tooth became <b class=\"vhl-w\">loose<\/b>, he did not <b class=\"vhl-w\">waste<\/b> time by tying it to A door <b class=\"vhl-w\">handle<\/b>.","zh":"来自弗吉尼亚州的里克·拉希姆以驾驶直升机为生。当他七岁的儿子的一颗牙齿松动时，他没有浪费时间，而是立即将牙齿系在了一扇门把手上。"},{"t":319.1,"e":330.03,"en":"Instead, Mr. Raheem tied one end of a <b class=\"vhl-w\">string<\/b> around his son's tooth and The other end to his full-sized <b class=\"vhl-w\">commercial<\/b> <b class=\"vhl-w\">helicopter<\/b>.","zh":"相反，拉希姆先生将一根绳子的一端系在儿子的牙齿上，另一端则系在他的全尺寸商用直升机上。"},{"t":330.03,"e":340.89,"en":"The father of four <b class=\"vhl-w\">posted<\/b> a video <b class=\"vhl-w\">clip<\/b> of his playful <b class=\"vhl-w\">venture<\/b> on Facebook, advising <b class=\"vhl-w\">parents<\/b> To do fun and <b class=\"vhl-w\">creative<\/b> <b class=\"vhl-w\">stuff<\/b> with their kids.","zh":"这位有四个孩子的父亲在Facebook上发布了一段视频，记录了他与孩子一起进行的趣味性活动，并建议家长们与孩子一起做些有趣且富有创意的事情。"},{"t":340.89,"e":350.71,"en":"The video shows him <b class=\"vhl-w\">launching<\/b> the <b class=\"vhl-w\">helicopter<\/b> into the air and flying just far enough to Successfully <b class=\"vhl-w\">remove<\/b> the <b class=\"vhl-w\">loose<\/b> tooth.","zh":"视频中显示，他将直升机升空，并飞行了恰到好处的距离，从而成功地拔掉了那颗松动的牙齿。"},{"t":350.71,"e":362.87,"en":"At the end of the video, Mr. Raheem <b class=\"vhl-w\">assures<\/b> watchers that the <b class=\"vhl-w\">circumstances<\/b> were safe, And that he has 13 years of <b class=\"vhl-w\">helicopter<\/b> flying experience behind him.","zh":"在视频结尾，拉希姆先生向观众保证，当时的环境是安全的，并表示自己拥有13年的直升机飞行经验。"},{"t":362.87,"e":369.55,"en":"�You�ve got to do everything safe in life, and that�s what I did today,� he said.","zh":"“你在生活中必须确保每件事都安全无误，而我今天确实做到了。”他说。"},{"t":369.55,"e":385.27,"en":"Mr. Raheem <b class=\"vhl-w\">later<\/b> said that although some <b class=\"vhl-w\">parents<\/b> have used <b class=\"vhl-w\">remote<\/b> control <b class=\"vhl-w\">helicopters<\/b> to pull Teeth before, he might be the first to use a full-sized <b class=\"vhl-w\">aircraft<\/b>, as he can't find <b class=\"vhl-w\">Evidence<\/b> that it has been done before.","zh":"拉希姆先生后来表示，尽管一些家长此前曾使用遥控直升机来捕捉“Teeth”，但他可能是第一个使用全尺寸飞机的人，因为他找不到任何证据表明此类做法曾有人实施过。"},{"t":391.03,"e":410.12,"en":"Question 5. How did Rick Raheem <b class=\"vhl-w\">remove<\/b> his son's <b class=\"vhl-w\">loose<\/b> tooth?","zh":"问题5：里克·拉希姆是如何拔掉他儿子那颗松动的牙齿的？"},{"t":410.12,"e":429.23,"en":"Question 6. What does the news report say about Rick Raheem?","zh":"问题6：这篇新闻报道是如何描述里克·拉希姆的？"},{"t":429.23,"e":448.72,"en":"<b class=\"vhl-w\">Section<\/b> 7 What did Rick Raheem advise <b class=\"vhl-w\">parents<\/b> to do with their kids?","zh":"第七节：里克·拉希姆建议父母该如何对待自己的孩子？"}],"questions":[{"no":5,"en":"How did Rick Raheem remove his son's loose tooth?","zh":"里克·拉希姆是如何为他儿子拔掉那颗松动的牙齿的？","opts":["By tying it to a door <b class=\"vhl-w\">handle<\/b>.","By <b class=\"vhl-w\">shaking<\/b> it <b class=\"vhl-p\">back and forth<\/b><span class=\"phm\">（来来回回；往返地）<\/span>.","With a <b class=\"vhl-w\">remote<\/b> control <b class=\"vhl-w\">craft<\/b>.","With a full-sized <b class=\"vhl-w\">helicopter<\/b>."],"ans":"D","oz":["将其系在门把手上。","通过来回摇晃它来实现。","配备遥控飞行器。","配备全尺寸直升机。"],"ex":"Q5 : How did Rick Rahim remove his son's loose tooth? 【答案】D 【解析】1段先指出“弗吉尼亚一名飞行员用直升机为儿子拔掉松动的牙齿\"；随后做出解 释：拉西姆将线的一头绑在孩子松动的牙齿上、将另一头绑在全尺寸直升机上。由此可知， D）正确。A）利用I段“没有将它拴在门把手上\"反向干扰。B）利用常识编造。C）将IV 段其他家长的做法当成瑞克·拉西姆的做法。","exd":""},{"no":6,"en":"What does the news report say about Rick Raheem?","zh":"新闻报道中是如何描述里克·拉希姆的？","opts":["He has lots of fans on Facebook.","He has rich experience in flying.","He often <b class=\"vhl-w\">suffers<\/b> from toothaches.","He has <b class=\"vhl-w\">learned<\/b> to pull teeth from a video."],"ans":"B","oz":["他在Facebook上有很多粉丝。","他在飞行方面拥有丰富的经验。","他经常牙痛。","他通过一段视频学会了如何拔牙。"],"ex":"Q6 : What does the news report say about Rick Rahim? 【答案】B 【解析】3段拉西姆向观众保证其举措安全时指出自己有13年飞行经验，故B正确。A)、 C)、D）均利用原文碎片信息Facebook、video clip、loose tooth、removed tooth 捏造而成。","exd":""},{"no":7,"en":"What did Rick Raheem advise parents to do with their kids?","zh":"里克·拉希姆建议家长该如何对待自己的孩子？","opts":["Spend more time together.","Tell them <b class=\"vhl-w\">adventure<\/b> stories.","Do something fun and <b class=\"vhl-w\">creative<\/b>.",". Then <b class=\"vhl-w\">mark<\/b> the <b class=\"vhl-w\">corresponding<\/b> letter on Answer <b class=\"vhl-w\">Sheet<\/b> 1 with a single line through"],"ans":"C","oz":["多花一些时间在一起。","给他们讲冒险故事。","做些有趣且富有创意的事情。",""],"ex":"Q7: What did Rick Rahim advise parents to do with their kids? 【答案】C 【解析】2段拉西姆建议父母要与孩子一起做有趣且有创意的事情，C）直接原词复现。 A）由生活常识得出，在文中并无根据。B）利用2段①句venture捏造，但这是新闻材料对 拉西姆此次顽皮冒险事件的一个评价。D）利用2段首句中playful以及3段中 safe杂捏 造而来。 Section B 【听力原文】 （派送包裹的电话沟通） Conversation One 13 W: Hi, Emma’s speaking. Who's this? M: Hi, Emma, I'm Paul from Hermes Delivery Service, Here's a package for you. Are you at home to collect it? W: Oh, sorry, Paul. I'm out at the moment. Can you put it in my mailbox? M: I'm afraid I can't do that, sorry. The package is too big, and it needs a signature to confirm you have received it. So I would need to deliver it at a time when you're in. W: Okay, well, I'm out all day today, but I should be in tomorrow morning before I go out for lunch. And then I'll be at home again later in the afternoon. Will either of those times be convenient for you? M: They're not, unfortunately. I'm sorry. I won","exd":""}]},{"no":4,"section":"Section B","label":"Conversation 1","start":484.48,"end":651.64,"sents":[{"t":484.48,"e":486.68,"en":"Hi, Emma speaking.","zh":"你好，我是艾玛。"},{"t":486.68,"e":488.18,"en":"Who's this?","zh":"这是谁？"},{"t":488.18,"e":489.18,"en":"Hi, Emma.","zh":"你好，艾玛。"},{"t":489.18,"e":492.08,"en":"I'm Paul from Hermes <b class=\"vhl-w\">Delivery<\/b> Service.","zh":"我是赫尔墨斯配送服务的保罗。"},{"t":492.08,"e":493.6,"en":"Here's a <b class=\"vhl-w\">package<\/b> for you.","zh":"给您送来一个包裹。"},{"t":493.6,"e":495.36,"en":"Are you at home to <b class=\"vhl-w\">collect<\/b> it?","zh":"您会在家接收它吗？"},{"t":495.36,"e":496.68,"en":"Oh, sorry, Paul.","zh":"哦，抱歉，保罗。"},{"t":496.68,"e":498.49,"en":"I'm out <b class=\"vhl-p\">at the moment<\/b><span class=\"phm\">（此刻；现在）<\/span>.","zh":"我目前不在家。"},{"t":498.49,"e":500.88,"en":"Can you put it in my mailbox?","zh":"你能把它放进我的邮箱里吗？"},{"t":500.88,"e":502.95,"en":"I'm afraid I can't do that.","zh":"恐怕我无法做到这一点。"},{"t":502.95,"e":503.41,"en":"Sorry.","zh":"抱歉。"},{"t":503.41,"e":509.11,"en":"The <b class=\"vhl-w\">package<\/b> is too big, and it needs a <b class=\"vhl-w\">signature<\/b> to <b class=\"vhl-w\">confirm<\/b> You have received it.","zh":"该包裹体积过大，且需要您签署确认函以证明您已收到该包裹。"},{"t":509.11,"e":512.24,"en":"So I would need to <b class=\"vhl-w\">deliver<\/b> it at a time when you're in.","zh":"因此，我需要在您在场的时候将它交付给您。"},{"t":513.2,"e":524.05,"en":"Okay, <b class=\"vhl-w\">well<\/b>, I'm out all day today, but I should be in tomorrow morning before I <b class=\"vhl-p\">go out<\/b><span class=\"phm\">（熄灭；外出）<\/span> for lunch, And then I'll be at home again <b class=\"vhl-w\">later<\/b> in the afternoon.","zh":"好吧，今天我整天都不在办公室，但明天早上我应该会回来，然后再出去吃午饭；之后我会在下午晚些时候回到家里。"},{"t":524.05,"e":527.44,"en":"Will either of those times be <b class=\"vhl-w\">convenient<\/b> for you?","zh":"这两个时间点中的任何一个对您来说都方便吗？"},{"t":528.32,"e":530.45,"en":"They're not, <b class=\"vhl-w\">unfortunately<\/b>.","zh":"遗憾的是，它们并不是。"},{"t":530.45,"e":531.24,"en":"I'm sorry.","zh":"抱歉."},{"t":531.24,"e":537.79,"en":"I won't be in the area tomorrow, As I have some other <b class=\"vhl-w\">deliveries<\/b> to make on the other side of town.","zh":"我明天不会在该区域，因为我还需要在镇的另一侧完成一些其他送货任务。"},{"t":537.79,"e":540.82,"en":"I could come the day after, If that <b class=\"vhl-w\">suits<\/b> you.","zh":"如果方便的话，我可以改在第二天过来。"},{"t":540.82,"e":543.19,"en":"Okay, yes, that should be <b class=\"vhl-w\">fine<\/b>.","zh":"好的，是的，那应该没问题。"},{"t":543.19,"e":551.48,"en":"I have a friend coming round in the afternoon, But I'll be at home, so the day after tomorrow will be great.","zh":"我有一个朋友打算在下午来家里做客，不过我会在家，所以后天会非常愉快。"},{"t":551.48,"e":553.88,"en":"Do I need to <b class=\"vhl-p\">pay for<\/b><span class=\"phm\">（为……付款）<\/span> the <b class=\"vhl-w\">package<\/b>?","zh":"我需要为该套餐付费吗？"},{"t":553.88,"e":555.08,"en":"No you don't.","zh":"不，你不需要。"},{"t":555.08,"e":558.48,"en":"It says here that you paid for it when you ordered it online.","zh":"此处说明，您是在在线下单时支付了费用。"},{"t":558.48,"e":560.28,"en":"Oh yes I did.","zh":"哦，是的，我确实做了。"},{"t":560.28,"e":562.04,"en":"I got <b class=\"vhl-w\">mixed<\/b> up.","zh":"我搞混了。"},{"t":562.04,"e":565.72,"en":"So you just need to sign the <b class=\"vhl-w\">form<\/b> to say you've received it.","zh":"因此，您只需在表格上签字，以表明您已收到该表格。"},{"t":565.72,"e":567.26,"en":"OK great.","zh":"好的，太棒了。"},{"t":567.26,"e":569.24,"en":"See you the day after tomorrow then.","zh":"那我们后天见吧。"},{"t":569.24,"e":571.68,"en":"Yes, see you then.","zh":"好的，那我们到时候见。"},{"t":577.96,"e":595.58,"en":"Question 8. Why is the man making the phone call?","zh":"问题8：这名男子为什么要打电话？"},{"t":595.58,"e":613.69,"en":"Question 9. Why can't the woman meet the man today?","zh":"问题9：为什么这位女士今天不能与那位男士见面？"},{"t":613.69,"e":632.57,"en":"Question 10. Why is the man unable to see the woman tomorrow?","zh":"问题10：为什么这位男子明天无法看到那位女子？"},{"t":632.57,"e":651.64,"en":"Question 11. What should the woman do to receive her <b class=\"vhl-w\">purchase<\/b>?","zh":"问题11：这位女士应如何操作才能收到她的购买商品？"}],"questions":[{"no":8,"en":"Why is the man making the phone call?","zh":"这个男人为什么要打电话？","opts":["To <b class=\"vhl-w\">confirm<\/b> an <b class=\"vhl-w\">urgent<\/b> <b class=\"vhl-w\">appointment<\/b>.","To <b class=\"vhl-w\">collect<\/b> a <b class=\"vhl-w\">package<\/b> from the woman.","To ask the woman to sign a <b class=\"vhl-w\">document<\/b>.","To <b class=\"vhl-w\">arrange<\/b> the <b class=\"vhl-w\">delivery<\/b> of a <b class=\"vhl-w\">package<\/b>."],"ans":"D","oz":["为确认一项紧急预约。","从那位女士那里收取包裹。","请求该女性签署一份文件。","安排包裹的配送。"],"ex":"Q8 : Why is the man making the phone call? 【答案】D 【解析】2段表明男士去电原因：有个包裹要送货上门，询问女士是否在家、能否收件。可 见，男士打电话意在跟女士沟通包裹派送事宜。故D正确。A)、C）将4段男士要女士\"签 字确认签收”分别窜改为\"确认紧急预约”、“签署文件”。B)将2段男士话语“有您的包裹（即， 给女士送包裹）\"偷换为“从女士那里取包裹”。 14","exd":""},{"no":9,"en":"Why can't the woman meet the man today?","zh":"为什么这位女士今天不能与那位男士见面？","opts":["She is doing <b class=\"vhl-w\">shopping<\/b>.","She is visiting a friend.","She is not at home.","She is not feeling <b class=\"vhl-w\">well<\/b>."],"ans":"C","oz":["她正在购物。","她正在拜访一位朋友。","她不在家。","她感觉不舒服。"],"ex":"Q9 : Why can't the woman meet the man today? 【答案】C 【解析】C）复现3段女士无法签收包裹的理由“我现在不在家”。A）利用8段“在网上订购” 捏造出“女士出门购物\"，录音中无信息支撑。B）由7段“我后天有个朋友来访\"捏造出“现在 在访友”。D）“身体不适\"在录音中没有提及。","exd":""},{"no":10,"en":"Why is the man unable to see the woman tomorrow?","zh":"为什么这个男人明天无法见到那个女人？","opts":["He will be off duty the whole day.","He will be working somewhere else.","He will have to have his car repaired.","He will be too busy to <b class=\"vhl-w\">spare<\/b> and time."],"ans":"B","oz":["他将全天都不值班。","他将在其他地方工作。","他得把车修好。","他会忙得无暇抽出时间。"],"ex":"Q10 : Why is the man unable to see the woman tomorrow? 【答案】B 【解析】6段男士表示明日不方便派送，因为自已要去城市另一头递送其他包裹，意即，明 日男士要去其他地方工作，故B）正确，同时排除A)。C）“把车送去修理\"在录音中没有信 息支持。D）由男士话语“要去城市另一头上班\"过度推导，由\"不在本区递送包裹\"无法推测 “太忙抽不出时间”。","exd":""},{"no":11,"en":"What should the woman do to receive her purchase?","zh":"这位女士应如何才能收到她的购买商品？","opts":["Sign her <b class=\"vhl-w\">name<\/b>.","<b class=\"vhl-w\">Confirm<\/b> online.","<b class=\"vhl-w\">Pay<\/b> a small <b class=\"vhl-w\">fee<\/b>.","<b class=\"vhl-p\">Show up<\/b><span class=\"phm\">（露面；出现）<\/span> <b class=\"vhl-p\">in person<\/b><span class=\"phm\">（本人）<\/span>."],"ans":"A","oz":["请她在上面签名。","在线确认。","支付少量费用。","请亲自到场。"],"ex":"Q11: What should the woman do to receive her purchase? 【答案】A 【解析】10段男士指出女士只需要签收包裹即可，故A正确。B）由8段女士“在网上订购 （（） 度捏造而来。 【听力原文】 Conversation Two （意大利留学前的不舍与伤感） M: Hi, Emily! I hear you're leaving for Italy soon. Do you plan to have a going-away party before you disappear? Itll be really nice for us to hang out together before you go. W: I'm not sure. I'm leaving in just two more days, and I'm going to miss all my friends here and especially this place. Why don't you come over? I'm feeling rather sad, actually. I'm currently sitting alone at a table outside the Black Cat Cafe, listening to the rain and watching people passing by. M: I am sorry. I can't just now. I need to get this assignment finished by Monday, and I'm way behind. Anyhow, cheer up! You're not leaving for good. And you'll absolutely love Italy. W: Yeah, you're right. But I just feel like I'm not quite ready to go. And studying in","exd":""}]},{"no":5,"section":"Section B","label":"Conversation 2","start":651.64,"end":865.41,"sents":[{"t":651.64,"e":652.64,"en":"Too.","zh":"也是。"},{"t":652.64,"e":653.39,"en":"Hi Emily.","zh":"艾米丽，你好。"},{"t":653.39,"e":656.45,"en":"I hear you're <b class=\"vhl-w\">leaving<\/b> for Italy soon.","zh":"我听说你很快就要去意大利了。"},{"t":656.45,"e":661.07,"en":"Do you plan to have a going away party Before you <b class=\"vhl-w\">disappear<\/b>?","zh":"你在消失之前，打算举办一场告别派对吗？"},{"t":661.07,"e":665.4,"en":"It'd be really nice for us to hang out together before you go.","zh":"你在离开之前能和我们一起聚聚的话，那就太好了。"},{"t":665.4,"e":666.35,"en":"I'm not sure.","zh":"我不太确定。"},{"t":666.35,"e":674.23,"en":"I'm <b class=\"vhl-w\">leaving<\/b> in just two more days and I'm going to miss all my friends Here and especially this <b class=\"vhl-w\">place<\/b>.","zh":"我再过两天就要离开了，我会非常想念在这里的所有朋友，尤其是这个地方。"},{"t":674.23,"e":676.36,"en":"Why don't you <b class=\"vhl-p\">come over<\/b><span class=\"phm\">（过来；顺便来访）<\/span>?","zh":"你为什么不过来呢？"},{"t":676.36,"e":679.2,"en":"I'm feeling <b class=\"vhl-w\">rather<\/b> sad <b class=\"vhl-w\">actually<\/b>.","zh":"说实话，我确实感到相当难过。"},{"t":679.2,"e":687.88,"en":"I'm <b class=\"vhl-w\">currently<\/b> <b class=\"vhl-w\">sitting<\/b> alone at a <b class=\"vhl-w\">table<\/b> outside the Black Cat <b class=\"vhl-w\">Cafe<\/b>, listening to the rain And watching people passing by.","zh":"此刻，我独自坐在黑猫咖啡馆外的一张桌旁，聆听雨声，注视着过往的人们。"},{"t":687.88,"e":690.84,"en":"I'm sorry, I can't just now.","zh":"很抱歉，我现在无法处理。"},{"t":690.84,"e":695.72,"en":"I need to get this <b class=\"vhl-w\">assignment<\/b> finished by Monday, and I'm way behind.","zh":"我需要在周一之前完成这项作业，但我进度远远落后了。"},{"t":695.72,"e":698.04,"en":"<b class=\"vhl-w\">Anyhow<\/b>, cheer up.","zh":"无论如何，请振作起来。"},{"t":698.04,"e":702.44,"en":"You're not <b class=\"vhl-w\">leaving<\/b> <b class=\"vhl-p\">for good<\/b><span class=\"phm\">（永远；永恒地）<\/span>, and you'll <b class=\"vhl-w\">absolutely<\/b> love Italy.","zh":"你并不会永远离开，而且你一定会爱上意大利。"},{"t":702.44,"e":704.28,"en":"<b class=\"vhl-w\">Yeah<\/b>, you're <b class=\"vhl-w\">right<\/b>.","zh":"是的，你说得对。"},{"t":704.28,"e":712.76,"en":"But I just feel like I'm not quite ready <b class=\"vhl-p\">to go<\/b><span class=\"phm\">（剩下的；外带的）<\/span>, and studying in a foreign country seems A bit <b class=\"vhl-w\">overwhelming<\/b>.","zh":"但我觉得自己似乎还没有完全准备好出发，而且在异国他乡学习似乎会让人感到有些不堪重负。"},{"t":712.76,"e":715.18,"en":"Just think of your life in Milan.","zh":"只要想想你在米兰的生活就知道了。"},{"t":715.18,"e":722.72,"en":"In the mornings, you can go down to a small local café, <b class=\"vhl-w\">soaking<\/b> up the sun's <b class=\"vhl-w\">rays<\/b>, and Drinking coffee?","zh":"早晨时，你可以去当地的一家小咖啡馆，沐浴在阳光下，喝杯咖啡怎么样？"},{"t":722.72,"e":724.88,"en":"I <b class=\"vhl-w\">envy<\/b> you.","zh":"我羡慕你。"},{"t":724.88,"e":728.2,"en":"You can buy lots of <b class=\"vhl-w\">gorgeous<\/b> Italian <b class=\"vhl-w\">clothes<\/b>.","zh":"您可以购买许多精美的意大利服装。"},{"t":728.2,"e":734.54,"en":"That does <b class=\"vhl-w\">sound<\/b> nice, and of course I can <b class=\"vhl-p\">keep in touch<\/b><span class=\"phm\">（保持联系；保持联络）<\/span> with everyone through Facebook.","zh":"听起来确实不错，当然，我可以通过Facebook与大家保持联系。"},{"t":734.54,"e":736.64,"en":"Maybe you can all come visit me.","zh":"也许你们都能来拜访我。"},{"t":736.64,"e":738.52,"en":"Of course we will.","zh":"当然会。"},{"t":738.52,"e":739.96,"en":"When is your <b class=\"vhl-w\">flight<\/b>?","zh":"您的航班是什么时候起飞的？"},{"t":739.96,"e":743.56,"en":"On Saturday, after lunch, at 1.45.","zh":"星期六，午餐后，时间为1点45分。"},{"t":743.56,"e":749.04,"en":"OK, I'll try and <b class=\"vhl-p\">come to<\/b><span class=\"phm\">（共计；恢复知觉；达到）<\/span> the airport on Saturday to see you off.","zh":"好吧，我会尽量在周六去机场送你。"},{"t":749.04,"e":753.36,"en":"I'll give you a call that morning, no <b class=\"vhl-w\">matter<\/b> what.","zh":"无论发生什么，我那天早上都会给你打电话。"},{"t":759.28,"e":776.73,"en":"Question 12. What is the woman going to do?","zh":"问题12：这位女士打算做什么？"},{"t":776.73,"e":794.75,"en":"Question 13. How does the woman feel <b class=\"vhl-p\">at the moment<\/b><span class=\"phm\">（此刻；现在）<\/span>?","zh":"问题13：这位女士此刻有什么感受？"},{"t":794.75,"e":812.68,"en":"Question 14. Why can't the man meet the woman now?","zh":"问题14：为什么这个男人现在不能与那个女人见面？"},{"t":812.68,"e":831.61,"en":"Question 15. What will the man <b class=\"vhl-w\">possibly<\/b> do on Saturday?","zh":"问题15：这名男子周六可能会做什么？"}],"questions":[{"no":12,"en":"What is the woman going to do?","zh":"这位女士打算做什么？","opts":["Vacation in Italy.","Study abroad.","Throw a <b class=\"vhl-w\">farewell<\/b> party.","Go to a <b class=\"vhl-w\">fashion<\/b> show in Milan."],"ans":"B","oz":["在意大利度假。","出国留学.","举办一场告别派对。","去米兰观看一场时装秀。"],"ex":"Q12 : What does the man want to know? 【答案】B 【解析】开篇男士点出女士要前往意大利，5段女士表示去海外留学似乎会让她不知所措， 综合可知女士要去意大利留学，故B正确，同时排除A。C）利用开篇男士提问“（是否） Italianclothes捏造“米兰时装秀”。","exd":""},{"no":13,"en":"How does the woman feel at the moment?","zh":"这位女性此刻感觉如何？","opts":["Quite sleepy.","Very <b class=\"vhl-w\">excited<\/b>.","<b class=\"vhl-w\">Rather<\/b> <b class=\"vhl-w\">depressed<\/b>.","Nearly <b class=\"vhl-w\">exhausted<\/b>."],"ans":"C","oz":["感觉相当困倦。","非常兴奋。","感觉相当沮丧。","几乎精疲力竭了。"],"ex":"Q13 : What is the man going to do? 【答案】C 【解析】2段女士指出自己现在感觉很难过，C）中depressed同义改写 sad。A）sleepy在录 音中无信息支撑。B)利用男士对女士的鼓励cheerup反向干扰。D)由4段abitoverwhelming 捏造而来，错将其意\"有些难以对付/不知所措\"理解为\"几乎精疲力竭”。","exd":""},{"no":14,"en":"Why can't the man meet the woman now?","zh":"为什么这个男人现在不能与那个女人见面了？","opts":["He has to attend a party.","He has to meet a friend.","He has to make a <b class=\"vhl-w\">presentation<\/b>.","He has to finish an <b class=\"vhl-w\">assignment<\/b>."],"ans":"D","oz":["他必须参加一个派对。","他必须去见一位朋友。","他必须做一个演示报告。","他必须完成一项作业。"],"ex":"Q14: What might qualify the man for a scholarship at Leeds University? 【答案】D 【解析】3段男士说明不能去见女士的理由：有份作业要赶，故D正确；C将其窜改为“做 演示报告\"。A）、B）分别利用首段going-away party、hang out干扰，但这均为男士针对女 士离别的提议，并非男士当前无法见女士的原因。","exd":""},{"no":15,"en":"What will the man possibly do on Saturday?","zh":"这个男人周六可能会做什么？","opts":["Say goodbye to the woman at the airport.","Meet the woman at the Black Cat <b class=\"vhl-w\">Cafe<\/b>.","Drive the Woman to the airport.","Have lunch with the woman."],"ans":"A","oz":["向机场里的那位女士告别。","去黑猫咖啡馆见见那位女士吧。","开车送那位女士去机场。","与那位女士共进午餐。"],"ex":"Q15: What is the woman planning to do after graduation? 【答案】A 【解析】末段男士说\"周六我会尽量抽时间去机场为你送行”，故A正确。B）、D）均利用2 段女士现在对男士发出的邀请“来黑猫咖啡馆陪我\"捏造而来，而题干问及的是男士周六的计 划，且3段男士针对该邀请做出的回应是\"目前不能去陪\"。C）将末段come to the airport.. to see...off 错听为drive...to the airport Section C 【听力原文】 Passage One （埃特纳火山) Mount Etna is one of the most active volcanoes on Earth. The mountain has been in a state of 16 near continuous eruption for half a million years. Exploring the Etna geographical area reveals a history written in fire. Before the eruptions, it was covered by forests of pine trees. often changes when volcanic material accumulates during eruptions and subsequently collapses. records—Etna's eruption history dates back as far as 1500 BC. Some two hundred eruptions have been recorded down through the centuries, but compared with other volcanoes, most of its eruptions have so far been fairly light in terms of death and de","exd":""}]},{"no":6,"section":"Section C","label":"Passage 1","start":867.41,"end":1055.62,"sents":[{"t":867.41,"e":871.73,"en":"<b class=\"vhl-w\">Mount<\/b> Etna is one of the most <b class=\"vhl-w\">active<\/b> <b class=\"vhl-w\">volcanoes<\/b> on earth.","zh":"埃特纳火山是地球上最活跃的火山之一。"},{"t":871.73,"e":878.41,"en":"The mountain has been in a <b class=\"vhl-w\">state<\/b> of near <b class=\"vhl-w\">continuous<\/b> eruption for half a <b class=\"vhl-w\">million<\/b> years.","zh":"这座山在过去五十万年间几乎一直处于持续喷发的状态。"},{"t":878.41,"e":885.37,"en":"<b class=\"vhl-w\">Exploring<\/b> the Etna geographical area <b class=\"vhl-w\">reveals<\/b> a history written in fire.","zh":"探索埃特纳火山的地理区域，便会发现一段镌刻在火焰之中的历史。"},{"t":885.37,"e":890.73,"en":"Before the eruptions it was <b class=\"vhl-w\">covered<\/b> by forests of <b class=\"vhl-w\">pine<\/b> trees.","zh":"在喷发之前，该地区覆盖着松树林。"},{"t":890.73,"e":895.76,"en":"In southern Italy, Etna is the highest <b class=\"vhl-w\">active<\/b> <b class=\"vhl-w\">volcano<\/b> in Europe.","zh":"在意大利南部，埃特纳火山是欧洲最高的活火山。"},{"t":895.76,"e":904.97,"en":"However, its height often Changes when <b class=\"vhl-w\">volcanic<\/b> <b class=\"vhl-w\">material<\/b> <b class=\"vhl-w\">accumulates<\/b> during eruptions and <b class=\"vhl-w\">subsequently<\/b> <b class=\"vhl-w\">collapses<\/b>.","zh":"然而，当火山物质在喷发过程中积聚并随后发生坍塌时，其高度往往会发生变化。"},{"t":904.97,"e":913.19,"en":"A few <b class=\"vhl-w\">volcanoes<\/b> in the world have an eruption history so <b class=\"vhl-w\">thoroughly<\/b> <b class=\"vhl-w\">documented<\/b> by <b class=\"vhl-w\">historical<\/b> Records.","zh":"世界上仅有少数几座火山的喷发历史得到了历史记录如此详尽的记载。"},{"t":913.19,"e":919.68,"en":"Etna's eruption history dates back as far as 1500 BC.","zh":"埃特纳火山的喷发历史可追溯至公元前1500年。"},{"t":919.68,"e":935.02,"en":"Some 200 eruptions have Been recorded down through the centuries, but <b class=\"vhl-w\">compared<\/b> with other <b class=\"vhl-w\">volcanoes<\/b>, most of Its eruptions have so far been <b class=\"vhl-w\">fairly<\/b> light <b class=\"vhl-p\">in terms of death<\/b><span class=\"phm\">（用……来表示；从……的角度）<\/span> and <b class=\"vhl-w\">destruction<\/b>.","zh":"几个世纪以来，已记录到约200次喷发，但与其他火山相比，迄今为止其大多数喷发在人员伤亡和破坏程度方面都相对轻微。"},{"t":935.02,"e":940.03,"en":"Only about 100 <b class=\"vhl-w\">deaths<\/b> have been <b class=\"vhl-w\">attributed<\/b> to the <b class=\"vhl-w\">volcano<\/b>.","zh":"据估计，仅有约100人死亡可归因于这座火山。"},{"t":940.03,"e":944.69,"en":"The mountain hasn't been <b class=\"vhl-w\">entirely<\/b> <b class=\"vhl-w\">harmless<\/b>, However.","zh":"然而，这座山并非完全没有危害。"},{"t":944.69,"e":948.98,"en":"In 1928 it <b class=\"vhl-w\">destroyed<\/b> the town of Mascaly.","zh":"1928年，它摧毁了马斯卡利镇。"},{"t":948.98,"e":961.07,"en":"Over the centuries, Etna's <b class=\"vhl-w\">lower<\/b> <b class=\"vhl-w\">Slopes<\/b> have been <b class=\"vhl-w\">shaped<\/b> by human hands to <b class=\"vhl-p\">take advantage of<\/b><span class=\"phm\">（利用；占便宜）<\/span> rich <b class=\"vhl-w\">soils<\/b> for growing grapes, Apples, and <b class=\"vhl-w\">nuts<\/b>.","zh":"几个世纪以来，埃特纳火山的下部山坡一直经由人类改造，以充分利用其肥沃的土壤，种植葡萄、苹果和坚果。"},{"t":961.07,"e":973.44,"en":"Local people have also carved out over 200 <b class=\"vhl-w\">caves<\/b> in the soft rock, and used Them for everything from sacred <b class=\"vhl-w\">burial<\/b> <b class=\"vhl-w\">places<\/b> to food <b class=\"vhl-w\">storage<\/b>.","zh":"当地居民还在这种软质岩石中开凿了200多个洞穴，并将这些洞穴用于各种用途，从神圣的墓地到食物储存场所，无所不包。"},{"t":973.44,"e":984.08,"en":"Large <b class=\"vhl-w\">mammals<\/b> once <b class=\"vhl-w\">wandered<\/b> The <b class=\"vhl-w\">volcano<\/b>'s <b class=\"vhl-w\">slopes<\/b>, but today <b class=\"vhl-w\">foxes<\/b>, wild cats, rabbits, and mice are more common.","zh":"大型哺乳动物曾在这座火山的山坡上游荡，但如今狐狸、野猫、兔子和老鼠更为常见。"},{"t":984.08,"e":991.39,"en":"Some Some of those small <b class=\"vhl-w\">mammals<\/b> help to <b class=\"vhl-w\">sustain<\/b> such big birds as golden <b class=\"vhl-w\">eagles<\/b>.","zh":"其中一些小型哺乳动物有助于维持像金雕这样的大型鸟类的生存。"},{"t":997.47,"e":1015.87,"en":"Question 16. What does the <b class=\"vhl-w\">speaker<\/b> say about <b class=\"vhl-w\">Mount<\/b> Etna?","zh":"问题16：演讲者是如何谈论埃特纳火山的？"},{"t":1015.87,"e":1034.72,"en":"Question 17. What do we learn about the <b class=\"vhl-w\">lower<\/b> <b class=\"vhl-w\">slopes<\/b> of <b class=\"vhl-w\">Mount<\/b> Etna?","zh":"问题17：我们了解到埃特纳火山的下坡地带有哪些特点？"},{"t":1034.72,"e":1055.62,"en":"Question 18. What does the <b class=\"vhl-w\">speaker<\/b> say about big birds like golden <b class=\"vhl-w\">eagles<\/b> at <b class=\"vhl-w\">Mount<\/b> Entna?","zh":"第18题。演讲者如何描述恩特纳山上的金雕等大型鸟类？"}],"questions":[{"no":16,"en":"What does the speaker say about Mount Etna?","zh":"演讲者是如何谈论埃特纳火山的？","opts":["It has kept growing over the centuries.","Its top is hidden in clouds of <b class=\"vhl-w\">volcanic<\/b> smoke.","Its height changes with each <b class=\"vhl-w\">volcanic<\/b> eruption.","It has a recorded history of 1500 years."],"ans":"C","oz":["几个世纪以来，它一直在持续增长。","它的顶部隐匿在火山烟雾的云层之中。","其高度会随着每一次火山喷发而发生变化。","其有记载的历史长达1500年。"],"ex":"Q16: What does the passage say about ants? 【答案】C 【解析】C）正确概括2段内容“埃特纳火山是欧洲最高的活火山，但其高度经常随每次火 山爆发时喷发物的堆积以及随后的坍塌而发生变化”。同时排除A（changes 体现的“不断变 化\"而不是“一直升高\":“坍塌\"意味着其高度可能下降）。B）结合文中词汇fire,height及火山 的常有情形捏造干扰\"顶部烟雾滚滚，无法判断具体高度”，但短文中并未提及（文中是以a history writtenin fire说明火山爆发频繁）。D）数字干扰：将3段埃特纳火山的“喷发历史可 追溯至公元前1500年\"窜改为“有1500年记载历史”。","exd":""},{"no":17,"en":"What do we learn about the lower slopes of Mount Etna?","zh":"我们能从埃特纳火山的下坡地带了解到什么？","opts":["They are now a tourist <b class=\"vhl-w\">destination<\/b>.","They <b class=\"vhl-w\">attract<\/b> a lot of <b class=\"vhl-w\">migrating<\/b> birds.","They <b class=\"vhl-p\">provide shelter for<\/b><span class=\"phm\">（奉养；供给）<\/span> the farmers.","They make good fields for <b class=\"vhl-w\">farming<\/b>."],"ans":"D","oz":["它们如今已成为旅游目的地。","它们吸引了大量迁徙鸟类。","它们为农民提供了庇护所。","它们适合用于耕种。"],"ex":"Q17: What do we learn from the passage about carpenter ants? 【答案】D 【解析】D）正确概括4段“在过去几个世纪，人类用双手改造了埃特纳的下斜坡，利用这 17 里肥沃的土壤种植了葡萄、苹果和坚果（即火山造就农业良田）”。A）利用常识“火山区通 常是旅游胜地\"捏造，短文中并未提及。B）由末段bigbirds捏造而来，但短文仅提及这里 growing...、Localpeople、caves 颗杂臆断出为\"农民\"提供“住所\"。","exd":""},{"no":18,"en":"What does the speaker say about big birds like golden eagles at Mount Entna?","zh":"演讲者如何描述恩特纳山上的金雕这样的大型鸟类？","opts":["They <b class=\"vhl-w\">nest<\/b> on the <b class=\"vhl-w\">volcano<\/b>’s <b class=\"vhl-w\">slopes<\/b>.","They <b class=\"vhl-p\">feed on certain small<\/b><span class=\"phm\">（以……为食；靠……喂养）<\/span> <b class=\"vhl-w\">mammals<\/b>.","They <b class=\"vhl-p\">compete with<\/b><span class=\"phm\">（与……竞争/对抗）<\/span> each other for food.","They <b class=\"vhl-w\">match<\/b> large <b class=\"vhl-w\">mammals<\/b> in <b class=\"vhl-w\">strength<\/b>."],"ans":"B","oz":["它们在火山的山坡上筑巢。","它们以某些小型哺乳动物为食。","它们为了食物而相互竞争。","它们的力量与大型哺乳动物相当。"],"ex":"Q18: What can we do to prevent ants from getting into our homes? 【答案】B 【解析】B）同义改写5段末句\"一些小型哺乳动物是金雕等大型鸟类的食物来源（Some... small mammals. . . sustain such big birds = Big birds feed on certain small mammals ) ”。 A)、D) 筑巢（nest)，也并未将其与大型哺乳动物进行比较。C）将\"大型鸟类以小型哺乳动物为食” 曲解为“大型鸟类内部争夺食物”。 【听力原文】 Passage Two （努力与天赋） My name is Brandon Leonard, and I'm an author, magazine writer, filmmaker and public speaker. I'm self-employed, which means I work for myself and I do what I love. We have a popular saying in America which goes, \"Do what you love, and you'll never work a day in your life. *\"But I'm here to tell you that instead of focusing on doing what we love, I think we should focus on loving what we do. In my line of work, you'll hear a lot about talent, which is an idea we mostly invented to give ourselves an excuse to be lazy. Here's why: if you see someone doing something really well, you would say it'","exd":""}]},{"no":7,"section":"Section C","label":"Passage 2","start":1058.3,"end":1203.27,"sents":[{"t":1058.3,"e":1066.62,"en":"My <b class=\"vhl-w\">name<\/b> is Brendan Leonard, and I'm an <b class=\"vhl-w\">author<\/b>, magazine writer, filmmaker, and public <b class=\"vhl-w\">speaker<\/b>.","zh":"我叫布伦丹·莱昂纳德，是一名作家、杂志撰稿人、电影制作人以及公众演讲者。"},{"t":1066.62,"e":1073.26,"en":"I am <b class=\"vhl-w\">self<\/b>-<b class=\"vhl-w\">employed<\/b>, which <b class=\"vhl-w\">means<\/b> I work for myself and I do what I love.","zh":"我从事个体经营，这意味着我为自己工作，并做自己热爱的事情。"},{"t":1073.26,"e":1081.74,"en":"We have a popular <b class=\"vhl-w\">saying<\/b> in America, which goes, Do what you love and you'll never work a day in your life.","zh":"在美国有一句广为流传的谚语：做你热爱的事，你就永远不会在人生中辛苦工作一天。"},{"t":1081.74,"e":1091.66,"en":"But I'm here to tell you that instead of <b class=\"vhl-w\">focusing<\/b> on doing what we love, I think we Should <b class=\"vhl-p\">focus on<\/b><span class=\"phm\">（专注于；集中于）<\/span> loving what we do.","zh":"但我想告诉你们：与其专注于去做我们热爱的事情，我认为我们应当专注于去热爱我们所做的事情。"},{"t":1091.66,"e":1102.34,"en":"In my line of work, you hear a lot about <b class=\"vhl-w\">talent<\/b>, which is an idea we've <b class=\"vhl-w\">mostly<\/b> invented To give ourselves an excuse to be lazy.","zh":"在我的工作领域，你会经常听到“人才”这个词；这个概念在很大程度上是我们自己创造出来的，目的是给我们找一个借口，让自己可以懒惰一些。"},{"t":1102.34,"e":1104.04,"en":"Here's why.","zh":"原因如下。"},{"t":1104.04,"e":1110.36,"en":"If you see someone doing something really <b class=\"vhl-w\">well<\/b>, you would say it's because they're <b class=\"vhl-w\">talented<\/b>.","zh":"如果你看到某人某件事做得非常出色，你会说这是因为他们很有天赋。"},{"t":1110.36,"e":1113.22,"en":"You think they're <b class=\"vhl-w\">somehow<\/b> special.","zh":"你认为他们以某种方式与众不同。"},{"t":1113.22,"e":1119.64,"en":"You <b class=\"vhl-w\">discount<\/b> the <b class=\"vhl-w\">tremendous<\/b> <b class=\"vhl-w\">amount<\/b> of work they've done to get to where they are.","zh":"你低估了他们为达到目前这一境地所付出的大量努力。"},{"t":1119.64,"e":1124.58,"en":"Research has shown that <b class=\"vhl-w\">talent<\/b> is nothing without hard work.","zh":"研究表明，如果没有辛勤努力，才能便毫无价值。"},{"t":1124.58,"e":1130.6,"en":"I choose to believe in hard work, but not so much in <b class=\"vhl-w\">talent<\/b>.","zh":"我选择相信辛勤努力的力量，但并不那么相信天赋的作用。"},{"t":1130.6,"e":1138.52,"en":"There are no special people, just people who put in enough hard work until something special Happens.","zh":"并没有什么特别的人，只有那些付出了足够努力的人，直到某些特别的事情发生。"},{"t":1138.52,"e":1141.28,"en":"I can promise you one thing.","zh":"我可以向你保证一件事。"},{"t":1141.28,"e":1149.16,"en":"Whatever you choose to do for a <b class=\"vhl-w\">career<\/b>, if you work hard at it, <b class=\"vhl-w\">eventually<\/b> special things Will happen.","zh":"无论你选择从事何种职业，只要你勤奋努力，最终总会有一些特别的事情发生。"},{"t":1149.16,"e":1160.37,"en":"They may not happen as quickly as you'd like them to, and they may <b class=\"vhl-p\">turn out<\/b><span class=\"phm\">（结果是；证明是）<\/span> to be completely Different from the special things you imagined at the beginning.","zh":"这些事情可能不会像你期望的那样迅速发生，而且最终可能与你最初想象中的那些特别之事截然不同。"},{"t":1160.37,"e":1162.22,"en":"But they will happen.","zh":"但这些事情一定会发生。"},{"t":1167.78,"e":1185.3,"en":"Question 19. What do we learn about the <b class=\"vhl-w\">speaker<\/b>?","zh":"问题19：我们能从文中了解到关于说话者的哪些信息？"},{"t":1185.3,"e":1203.27,"en":"Question 20. What is the <b class=\"vhl-w\">speaker<\/b>'s advice to his <b class=\"vhl-w\">audience<\/b>?","zh":"问题20：演讲者给听众的建议是什么？"}],"questions":[{"no":19,"en":"What do we learn about the speaker?","zh":"我们能从文中了解到关于说话者的哪些信息？","opts":["He is <b class=\"vhl-w\">self<\/b>-<b class=\"vhl-w\">employed<\/b>.","He is a <b class=\"vhl-w\">career<\/b> advisor.","He studies <b class=\"vhl-w\">talent<\/b>.","He owns a magazine."],"ans":"A","oz":["他从事个体经营。","他是一名职业顾问。","他研究人才。","他拥有一本杂志。"],"ex":"Q19 : What do we learn about the speaker? 【答案】A 【解析】A）符合首段②句信息Im self-employed.B）利用首两段讲话者从事多种职业及给 听众提建议捏造而来，文中未提及careeradvisor这一信息。C）利用演讲主题之一talent干 扰，但并不能说明\"讲话者专事天赋研究”。D）将首段\"讲话者是一位杂志写手\"窜改为\"讲话 者有本杂志”。","exd":""},{"no":20,"en":"What is the speaker's advice to his audience?","zh":"演讲者给听众的建议是什么？","opts":["Doing what they like best.","Loving the work they do.","Making no excuses for <b class=\"vhl-w\">failures<\/b>.","<b class=\"vhl-w\">Following<\/b> their natural <b class=\"vhl-w\">instinct<\/b>."],"ans":"B","oz":["做他们最擅长的事。","他们非常热爱自己所做的工作。","不为失败找任何借口。","遵循其自然本能。"],"ex":"Q20 : What is the speaker's advice to his audience? 【答案】B 【解析】B）同义改写2段②句讲话者对听众的建议“But Im here to tell you that insteadof.. we should focus onloving what we do（与其着眼于我们热爱的事，我们应着眼于热爱我们所 做的事，即当前的工作）”，同时排除A），以及由“做热爱的事\"过度推出的D)。C）借3段 碎片信息excuse干扰，但此处指“天赋是偷懒的借口\"，而非建议“不为失败找借口”。","exd":""},{"no":21,"en":"What does the speaker say about talent?","zh":"演讲者是如何谈论天赋的？","opts":["It does not <b class=\"vhl-p\">come to<\/b><span class=\"phm\">（共计；恢复知觉；达到）<\/span> anything without hard work.","It may <b class=\"vhl-p\">prove to be quite different<\/b><span class=\"phm\">（证明是）<\/span> from hard work.","It is a natural gift only some special people can <b class=\"vhl-w\">possess<\/b>.","It does not <b class=\"vhl-p\">come to<\/b><span class=\"phm\">（共计；恢复知觉；达到）<\/span> you until something special happens."],"ans":"A","oz":["没有辛勤努力，任何事情都无法取得成果。","事实证明，它可能与辛勤工作大不相同。","这是一种天生的天赋，只有某些特殊的人才能拥有。","除非发生某些特别的事情，否则它不会来到你身边。"],"ex":"Q21: What does the speaker say about talent? 【答案】A 【解析】A）同义改写4段首句talentis nothingwithout hardwork（没有努力天赋什么也不 是）。B）利用末段completelydifferent from干扰，但此处指\"不寻常之事与你开始所想象的 截然不同\"。C)与4段末句“世上没有非凡之人，只有不断努力成就非凡的人（no specialpeople， just people who put in enough hard work...相。D）与末段末句“不寻常之事与你开始设想的 截然不同\"所暗示的“人们会在不寻常之事发生前设想它们\"相。 【听力原文】 （我的舞蹈生涯） Passage Three A question we often ask others and are also frequently asked by others is \"what do you normally do after school or work?\" Some commonplace answers are, \"Well, I go to the gym.\" \"Um, I just go home and watch TV. \"\"I meet my friends for dinner.\" or \"I just go to bed because it's so late and I'm tired. * Unlike any of these typical responses, I'm proud to say that I love to dance salsa after a long and tiring day of work. Salsa is a kind of dancing that evolved in the mid-1970s in New York. My dancing life began not because I wanted to do it, but because","exd":""}]},{"no":8,"section":"Section C","label":"Passage 3","start":1203.27,"end":1413.82,"sents":[{"t":1203.27,"e":1221.65,"en":"Question 21. What does the <b class=\"vhl-w\">speaker<\/b> say about <b class=\"vhl-w\">talent<\/b>?","zh":"问题21：演讲者如何谈论才能？"},{"t":1221.65,"e":1234.58,"en":"A question we often ask others and are also <b class=\"vhl-w\">frequently<\/b> asked by others is what do You <b class=\"vhl-w\">normally<\/b> do after school or work?","zh":"我们经常问别人、也经常被别人问的一个问题是：你通常在放学或下班后会做些什么？"},{"t":1234.58,"e":1249.68,"en":"Some <b class=\"vhl-w\">commonplace<\/b> answers are <b class=\"vhl-w\">well<\/b> I go to the <b class=\"vhl-w\">gym<\/b>, I just go home and watch TV, I meet my friends for dinner or I just go to bed because it's So <b class=\"vhl-w\">late<\/b> and untired.","zh":"一些常见的回答是：我去健身房锻炼；我只是回家看电视；我与朋友一起吃晚饭；或者我直接上床睡觉，因为时间太晚了，而且我也没有感到疲惫。"},{"t":1249.68,"e":1260.13,"en":"<b class=\"vhl-w\">Unlike<\/b> any of these <b class=\"vhl-w\">typical<\/b> <b class=\"vhl-w\">responses<\/b>, I'm proud to say that I love to Dance salsa after a <b class=\"vhl-w\">long<\/b> and <b class=\"vhl-w\">tiring<\/b> day of work.","zh":"与这些典型的反应都不同，我自豪地说：在漫长而疲惫的工作日之后，我非常喜欢跳萨尔萨舞。"},{"t":1260.13,"e":1265.95,"en":"Salsa is a kind of dancing that <b class=\"vhl-w\">evolved<\/b> in the Mid-1970s in New York.","zh":"萨尔萨舞是一种在20世纪70年代中期于纽约演变而来的舞蹈。"},{"t":1265.95,"e":1278.01,"en":"My dancing life began not because I wanted to do it, but because my mother Was sick and <b class=\"vhl-w\">tired<\/b> of seeing me <b class=\"vhl-w\">running<\/b> around after school doing nothing.","zh":"我的舞蹈生涯并非出于我本人的意愿而开始的，而是因为我的母亲厌倦了看到我放学后四处跑来跑去却无所事事。"},{"t":1278.01,"e":1282.08,"en":"So she <b class=\"vhl-w\">enrolled<\/b> Me into a <b class=\"vhl-w\">ballet<\/b> course when I was six.","zh":"于是，她在我六岁时把我报名参加了芭蕾舞课程。"},{"t":1282.08,"e":1288.98,"en":"I fell in love with it <b class=\"vhl-w\">instantly<\/b> and continued With <b class=\"vhl-w\">ballet<\/b> dancing for about ten years.","zh":"我立刻爱上了芭蕾舞，并持续练习了大约十年。"},{"t":1288.98,"e":1299.12,"en":"Then I left my <b class=\"vhl-w\">native<\/b> country of New Zealand To start my <b class=\"vhl-w\">career<\/b> as an English teacher, which <b class=\"vhl-w\">eventually<\/b> brought my dancing life to A <b class=\"vhl-w\">halt<\/b>.","zh":"随后，我离开了我的故乡新西兰，去开始我的英语教师职业生涯；这最终使我舞蹈生涯戛然而止。"},{"t":1299.12,"e":1309.21,"en":"It wasn't until I rediscovered Salsa in a lovely <b class=\"vhl-w\">studio<\/b> while working in Asia That I <b class=\"vhl-w\">renewed<\/b> my <b class=\"vhl-w\">passion<\/b> for dancing.","zh":"直到我在亚洲工作期间，于一间迷人的工作室里重新发现了萨尔萨舞，我才重新燃起了对舞蹈的热情。"},{"t":1309.21,"e":1315.76,"en":"Since then, I have been <b class=\"vhl-w\">trying<\/b> to attend dancing <b class=\"vhl-w\">Classes<\/b> twice a week after work.","zh":"从那以后，我一直在尝试在下班后每周参加两次舞蹈课。"},{"t":1315.76,"e":1326.33,"en":"It's a great way for me to <b class=\"vhl-w\">relieve<\/b> <b class=\"vhl-w\">stress<\/b> and <b class=\"vhl-w\">pressure<\/b>, And dance my way towards feeling <b class=\"vhl-w\">energetic<\/b> and happy again.","zh":"这对我来说是一种很好的减压方式：通过跳舞，我能重新找回活力和快乐。"},{"t":1332.57,"e":1351.47,"en":"Question 22. What does the <b class=\"vhl-w\">speaker<\/b> say about the dance salsa?","zh":"问题22：演讲者对萨尔萨舞有何看法？"},{"t":1351.47,"e":1371.31,"en":"Question 23. Why did the <b class=\"vhl-w\">speaker<\/b>'s mother <b class=\"vhl-w\">enroll<\/b> her in a <b class=\"vhl-w\">ballet<\/b> course?","zh":"问题23：演讲者的母亲为何让她参加芭蕾舞课程？"},{"t":1371.31,"e":1390.79,"en":"Question 24. When did the <b class=\"vhl-w\">speaker<\/b>'s dancing life <b class=\"vhl-p\">come to<\/b><span class=\"phm\">（共计；恢复知觉；达到）<\/span> a <b class=\"vhl-w\">halt<\/b>?","zh":"问题24：发言者的舞蹈生涯是在何时戛然而止的？"},{"t":1390.79,"e":1410.25,"en":"Question 25. In what way has salsa dancing <b class=\"vhl-w\">benefited<\/b> the <b class=\"vhl-w\">speaker<\/b>?","zh":"问题25：萨尔萨舞在哪些方面使演讲者受益？"}],"questions":[{"no":22,"en":"What does the speaker say about the dance salsa?","zh":"演讲者是如何谈论萨尔萨舞的？","opts":["It is a bit difficult to learn.","It was popular in New Zealand.","It is a <b class=\"vhl-w\">traditional<\/b> <b class=\"vhl-w\">type<\/b> of <b class=\"vhl-w\">ballet<\/b>.","It <b class=\"vhl-w\">evolved<\/b> in the mid-1970s."],"ans":"D","oz":["这有点难学。","它在新西兰很受欢迎。","这是一种传统类型的芭蕾舞。","它在20世纪70年代中期逐渐发展起来。"],"ex":"Q22: What does the speaker say about the dance salsa? 【答案】D 【解析】D）同义复现2段末\"萨尔萨舞于20世纪70年代中期逐渐发展起来（evolvedinthe mid-1970s）”.A）利用末段havebeen trying to“一直努力试着做...\"设障，但此处用以说明 下班后每周挤出两天时间去学萨尔萨舞，而非这个舞蹈很难学。B）利用4段讲话人祖国 New Zealand 设障。C）由2段akind of dancing that evolved in the mid-1970s 以及3段ballet 杂颗捏造而来。","exd":""},{"no":23,"en":"Why did the speaker's mother enroll her in a ballet course?","zh":"演讲者的母亲为何让她参加芭蕾舞课程？","opts":["She wanted her to be a <b class=\"vhl-w\">ballet<\/b> dancer.","She used to be a <b class=\"vhl-w\">ballet<\/b> dancer herself.","She hated to see her <b class=\"vhl-w\">idling<\/b> about.","She was too busy to look after her."],"ans":"C","oz":["她希望女儿能成为一名芭蕾舞演员。","她曾是一名芭蕾舞演员。","她很不喜欢看到自己闲逛无所事事。","她太忙了，无暇照顾她。"],"ex":"Q23: Why did the speaker's mother enroll her in a ballet course? 【答案】C 【解析】3段提到“母亲厌倦我放学后四处乱跑、无所事事，所以给我（讲话者）报了芭蕾 舞课\".C 中 hate、idling about 分别是对 sick and tired of,running around...doing nothing 的 高度概括。A）、B）均由aballet course捏造而来。D）由生活场景“父母们太忙、无法照料 孩子而给孩子报班\"捏造而来。","exd":""},{"no":24,"en":"When did the speaker's dancing life come to a halt?","zh":"演讲者的舞蹈生涯是在何时戛然而止的？","opts":["After she started <b class=\"vhl-w\">teaching<\/b> English.","Before she left for New Zealand.","When she <b class=\"vhl-w\">moved<\/b> to New York city.","Once she began to live on her own."],"ans":"A","oz":["她在开始教授英语之后。","在她动身前往新西兰之前。","当她搬到纽约市时。","她开始独立生活了。"],"ex":"Q24: When did the speaker's dancing life come to a halt? 【答案】A 【解析】4段中讲话者指出：离开新西兰后开始英语教师生涯，这让她的芭蕾舞生涯中断 了，可见A）正确，同时排除B)。C）利用2段NewYork设障，但这是萨尔萨舞的起源地， 材料中未谈及讲话人离开前往该地。D）由 start my career as an English teacher设障，但\"开 启英语教师职业生涯\"不等于\"开始独立生活”。","exd":""},{"no":25,"en":"In what way has salsa dancing benefited the speaker?","zh":"萨尔萨舞在哪些方面对演讲者有所裨益？","opts":["It has <b class=\"vhl-w\">renewed<\/b> her <b class=\"vhl-w\">passion<\/b> <b class=\"vhl-p\">for life<\/b><span class=\"phm\">（一生）<\/span>.","It has made her happy and <b class=\"vhl-w\">energetic<\/b>.","It has helped her make new friends.","It has <b class=\"vhl-w\">enabled<\/b> her to start a new <b class=\"vhl-w\">career<\/b>."],"ans":"B","oz":["这重新点燃了她对生活的热情。","这让她感到快乐且充满活力。","这帮助她结交了新朋友。","这使她得以开启一段新的职业生涯。"],"ex":"Q25: In what way has salsa dancing benefited the speaker? 【答案】B 【解析】末段末句指出萨尔萨舞给讲话者带来两方面好处：一、缓解紧张与压力，二、令其 再度感受活力与快乐，故B正确。A）利用renewed my passion for dancing设障，将dancing 偷换为life。C）利用常识“跳舞过程中可以结识新朋友\"设障。D）由材料中提及的碎片信息 career、work捏造而来。 Part III Reading Comprehension (40minutes) Section A 虎鲸的“文化”正推动其进化 【原文译文】 20 动物不会唱歌剧或骑自行车，不代表它们没有文化。关于这一点，没有比虎鲸更好的例 子了。作为最凶残的食肉动物之一，虎鲸或许与“有文化的生物\"这一形象不符。然而，这些 海兽确实会展现出各式各样非常“有教养\"的行为，这些行为似乎正推动其基因的进化。 “文化”一词源自拉丁语colere，字面意思是“培养”。换言之，该词指任何习得、学到的， 而非本能、天生的东西。在人类群体中，文化不仅影响我们的生活方式，还写入了我们的基","exd":""}]}]};
+
+const A = new Audio();
+A.src = D.audio;
+A.preload = 'metadata';
+
+const $ = s => document.querySelector(s);
+const pad = n => String(Math.floor(n)).padStart(2,'0');
+const tmm = s => Math.floor(s/60) + ':' + pad(s%60);
+
+/* 全局句表 */
+const ALL = [];
+D.passages.forEach((p, pi) => p.sents.forEach((s, si) => ALL.push({pi, si, t:s.t, e:s.e})));
+
+let curSeg = 1;
+let cur = 0;
+let loopOne = false;
+let rate = 1;
+let showZh = true;
+
+/* ---------- 模拟听完后才解锁精听原文 ---------- */
+const SETKEY = D.id.replace(/^cet4-/, '');
+const EXAM_DONE_KEY = 'cet4_exam_done_' + SETKEY;
+const ADMIN_UNLOCK_KEY = 'cet4_admin_unlocked';
+function examDone(){ try { return localStorage.getItem(EXAM_DONE_KEY) === '1' || localStorage.getItem(ADMIN_UNLOCK_KEY) === '1'; } catch(e){ return false; } }
+let unlocked = examDone();
+function applyLock(){
+  unlocked = examDone();
+  document.body.classList.toggle('locked', !unlocked);
+  const lk = document.getElementById('lockBox');
+  if (lk) lk.hidden = unlocked;
+  const sc = document.getElementById('sCount');
+  if (sc && !unlocked) sc.textContent = '完成模拟后解锁';
+  ['play','prev','next','loop'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = !unlocked; });
+  document.querySelectorAll('.rate').forEach(b => { b.disabled = !unlocked; });
+  if (!unlocked) { try { A.pause(); } catch(e){} }
+}
+function refreshLock(force){
+  const now = examDone();
+  if (now !== unlocked || force) {
+    unlocked = now;
+    applyLock();
+    if (now && typeof route === 'function') route();
+  }
+}
+window.addEventListener('pageshow', () => refreshLock(true));
+window.addEventListener('focus', () => refreshLock(false));
+
+
+/* ---------- 进度存取 ---------- */
+const KEY = 'cet4-listen-' + D.id;
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){ store = {}; }
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+function updateScore(){ document.getElementById('doneN').textContent = Object.keys(store).length; }
+
+/* ---------- 分段切换 ---------- */
+function renderTabs(){
+  const box = document.getElementById('tabs');
+  box.innerHTML = '';
+  D.passages.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (p.no === curSeg ? ' on' : '');
+    b.innerHTML = '<span class="n">' + String(p.no).padStart(2,'0') + '</span>' + p.label + '<span class="dot"></span>';
+    if (p.questions.some(q => store[q.no])) b.classList.add('has-answer');
+    b.addEventListener('click', () => { location.hash = '#p' + p.no; });
+    box.appendChild(b);
+  });
+  const act = box.querySelector('.tab.on');
+  if (act) box.scrollLeft = Math.max(0, act.offsetLeft - (box.clientWidth - act.clientWidth) / 2);
+}
+
+/* ---------- 段内容 ---------- */
+let segNo = 0;
+
+function buildSeg(no){
+  const p = D.passages[no - 1];
+  segNo = no;
+
+  const qn = p.questions.map(q=>q.no);
+  const qLabel = qn.length > 1 ? ('第 ' + qn[0] + '–' + qn[qn.length-1] + ' 题') : ('第 ' + qn[0] + ' 题');
+  document.getElementById('qMeta').textContent = p.section + ' · ' + tmm(Math.round(p.end-p.start)) + ' · ' + qLabel;
+  document.getElementById('sCount').textContent = examDone() ? (p.sents.length + ' 句 · ' + tmm(Math.round(p.end-p.start))) : '完成模拟后解锁';
+
+  /* 题目 */
+  const qs = document.getElementById('qs');
+  qs.innerHTML = '';
+  p.questions.forEach(q => {
+    const el = document.createElement('div');
+    el.className = 'q';
+    el.dataset.no = q.no;
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', '第 ' + q.no + ' 题');
+    el.innerHTML = '<p class="q-stem">' + q.no + '. ' + q.en + '</p>' +
+      '<p class="q-zh">' + q.zh + '</p>' +
+      q.opts.map((o,i) =>
+        '<div class="opt" role="radio" tabindex="0" aria-checked="false" data-k="' + 'ABCD'[i] + '"><span class="k">' + 'ABCD'[i] + '</span><span>' + o + (q.oz ? '<span class="oz">' + q.oz[i] + '</span>' : '') + '</span></div>'
+      ).join('') +
+      '<div class="q-foot"><button class="btn" data-check>对答案</button><span class="res"></span></div>' +
+      '<div class="q-ex"></div>';
+    qs.appendChild(el);
+
+    const pick = store[q.no];
+    if (pick) {
+      el.dataset.pick = pick;
+      const o = el.querySelector('.opt[data-k="' + pick + '"]');
+      if (o) o.classList.add('pick');
+    }
+
+    el.querySelectorAll('.opt').forEach(o => {
+      o.addEventListener('click', () => {
+        el.querySelectorAll('.opt').forEach(x => x.classList.remove('pick','right','wrong'));
+        o.classList.add('pick');
+        el.querySelector('.res').textContent = '';
+        el.querySelector('.q-ex').classList.remove('on');
+        el.dataset.pick = o.dataset.k;
+        store[q.no] = o.dataset.k;
+        el.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-checked', x === o ? 'true' : 'false'));
+        persist(); updateScore(); renderTabs();
+      });
+      o.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); o.click(); }
+      });
+    });
+    el.querySelector('[data-check]').addEventListener('click', () => {
+      const pk = el.dataset.pick;
+      if (!pk) { el.querySelector('.res').textContent = '先选一个'; return; }
+      el.querySelectorAll('.opt').forEach(x => {
+        x.classList.remove('right','wrong','pick');
+        if (q.ans && x.dataset.k === q.ans) x.classList.add('right');
+        else if (x.dataset.k === pk) x.classList.add('wrong');
+      });
+      const r = el.querySelector('.res');
+      r.textContent = pk === q.ans ? '✓ 正确' : ('✗ 正确答案 ' + q.ans);
+      r.className = 'res ' + (pk === q.ans ? 'ok' : 'no');
+      const eb = el.querySelector('.q-ex');
+      eb.innerHTML = '<p><span class="lab">解析</span>' + (q.ans ? '<b>答案为 ' + q.ans + '。</b>' : '<b>暂无答案</b>') + (q.ex || '') + ((q.ex) ? '' : '<span style="color:var(--faint)">（本题暂无文字解析）</span>') + '</p>' +
+        (q.exd ? '<p><span class="lab">干扰项排除</span>' + q.exd + '</p>' : '');
+      eb.classList.add('on');
+    });
+  });
+
+  /* 逐句 */
+  const sBox = document.getElementById('sents');
+  sBox.innerHTML = '';
+  if (p.label) {
+    const hd = document.createElement('div');
+    hd.className = 'p-title';
+    hd.textContent = p.label;
+    sBox.appendChild(hd);
+  }
+  p.sents.forEach((s, si) => {
+    const gi = ALL.findIndex(x => x.pi === no-1 && x.si === si);
+    const row = document.createElement('div');
+    row.className = 'sent';
+    row.dataset.i = gi;
+    let en = s.en, zh = s.zh || '';
+    if (si === 0) {
+      en = en.replace(/^(?:News\s*Report|Conversation|Passage)\s*(?:One|Two|Three|Four|[1-4])\s*[\.:：\-]?\s*/i, '');
+      zh = zh.replace(/^(?:新闻(?:报道)?|对话|短文|篇章)\s*[一二三四1234]?\s*[：:]\s*/, '');
+    }
+    row.innerHTML = '<div class="t">' + tmm(s.t) + '</div>' +
+      '<div><div class="en">' + en + '</div><div class="zh">' + zh + '</div></div>';
+    row.addEventListener('click', () => { cur = gi; seekTo(gi, true); });
+    sBox.appendChild(row);
+  });
+
+  /* 进度条标出本段 */
+  const zone = document.getElementById('segzone');
+  zone.style.left = (p.start / D.duration * 100) + '%';
+  zone.style.width = ((p.end - p.start) / D.duration * 100) + '%';
+
+  document.getElementById('pPrev').disabled = (no === 1);
+  document.getElementById('pNext').disabled = (no === D.passages.length);
+
+  cur = ALL.findIndex(x => x.pi === no-1);
+  A.pause();
+  try { A.currentTime = p.start; } catch(e){}
+  paint(false);
+  renderTabs();
+}
+
+/* ---------- 播放控制 ---------- */
+const I = {
+  play:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',
+  pause:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>'
+};
+const playBtn = document.getElementById('play');
+function setPlayLabel(playing){
+  playBtn.innerHTML = (playing ? I.pause : I.play) + '<span>' + (playing ? '暂停' : '播放') + '</span>';
+  playBtn.setAttribute('aria-label', playing ? '暂停' : '播放');
+}
+setPlayLabel(false);
+function toggle(){ if (!examDone()) { applyLock(); return; } A.paused ? A.play() : A.pause(); }
+playBtn.onclick = toggle;
+A.addEventListener('play', () => setPlayLabel(true));
+A.addEventListener('pause', () => setPlayLabel(false));
+
+function segRange(no){
+  let lo = -1, hi = -1;
+  ALL.forEach((x,k) => { if (x.pi === no-1) { if (lo < 0) lo = k; hi = k; } });
+  return [lo, hi];
+}
+function seekTo(i, play){
+  if (!examDone()) return;
+  const [lo, hi] = segRange(segNo);
+  i = Math.max(lo, Math.min(hi, i));
+  cur = i;
+  A.currentTime = ALL[i].t;
+  if (play) A.play();
+  paint(true);
+}
+document.getElementById('prev').onclick = () => seekTo(cur-1, !A.paused);
+document.getElementById('next').onclick = () => seekTo(cur+1, !A.paused);
+
+const loopBtn = document.getElementById('loop');
+loopBtn.onclick = () => { loopOne = !loopOne; loopBtn.classList.toggle('on', loopOne); };
+
+/* 原文开关：隐藏原文时，旁边的译文按钮一起收起 */
+let showText = true;
+function applyText(){
+  document.body.classList.toggle('hide-text', !showText);
+  const b = document.getElementById('textToggle');
+  b.textContent = showText ? '隐藏原文' : '显示原文';
+  b.classList.remove('on');
+  b.setAttribute('aria-pressed', showText ? 'true' : 'false');
+  document.getElementById('zhToggle2').hidden = !showText;
+  document.getElementById('textOff').hidden = showText;
+}
+document.getElementById('textToggle').onclick = () => { showText = !showText; applyText(); };
+
+/* 译文开关（两处按钮同步） */
+function applyZh(){
+  document.body.classList.toggle('hide-zh', !showZh);
+  const b2 = document.getElementById('zhToggle2');
+  b2.textContent = showZh ? '隐藏译文' : '显示译文';
+  b2.classList.toggle('on', !showZh);
+  b2.setAttribute('aria-pressed', showZh ? 'true' : 'false');
+}
+document.getElementById('zhToggle2').onclick = () => { showZh = !showZh; applyZh(); };
+
+let showQZh = true;
+function applyQZh(){
+  document.body.classList.toggle('hide-qzh', !showQZh);
+  const b = document.getElementById('qZhToggle');
+  b.textContent = showQZh ? '隐藏题目译文' : '显示题目译文';
+  b.classList.toggle('on', !showQZh);
+  b.setAttribute('aria-pressed', showQZh ? 'true' : 'false');
+}
+document.getElementById('qZhToggle').onclick = () => { showQZh = !showQZh; applyQZh(); };
+
+/* 四级单词 / 词组高亮开关（默认都关闭） */
+let showW = false, showP = false;
+function applyVocab(){
+  document.body.classList.toggle('show-w', showW);
+  document.body.classList.toggle('show-p', showP);
+  const bw = document.getElementById('wToggle'), bp = document.getElementById('pToggle');
+  bw.classList.toggle('on', showW); bw.setAttribute('aria-pressed', showW ? 'true' : 'false');
+  bp.classList.toggle('on', showP); bp.setAttribute('aria-pressed', showP ? 'true' : 'false');
+}
+document.getElementById('wToggle').onclick = () => { showW = !showW; applyVocab(); };
+document.getElementById('pToggle').onclick = () => { showP = !showP; applyVocab(); };
+applyVocab();
+
+document.querySelectorAll('.rate').forEach(b => {
+  b.addEventListener('click', () => {
+    rate = parseFloat(b.dataset.r);
+    A.playbackRate = rate;
+    document.querySelectorAll('.rate').forEach(x => x.classList.toggle('on', x === b));
+  });
+});
+
+document.getElementById('pPrev').onclick = () => { location.hash = '#p' + Math.max(1, segNo - 1); };
+document.getElementById('pNext').onclick = () => { location.hash = '#p' + Math.min(D.passages.length, segNo + 1); };
+
+/* ---------- 时间轴 ---------- */
+const bar = document.getElementById('bar');
+const fill = document.getElementById('fill');
+const knob = document.getElementById('knob');
+let dragging = false;
+function seekFromEvent(ev){
+  if (!examDone()) return;
+  const r = bar.getBoundingClientRect();
+  const x = Math.min(1, Math.max(0, ((ev.touches?ev.touches[0].clientX:ev.clientX) - r.left) / r.width));
+  A.currentTime = x * D.duration;
+  cur = curIndex(A.currentTime);
+  paint(false);
+}
+bar.addEventListener('pointerdown', e => { dragging = true; seekFromEvent(e); });
+window.addEventListener('pointermove', e => { if (dragging) seekFromEvent(e); });
+window.addEventListener('pointerup', () => { dragging = false; });
+
+/* ---------- 同步 ---------- */
+function curIndex(t){
+  let lo = 0, hi = ALL.length - 1, ans = 0;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (ALL[mid].t <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  return ans;
+}
+function paint(allowScroll){
+  document.querySelectorAll('.sent.on').forEach(r => r.classList.remove('on'));
+  const hit = document.querySelector('.sent[data-i="' + cur + '"]') || document.querySelector('.sent');
+  if (hit) {
+    hit.classList.add('on');
+    if (allowScroll) {
+      const rect = hit.getBoundingClientRect();
+      if (rect.top < 190 || rect.bottom > window.innerHeight - 40) {
+        hit.scrollIntoView({block:'center', behavior:'smooth'});
+      }
+    }
+  }
+}
+A.addEventListener('timeupdate', () => {
+  const t = A.currentTime;
+  const p = D.passages[segNo - 1];
+  fill.style.width = (t / D.duration * 100) + '%';
+  knob.style.left = (t / D.duration * 100) + '%';
+  document.getElementById('tCur').textContent = tmm(t);
+  const i = curIndex(t);
+  if (i !== cur && ALL[i] && ALL[i].pi === segNo - 1) { cur = i; paint(true); }
+  if (loopOne) {
+    const s = ALL[cur];
+    if (s && t > s.e + 0.25) A.currentTime = s.t;
+  } else if (p && t > p.end - 0.05) {
+    A.pause();
+    A.currentTime = p.end;
+  }
+});
+A.addEventListener('loadedmetadata', () => {
+  document.getElementById('tDur').textContent = tmm(A.duration || D.duration);
+});
+
+/* ---------- 路由 ---------- */
+function route(){
+  const m = location.hash.match(/^#p(\d+)$/);
+  const no = m ? Math.min(D.passages.length, Math.max(1, +m[1])) : 1;
+  if (!m) history.replaceState('', '', '#p' + no);
+  curSeg = no;
+  buildSeg(no);
+  window.scrollTo({top:0, behavior:'auto'});
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- 键盘 ---------- */
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); toggle(); }
+  if (e.code === 'ArrowLeft') seekTo(cur-1, !A.paused);
+  if (e.code === 'ArrowRight') seekTo(cur+1, !A.paused);
+});
+
+applyText();
+applyZh();
+applyQZh();
+applyLock();
+updateScore();
+route();
+</script>
+<script>
+(function(){
+  var sel = document.getElementById('setJump');
+  if (!sel) return;
+  sel.addEventListener('change', function(){
+    var mode = location.pathname.indexOf('exam.html') >= 0 ? 'exam.html' : 'listening.html';
+    if (mode === 'exam.html' && typeof phase !== 'undefined' && phase === 'playing') {
+      if (!confirm('正在模拟中，切换套题会结束当前模拟，确定切换吗？')) { sel.value = '2019-06-2'; return; }
+    }
+    location.href = '../' + encodeURIComponent(this.value) + '/' + mode;
+  });
+})();
+</script>
+</body>
+</html>

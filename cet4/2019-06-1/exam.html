@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四级听力模拟 · 2019.06 第1套</title>
+<style>
+:root{
+  --paper:#f8f5ee; --ink:#26221f; --muted:#6f675e; --faint:#766c60;
+  --line:#ded5c6; --accent:#9e3a20; --ok:#3d6b4a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important}}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased; padding-bottom:96px;
+}
+.wrap{max-width:840px;margin:0 auto;padding:0 22px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+::selection{background:rgba(158,58,32,.18)}
+*{scrollbar-width:thin;scrollbar-color:#cbbfae transparent}
+
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:22px 0 12px}
+.top h1{font-size:19px;font-weight:600;margin:0;letter-spacing:.01em}
+.top h1 .sub{display:block;font-size:26px;font-weight:600;color:var(--ink);margin:9px 0 0;letter-spacing:.02em;line-height:1.25}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;white-space:nowrap}
+.score{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.score b{color:var(--ink);font-weight:600}
+.back{font-size:13px;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:3px}
+.back:hover{color:var(--accent)}
+
+.modes{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:9px;padding:2px;background:#fffdf8}
+.modes a{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 12px;border-radius:7px;font-size:12.5px;color:var(--muted);text-decoration:none}
+.modes a:hover{color:var(--ink)}
+.modes a.on{background:var(--ink);color:#fbf8f2}
+
+.player{position:sticky;top:0;z-index:20;background:var(--paper);padding:9px 0 10px;border-bottom:1px solid var(--line)}
+.bar{position:relative;height:22px;cursor:default;display:flex;align-items:center}
+.bar .track{position:absolute;left:0;right:0;height:3px;background:#e6ded0;border-radius:2px}
+.bar .fill{position:absolute;left:0;height:3px;background:var(--accent);border-radius:2px}
+.bar .knob{display:none}
+.times{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:-2px}
+.ctrl{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.btn{
+  border:1px solid var(--line);background:#fffdf8;color:var(--ink);
+  height:36px;border-radius:8px;padding:0 14px;font-size:13px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;
+}
+.btn svg{display:block;flex:0 0 auto}
+.btn:hover{border-color:#c9bda9}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+#play{min-width:92px;white-space:nowrap;flex:0 0 auto}
+.btn.danger{color:var(--accent);border-color:rgba(158,58,32,.5);background:#fffdf8;white-space:nowrap;flex:0 0 auto}
+.btn.danger:hover{border-color:var(--accent);background:rgba(158,58,32,.07)}
+.btn.danger[hidden]{display:none}
+.hint{font-size:11.5px;color:var(--faint);margin-left:2px;line-height:1.45}
+.btn[disabled]{cursor:default;opacity:.72}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fbf8f2;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.live-dot{animation:none}}
+.locknote{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--faint);margin:7px 0 0}
+.locknote svg{display:block;flex:0 0 auto}
+
+/* ---------- 弹窗 ---------- */
+.mask{position:fixed;inset:0;z-index:60;background:rgba(38,34,31,.42);display:flex;align-items:center;justify-content:center;padding:18px}
+.mask[hidden]{display:none}
+.modal{width:100%;max-width:440px;background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:20px 20px 16px;box-shadow:0 18px 40px rgba(38,34,31,.18)}
+.modal h3{margin:0 0 12px;font-size:16px;font-weight:600}
+.modal ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.modal li{display:flex;gap:9px;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.modal li .mk{flex:0 0 auto;color:var(--accent);font-weight:600;min-width:14px}
+.modal li.warn .mk{color:var(--accent)}
+.modal p{margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
+.modal p.bye{margin-top:12px;font-size:14px;color:var(--accent);font-weight:600}
+.m-acts{display:flex;gap:9px;justify-content:flex-end;margin-top:18px}
+.m-acts .btn{height:38px;padding:0 16px}
+
+/* ---------- 轻提示 ---------- */
+.toast{position:fixed;left:50%;bottom:78px;z-index:70;transform:translate(-50%,8px);opacity:0;pointer-events:none;
+  background:var(--ink);color:#fbf8f2;font-size:12.5px;line-height:1.4;padding:9px 14px;border-radius:9px;
+  max-width:calc(100vw - 32px);text-align:center;transition:opacity .18s,transform .18s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.sec{display:flex;align-items:baseline;gap:10px;margin:26px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.sec h2{margin:0;font-size:12.5px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
+.sec span{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.cue{font-family:Georgia,"Times New Roman","Songti SC",serif;font-size:12.5px;font-style:italic;color:var(--muted);margin:16px 0 8px;line-height:1.5}
+
+.qs{display:flex;flex-direction:column;gap:9px}
+.q{border:1px solid var(--line);border-radius:12px;background:#fffdf8;padding:13px 15px 11px}
+.q-stem{display:flex;gap:8px;font-size:14.5px;line-height:1.5;margin:0 0 7px;font-weight:500}
+.q-stem .n{color:var(--faint);font-weight:600;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:13.5px;line-height:1.45;border:1px solid transparent}
+.opt:hover{background:rgba(38,34,31,.035)}
+.opt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.opt.pick{border-color:#cdbfa9;background:rgba(38,34,31,.045)}
+.opt .k{color:var(--faint);font-weight:600;font-size:12px;padding-top:2px;min-width:11px}
+.opt.right{background:rgba(61,107,74,.07);border-color:rgba(61,107,74,.35)}
+.opt.right .k{color:var(--ok)}
+.opt.wrong{background:rgba(158,58,32,.06);border-color:rgba(158,58,32,.3)}
+.opt.wrong .k{color:var(--accent)}
+.q-foot{display:none;margin-top:6px;font-size:12px;color:var(--muted)}
+.q-foot.on{display:block}
+.q-foot b{color:var(--ink)}
+.q-ex{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.65;color:var(--muted)}
+.q-ex.on{display:block}
+.q-ex p{margin:0 0 5px}
+.q-ex p:last-child{margin-bottom:0}
+.q-ex b{color:var(--ink);font-weight:600}
+.q-ex .lab{display:inline-block;font-size:11px;font-weight:600;color:var(--accent);border:1px solid rgba(158,58,32,.32);border-radius:5px;padding:0 5px;margin-right:6px;line-height:1.6;vertical-align:1px}
+
+
+.submitbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:rgba(248,245,238,.96);backdrop-filter:blur(6px);
+  border-top:1px solid var(--line);padding:10px 0;
+}
+.submitbar .inner{max-width:840px;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.result{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.result b{color:var(--ink);font-size:15px}
+.result .good{color:var(--ok)}
+.result .bad{color:var(--accent)}
+@media(max-width:560px){
+  .wrap{padding:0 16px}
+  .top h1{font-size:16px}
+  .top h1 .sub{display:block;margin:6px 0 0;font-size:20px}
+  .btn{height:34px;padding:0 12px;font-size:12.5px}
+  #play{min-width:84px;padding:0 10px}
+  .q{padding:12px 12px 10px}
+  .q-stem{font-size:14px}
+  .opt{font-size:13px;padding:6px 4px}
+  .submitbar .inner{padding:0 16px;gap:10px}
+}
+
+/* set-jump */
+.setnav{display:flex;align-items:center;gap:8px;margin-top:2px}
+.setjump{appearance:none;-webkit-appearance:none;height:29px;max-width:184px;padding:0 27px 0 10px;border:1px solid var(--line);border-radius:9px;background-color:#fffdf8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236f675e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;color:var(--muted);font:inherit;font-size:12.5px;line-height:1;cursor:pointer;text-overflow:ellipsis}
+.setjump:hover{color:var(--ink);border-color:#c9bda9}
+.setjump:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.setnav .back{margin-top:0}
+@media(max-width:640px){.top{flex-wrap:wrap}.side{align-items:flex-start}.setjump{max-width:170px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>四级听力模拟<span class="sub">2019 年 6 月 · 第 1 套</span></h1>
+    <div class="side">
+      <div class="modes"><a class="on" href="./exam.html">模拟</a><a href="./listening.html">精听</a></div>
+      <div class="score"><b id="doneN">0</b> / 25 题</div>
+      <div class="setnav"><select id="setJump" class="setjump" aria-label="切换套题" title="切换套题"><optgroup label="2026 年"><option value="2026-06-1">2026 年 6 月 · 第 1 套</option><option value="2026-06-2">2026 年 6 月 · 第 2 套</option></optgroup><optgroup label="2025 年"><option value="2025-06-1">2025 年 6 月 · 第 1 套</option><option value="2025-06-2">2025 年 6 月 · 第 2 套</option><option value="2025-12-1">2025 年 12 月 · 第 1 套</option><option value="2025-12-2">2025 年 12 月 · 第 2 套</option></optgroup><optgroup label="2024 年"><option value="2024-06-1">2024 年 6 月 · 第 1 套</option><option value="2024-06-2">2024 年 6 月 · 第 2 套</option><option value="2024-12-1">2024 年 12 月 · 第 1 套</option><option value="2024-12-2">2024 年 12 月 · 第 2 套</option></optgroup><optgroup label="2023 年"><option value="2023-06-1">2023 年 6 月 · 第 1 套</option><option value="2023-06-2">2023 年 6 月 · 第 2 套</option><option value="2023-12-1">2023 年 12 月 · 第 1 套</option><option value="2023-12-2">2023 年 12 月 · 第 2 套</option></optgroup><optgroup label="2022 年"><option value="2022-06-1">2022 年 6 月 · 第 1 套</option><option value="2022-06-2">2022 年 6 月 · 第 2 套</option><option value="2022-09-1">2022 年 9 月 · 第 1 套</option><option value="2022-09-2">2022 年 9 月 · 第 2 套</option><option value="2022-12-1">2022 年 12 月 · 第 1 套</option><option value="2022-12-2">2022 年 12 月 · 第 2 套</option></optgroup><optgroup label="2021 年"><option value="2021-06-1">2021 年 6 月 · 第 1 套</option><option value="2021-06-2">2021 年 6 月 · 第 2 套</option><option value="2021-12-1">2021 年 12 月 · 第 1 套</option><option value="2021-12-2">2021 年 12 月 · 第 2 套</option></optgroup><optgroup label="2020 年"><option value="2020-07">2020 年 7 月 · 四级</option><option value="2020-09-1">2020 年 9 月 · 第 1 套</option><option value="2020-09-2">2020 年 9 月 · 第 2 套</option><option value="2020-12-1">2020 年 12 月 · 第 1 套</option><option value="2020-12-2">2020 年 12 月 · 第 2 套</option></optgroup><optgroup label="2019 年"><option value="2019-06-1" selected>2019 年 6 月 · 第 1 套</option><option value="2019-06-2">2019 年 6 月 · 第 2 套</option><option value="2019-12-1">2019 年 12 月 · 第 1 套</option><option value="2019-12-2">2019 年 12 月 · 第 2 套</option></optgroup><optgroup label="2018 年"><option value="2018-06-1">2018 年 6 月 · 第 1 套</option><option value="2018-06-2">2018 年 6 月 · 第 2 套</option><option value="2018-12-1">2018 年 12 月 · 第 1 套</option><option value="2018-12-2">2018 年 12 月 · 第 2 套</option></optgroup><optgroup label="2017 年"><option value="2017-06-1">2017 年 6 月 · 第 1 套</option><option value="2017-06-2">2017 年 6 月 · 第 2 套</option><option value="2017-12-1">2017 年 12 月 · 第 1 套</option><option value="2017-12-2">2017 年 12 月 · 第 2 套</option></optgroup></select><a class="back" href="../index.html"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>回到首页</span></a></div>
+    </div>
+  </div>
+
+  <div class="player">
+    <div class="bar" id="bar">
+      <div class="track"></div>
+      <div class="fill" id="fill"></div>
+      <div class="knob" id="knob"></div>
+    </div>
+    <div class="times"><span id="tCur">00:00</span><span id="tDur">18:21</span></div>
+    <div class="ctrl">
+      <button class="btn primary" id="play" aria-label="开始听力"></button>
+      <button class="btn danger" id="abort" hidden>终止听力</button>
+      <span class="hint" id="hint"></span>
+    </div>
+    <div class="locknote"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span>进度条已锁定：不能拖动、不能快进或回拉</span></div>
+  </div>
+
+  <main id="paper"></main>
+</div>
+
+<div class="mask" id="mask" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h3 id="mTitle"></h3>
+    <div id="mBody"></div>
+    <div class="m-acts">
+      <button class="btn" id="mCancel">取消</button>
+      <button class="btn primary" id="mOk">确认</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="submitbar">
+  <div class="inner">
+    <button class="btn primary" id="grade">交卷 · 看答案</button>
+    <button class="btn" id="reset">从头重做</button>
+    <div class="result" id="result"></div>
+  </div>
+</div>
+
+<script>
+const E = {"key":"2019-06-1","title":"2019 年 6 月 · 第 1 套","short":"2019.06 第1套","audio":"../audio/2019-06-1.mp3","duration":1407.15,"qs":[{"no":1,"en":"What did the boy from Central California do according to the report?","opts":["He set a record be swimming to and from an island.","He celebrated ninth birthday on a small island.","He visited a prison located on a faraway island.","He swam around an island near San Francisco."],"ans":"A","sec":"A","cue":"Questions 1 and 2 are based on the news report you have just heard.","p":1,"ex":"","exd":""},{"no":2,"en":"What did the father do to encourage his son?","opts":["He doubled the reward.","He cheered him on all the way.","H e set him an example.","He had the event covered on TV."],"ans":"A","sec":"A","cue":"Questions 1 and 2 are based on the news report you have just heard.","p":1,"ex":"Q2:What did the father do to encouragehis son? 【答案】A 【解析】题干A）契合ⅢI段男孩父亲行为\"把奖金翻倍到200美元鼓励自己的孩子 （to encourage his...son,he doubled itto$200）”。B）利用个别词汇encourage捏 ）非","exd":""},{"no":3,"en":"What was the purpose of the annual leave bonus in China?","opts":["To end the one-child policy.","To encourage late marriage.","To increase working efficiency.","To give people more time to travel."],"ans":"B","sec":"A","cue":"Questions 3 and 4 are based on the news report you have just heard.","p":2,"ex":"Q3: What was the purpose of the annual leave bonus in China? 【答案】B 【解析】B项同义改述ⅡI段假期奖励的目的\"鼓励年轻人推迟结婚时间（即，鼓励晚 婚）”（其中late marriage 与 to delay getting married 同义）.A项与文中设立年假奖 励的初衷“支持独生子女政策”（inlinewithChina's one-child policy）相；C项由该 奖励的目的“鼓励晚婚\"臆断出“没有家庭牵绊的职场人士工作效率更高”；D项由常 识关联“假期=旅游\"捏造而来。","exd":""},{"no":4,"en":"What do we learn about the new regulations?","opts":["They will not be welcomed by young people.","They will help to popularize early marriage.","They will boost China's economic growth.","They will not com into immediate effect."],"ans":"D","sec":"A","cue":"Questions 3 and 4 are based on the news report you have just heard.","p":2,"ex":"Q4: What do we learn about the new regulations? 【答案】D 【解析】D项正确解读末段律师话语“新法规还有待地方政府采纳，程序实施仍需时 间”（still have to be adopted...these procedures take time）。A项将ⅢI 段新政策变 动颁布后年轻人的反应\"立刻登记结婚、赶在新法规未生效前享受额外假期\"过度推 断成“年轻人不愿接受这项新法规”，且把\"北上两地年轻人的反应\"夸大为\"所有年轻 人的反应\"；B项由晚婚假的设立目的\"鼓励晚婚\"反向臆测出新法规“能够帮助推广 早婚”，但在录音材料中“（推广）早婚\"无据可循；C项“经济增长\"为文中未提。 13 【听力原文】 （醉后清晨女佣服务公司） NewsReportThree Everyone loves a good house party, but the cleaning-up the next morning isn't as enjoyable. Now, however, a New Zealand-based startup company aims to bring messy homes—and even splitting headaches—back to normal. The properly named startup Morning-After Maids, was launched about a month ago in Auckland by roommates Rebecca Foley and Catherine Ashurst. Aside from cleaning-up, the two will also cook breakfast, and even get coffee and painkillers for recovering merrymakers. Although they are both gainfully employed, they fit cleaning jobs i","exd":""},{"no":5,"en":"What is the news report mainly about?","opts":["Cleaning service in great demand all over the world.","Two ladies giving up well-paid jobs to do cleaning.","A new company to clean up the mess after parties.","Cleaners gainfully employed at nights and weekends."],"ans":"C","sec":"A","cue":"Questions 5 to 7 are based on the news report you have just heard.","p":3,"ex":"Q5:What is the news report mainly about? 【答案】C 【解析】I段提及当前有家新创业公司正力求让聚会后脏乱不堪的家复归正常，即这 家新公司意在帮助人们清扫聚会后一片狼藉的家，故C正确。A将ⅢI段“该创业公 司所提供的清扫服务受到各国追捧\"过度泛化为\"全球保洁服务极为紧俏\"。B利用 gainfully employed有带薪工作（即，有正式工作）\"设障：将“带薪\"偷换为“高薪”， 且将“有工作（状态）\"改为与之相反的“辞去工作”。gainfullyemployed原本描述两 位创办人的正式工作，D将其套用到二人清扫聚会的兼职工作上。","exd":""},{"no":6,"en":"What is a common problem with a house party?","opts":["It takes a lot of time to prepare.","I t leaves the house m a mess.","It makes party goers exhausted.","It creates noise and misconduct."],"ans":"B","sec":"A","cue":"Questions 5 to 7 are based on the news report you have just heard.","p":3,"ex":"Q6 :What is a common problem with a house party? 【答案】B 【解析】开篇指出：人人喜欢快乐的家庭聚会，但却不喜欢第二天早上的清扫，现 有一家创业公司力求帮人们把聚会后脏乱不堪的家收拾干净、恢复原状，可见，家 庭聚会会把屋子搞得一片狼藉，故B正确。A、C、D均借助生活常识捏造，在录音 材料中并无根据。 14","exd":""},{"no":7,"en":"What are Rebecca Foley and Catherine Aschhurst planning to do?","opts":["Hire an Australian lawyer.","Visit the U.S. and Canada.","Settle a legal dispute.",". Then mark the corresponding letter on Answer"],"ans":"D","sec":"A","cue":"Questions 5 to 7 are based on the news report you have just heard.","p":3,"ex":"Q7:What are Rebecca Foley and Catherine Ashurst planning to do? 【答案】D 【解析】文末句提及公司创办人正计划与律师商谈如何最好地推进公司业务，可知 D正确。A利用ⅡI段相似读音Auckland公司成立地点）设置干扰，新闻并未说明律 师国籍。B利用IⅢI段U.S.andCanada设障，但录音材料为\"收到来自美国、加拿大 的清扫服务请求\"，并未指出两位创办人要去美国、加拿大视察。C中legal dispute 无据可循。 SectionB 【听力原文】 (驾照考试) Conversation One W: Kyle, how did your driver's theory exam go? It was yesterday, right? M:Yes, I prepared as much as I could, but I was so nervous since it was my second try. The people who worked at the test center were very kind though. We had a little conversation which calmed me down a bit, and that was just what 1 needed. Then, after the exam, they printed out my result, but I was afraid to open it until I was outside, it was such a relief to pass. W: Congratulations. I knew you could do it!I guess you underestimated how difficult it would be the first time, didn't you? I hear a lot of people make that mistake and go i","exd":""},{"no":8,"en":"What did the man do yesterday?","opts":["He had a driving lesson.","He got his driver's license.","He took the driver's theory exam.","He passed the driver's road test."],"ans":"C","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"Q8:What didthemandoyesterday? 15 【答案】C 【解析】题干yesterday.C）项driver'stheoryexam在1段女士提问中复现“由2段男 士肯 定回应确定C）为正确项。A）项driving lesson在对话中有所提及，但并未说明何 时。B）和D）分别借男士考试目的“拿驾照\"和对话出现的\"路考（roadtest）”，以 及男士所说“通过考试松了口气\"干扰，但两项均与题干限定的时间“昨天\"不符。","exd":""},{"no":9,"en":"Why did he fail the exam the first time?","opts":["He was not well prepared.","He did not get to the exam in time.","He was not used to the test format.","He did not follow the test procedure."],"ans":"A","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"Q9:Why did he fail the exam the first time? 【答案】A 【解析】A）项not well prepared同义改写3段中underprepared,指出男士第一次考试 失利原因“准备不足”。B）、C）、D）虽复现exam/test,但“考试迟到\"、“考试形式”、“考 试流程\"对话中均未提及。","exd":""},{"no":10,"en":"What does the man say about his driving lessons?","opts":["They are tough.","They are costly.","They are helpful.","They are too short."],"ans":"B","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"Q10 : What does the man say about his driving lessons? 【答案】B 【解析】costly同义替换5段中rather expensive,B）正确。A）由nervous、afraid等 表示\"情绪紧张、害怕\"的词推出tough,但这是男士自述第二次理论考试的心情，并 非对驾驶课程的形容。C）由successful the first time 推出，但此处实为男士的期望 （hopefully）\"首战告捷\"，而非实际上课效果。D）与\"课程一小时一节、多达30 至40节（anhour30to40lessons）\"相。","exd":""},{"no":11,"en":"What does the man hope to do next?","opts":["Pass his road test the first time.","Test-drive a few times on highways.","Find an experienced driving instructor.","Earn enough money for driving lessons."],"ans":"A","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"Q11:What does the man hope to do next? 【答案】A 【解析】A）同义改写对话结尾男士期望hopefully,willbe successful（on the road test） thefirst time。B）将两大关键词test,drive杂为test-drive,但文中test为考试之意， 也并未提到“试驾”。C)借男士提到教练的内容干扰，但男士已经有一位满意的教练， 并无另找教练的打算。D）由驾驶课收费昂贵（sixtoeight hundredpounds）编造\"挣 钱凑上课费用\"相关内容。 【听力原文】 (去英国读书) ConversationTwo M: Emma, I got accepted to the University of Leeds. Since you're going to university in England, do you know how much it is for international students to study there? W: Congratulations. Yes, I believe for international students you'll have to pay around thirteen thousand pounds a year. It's just a bit more than the local students. M: OK. So that's about seventeen thousand dollars for the tuition and fees. Anyway I'm only going to be there for a year, doing my master's. So it's pretty good. If I stayed in the US, it'd take two years and cost at least fifty thousand dollars in tuition alone.","exd":""},{"no":12,"en":"What does the man want to know?","opts":["Where the woman studies.","The acceptance rate at Leeds.","Leeds’ tuition for international students.","How to apply for studies at a university."],"ans":"C","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"Q12:What does the man want to know? 【答案】C 【解析】开篇男士表明自己已被英国利兹大学录取，并询问女士该学校的留学费用 是多少（do you know how much it is for international students to study there）,there 指 the University ofLeeds，可见C）正确。A）利用1段Since you're going touniversity in England干扰，但这是男士向女士询问留学费用的原因。B）所暗示的“还未申请利 兹大学\"与1段男士\"已被利兹大学录取（got accepted to theUniversityofLeeds）相。 D）利用1段university编造\"申请大学\"，对话中无信息支撑。","exd":""},{"no":13,"en":"What is the man going to do?","opts":["Apply to an American university.","Do research on higher education.","Perform in a famous musical.","Pursue postgraduate studies."],"ans":"D","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"Q13 : What is the man going to do? 【答案】D 【解析】3段男士指出自已将去利兹大学攻读硕士（doing mymaster's），4段女士又 指出男士将要去读研究生了（So you're doing a postgraduate degree now），故D）正确。 A）利用3段假设条件IfIstayedin theUS干扰（“假如我留在美国\"言外之意“我将 离开美国\")。B）利用对话中与高等教育相关的学费、学时等信息干扰，但research 一词在文中无对应。C）利用3段末句music genius 和4段piano player编造，但两 处信息仅说明男士是一位有才华的钢琴手，文中未提到“演出音乐剧”。","exd":""},{"no":14,"en":"What might qualify the man for a scholarship at Leeds University?","opts":["His favorable recommendations.","His outstanding musical talent.","His academic excellence.","His unique experience."],"ans":"B","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"Q14:What might qualify the man for a scholarship at Leeds University? 【答案】B 【解析】3段男士指出他很有可能获得奖学金，并称此乃“作为音乐天才的好处（The benefits of being a music genius）\"。可见音乐天赋使男士获得奖学金的可能性大大增 加，B）正确。A）、C）均利用申请奖学金的常见条件干扰，recommendations（推 荐信）、academicexcellence（学业成绩优异）在对话中均未提及。D）利用6段 17 experience干扰，但这属于女士情形，文中并未提及男士的独特经历。","exd":""},{"no":15,"en":"What is the woman planning to do after graduation?","opts":["Do a master's degree.","Settle down in England.","Leeds' tuition for international students.",". Then mark the corresponding letter on Answer Sheet 1 with a"],"ans":"D","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"Q15:What is the woman planning to do after graduation? 【答案】D 【解析】D）复现末段女士话语“我计划去海外一所国际学校教书（theplanistowork at an international schooloverseas）”。A）利用3、4段提到的“男士即将攻读硕士学 位\"干扰。B）将末段女士打算“先在英国获得些经验（experience inEngland），,窜改 为其打算“定居英国”。C）借末段Igetto travel干扰，但这是“到海外国际学校教书\" 的好处，而非她的主要打算。 Section C 【听力原文】 (预防蚁害) Passage One Scientists have identified thousands of known ant species around the world—and only a few of them bug humans. Most ants live in the woods or out in nature. There, they keep other creatures in check, distribute seeds, and clean dead and decaying materials from the ground. A very small percentage of ants do harm to humans. But those are incredibly challenging to control. They are small enough to easily slip inside your house, live in colonies that number in the tens of thousands to the hundreds of thousands, and reproduce quickly. That makes them good at getting in, and hard to kic","exd":""},{"no":16,"en":"What does the passage say about ants?","opts":["They help farmers keep diseases in check.","Many species remain unknown to scientists.","Only a few species cause trouble to humans.","They live in incredibly well-organized colonies."],"ans":"C","sec":"C","cue":"Questions 16 to 18 are based on the passage you have just heard.","p":6,"ex":"Q16:What does the passage say about ants? 【答案】C 【解析】C）契合开篇所述“虽然科学家发现的蚂蚁多达上千种，但骚扰人类的只有 少数几种（onlyafewofthembughuman）由IⅢI段\"极少数蚂蚁会对人类造成伤害\" 亦可确定本题答案。A）将ⅡI段\"生活在野外的蚂蚁都抑制其他生物的数量（keep othercreaturesincheck）\"窜改为\"蚂蚁能控制病害（diseases）B）利用首段“科学家 已发现上千种蚂蚁\"臆断“还有许多蚂蚁品种未被发现”。D）虽然复现IV段局部信息 liveincolonies,但将文中对群落的描述“成员极多\"歪曲为\"秩序井然”。","exd":""},{"no":17,"en":"What do we learn from the passage about carpenter ants?","opts":["They are larger than many other species.","They can cause damage to people's homes.","They can survive a long time without water.","The like t y"],"ans":"B","sec":"C","cue":"Questions 16 to 18 are based on the passage you have just heard.","p":6,"ex":"Q17:What do we learn from the passage about carpenter ants? 【答案】B 【解析】B）复现V段信息“木蚁会侵蚀房屋结构（can undermine ahome structure）. A）与IV段“极少数对人类有害的蚂蚁（木蚁也在其中）体型小，能轻易钻进房屋” 相。C）与VI段“人类的屋子因能提供水和其他资源而吸引蚂蚁（蚂蚁生存需要 水）\"相。D）颗杂文中词汇colonies 和electricalunits 形成干扰，但文中只指出“木 蚁之外的某些蚂蚁品种（others）会弄坏电气装置”。","exd":""},{"no":18,"en":"What can we do to prevent ants from getting into our homes?","opts":["Deny them access to any food.","Keep doors and windows shut.","Destroy their colonies close by.","R f ·"],"ans":"A","sec":"C","cue":"Questions 16 to 18 are based on the passage you have just heard.","p":6,"ex":"Q18:What can we do to prevent ants from getting into our homes? 【答案】A 【解析】A）复现VIl段信息“别给蚂蚁任何接触食物的机会（avoidgiving ants any access tofood）\"。B）源于材料末尾doors and windows,但原文指\"垃圾入桶、远离门 蚂蚁入屋。C）利用常识干扰，但IV段指出蚂蚁繁殖极快，“破坏附近群落\"显然治 标不治本。D）虽然复现VIl 段 sugary fod,却把“居民不能让蚂蚁接触到（尤其是 含糖）食品\"歪曲为“居民自己不要吃含糖食品”。 【听力原文】 PassageTwo （改善老年人健康状况） My research focus is on what happens to our immune system as we age. So the job of the immune system is to fight infections. It also protects us from viruses and from auto-immune diseases. We know that as we get older, it's easier for us to get infections.So older adults have more chances of falling ill. This is evidence that our immune system really doesn't function so well when we age. In most of our work when we're looking at older adults who've got an illness, we always have to have healthy controls.So we work very closely with a great group of volunteers called \"The 1000 El","exd":""},{"no":19,"en":"What is the focus of the speaker's research?","opts":["The function of the human immune system.","Th e cause of various auto-immune diseases.","The viruses that may infect the human immune system.","The change in people's immune system as they get older."],"ans":"D","sec":"C","cue":"Questions 19 to 21 are based on the passage you have just heard.","p":7,"ex":"Q19:What is the focus of the speaker's research? 【答案】D 【解析】D）是符合讲话人开篇所述信息“我的研究重点是随着人们衰老，免疫系统 会怎样 My research focus is on what happens to our immune system as we age）\"其余三 项均来自首段对免疫系统功能的介绍（protect us fromviruses and auto-immune diseases），并非题干问及的“研究重点”。","exd":""},{"no":20,"en":"What are the volunteers asked to do in the research?","opts":["Report their illnesses.","Offer blood samples.","A ct as research assistants.","Help to interview patients."],"ans":"B","sec":"C","cue":"Questions 19 to 21 are based on the passage you have just heard.","p":7,"ex":"Q20:What are the volunteers asked to do in the research? 【答案】B 【解析】B）与IⅢI段末“千名老人自愿参与者前来为我们提供血样、接受采访、协 助进行研究（provide us with blood samples,to...and to...）\"中的第一项内容契合。A) 与ⅢI段\"自愿参与者身体状况良好\"相。C）将IⅢI段自愿参与者“（作为辅助研究 对象）以完成研究（help us carry out..夸大为\"担任研究助理”。D）将IⅢI段\"接受采","exd":""},{"no":21,"en":"What does the speaker say will be the impact of his research?","opts":["Strengthening people's immunity to infection.","Better understanding patients' immune system.","Helping improve old people's health conditions.","Further reducing old patients' medical expenses."],"ans":"C","sec":"C","cue":"Questions 19 to 21 are based on the passage you have just heard.","p":7,"ex":"Q21:What does the speaker say will be the impact of his research? 【答案】C age）“及研究的目标\"让老年人健康生活，不必住院（make sure...older adults...not spending time in hospital, want people tobe healthy even when they are old）“概括得出。 A）将研究目标\"老年人免疫系统\"泛化为“人体免疫系统\"。B）利用immune system^infections等碎片信息制造干扰，但原文仅谈及研究的实际应用，并未谈及其 20 这一事实过度推理出“老年人医疗费用高，需要进一步减负”， 而讲话人并未提及该问题。 【听力原文】 Passage Three （基利普小学的象棋队） When Ted Komada started teaching 14 years ago at Killip Elementary, he didn't know how to manage a classroom and was struggling to connect with students. He noticed a couple of days after school that a group of kids would get together to play chess. “\"I know how to play chess. Let me go and show these kids how to do it,\" he said. Now Komada coaches the school's chess team. The whole program started as a safe place for kids to come after school. And this week, dozens of those students are getting ready to head out to Nas","exd":""},{"no":22,"en":"What did Ted Komada notice one day after he started teaching at Killip Elementary?","opts":["His students had trouble getting on with each other.","A lot of kids stayed at school to do their homework.","His students were struggling to follow his lessons.","A group of kids were playing chess after school."],"ans":"D","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"Q22:What did Ted Komada notice one day after he started teaching at Killip Elementary? 【答案】D 【解析】D）同义复现TedKomada注意到的事（He noticed）：一群孩子聚到一起下 象棋（a group ofkids would get togetherto play chess）。A）、C）均借首段碎片信息 strugglingto干扰，但文中指Komada在管理班级、与学生沟通上有困难，并非学生 21 在与同学相处、跟上课程进度上有困难。B）利用常识（学生放学后经常留在学校 做作业）干扰，并非文中信息。","exd":""},{"no":23,"en":"What are dozens of students from Komada's school going to do this week?","opts":["Visit a chess team in Nashville.","Join the school's chess team.","Participate in a national chess competition.","Receive training for a chess competition."],"ans":"C","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"Q23: What are dozens of students from Komada's school going to do this week? 【答案】C 【解析】题干C）复现3段首句And thisweek,dozens of those students...compete with...at the SuperNationalsofchess（本周几十个学生奔赴纳什维尔参加全国象棋超 级联赛）。A）、B）、D）利用段中chess teamNashville等碎片信息编造干扰，均未 抓住象棋队\"参加比赛（to compete...at the SuperNationals of chess）\"这一核心语义。","exd":""},{"no":24,"en":"What do we learn about the students of Killip Elementary?","opts":["Most of them come from low-income families.","Many have become national chess champions.","A couple of them have got involved in crimes.","Many became chess coaches after graduation."],"ans":"A","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"Q24:What do welearn about the students of KillipElementary? 【答案】A 【解析】A）同义改写4段②句The schoolhas thehighest numberofkids fromlow incomefamilies（学校的大部分孩子来自低收入家庭），选项中Mostofthem意同the highestnumberofkids。B）将3段末句“基利普小学象棋队取得了全国赛第三名\"夸 大为\"许多学生成了全国象棋冠军”。C）借4段信息“学校附近发生枪击案，警察不 管白天还是晚上都会频繁到此巡逻\"捏造干扰。D）利用Komada的身份“象棋教练” 捏造干扰，但录音未提及其学生是否也成了象棋教练。","exd":""},{"no":25,"en":"What have the students learned from Komada?","opts":["Actions speak louder than words.","Think twice before taking action.","Translate their words into action.","Take action before it gets too late."],"ans":"B","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"Q25:Whathave thestudentslearnedfromKomada? 【答案】B 【解析】B）正确概括末段Komada教导内容“每走一步之前都要认真思考\"及学生收 获内容“生活中也学会了三思而后行，考虑会出现什么样的结果”。其他三项均抓住 了文中提到的\"行（move..action）但文中并未将之与\"言（words）\"对比联系，排 除A）、C)。D）“抓紧采取行动\"与录音中体现的“想清楚后再行动\"相，也错误。 Part III Reading Comprehension (40 minutes) SectionA 【原文译文】 底特律引领自动驾驶革命的宏伟计划 美国的汽车创新中心在过去十年迁移了2000英里。它已从底特律迁移到硅谷， 在那里自动驾驶汽车正在成为现实。 为了使（汽车）生产重归底特律，密歇根的立法者们提出了一项立法，它或将 帮助该州成为全国乃至全世界最适于开发自动驾驶汽车并使其上路的地区。 \"密歇根在汽车研发方面的优势正受到一些州和国家的威胁，它们试图取代我们 在交通领域的领先地位。我们不能让这种情况发生。“参议员迈克·科瓦尔说，他是","exd":""}]};
+const KEY = 'cet4-exam-' + E.title;
+const LET = 'ABCD';
+const SETKEY = E.key || (location.pathname.split('/').filter(Boolean).slice(-2)[0] || '');
+const EXAM_DONE_KEY = SETKEY ? ('cet4_exam_done_' + decodeURIComponent(SETKEY)) : '';
+function markExamDone(){ try { if (EXAM_DONE_KEY) localStorage.setItem(EXAM_DONE_KEY, '1'); } catch(e){} }
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { store = {}; }
+let graded = false;
+
+/* ---------- 播放器（锁定：确认后开始，不可暂停 / 拖动 / 快进） ---------- */
+const A = new Audio(E.audio);
+A.preload = 'metadata';
+let phase = 'idle';       // idle 未开始 | playing 播放中 | ended 已播完
+let lastT = 0;
+
+const playBtn = document.getElementById('play');
+const abortBtn = document.getElementById('abort');
+const hint = document.getElementById('hint');
+const bar = document.getElementById('bar');
+const I = { play:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>' };
+
+function setBtn(){
+  if (phase === 'idle') {
+    playBtn.disabled = false;
+    playBtn.innerHTML = I.play + '<span>开始听力</span>';
+    playBtn.setAttribute('aria-label', '开始听力');
+  } else if (phase === 'playing') {
+    playBtn.disabled = true;
+    playBtn.innerHTML = '<span class="live-dot"></span><span>播放中</span>';
+    playBtn.setAttribute('aria-label', '播放中，不可暂停');
+  } else {
+    playBtn.disabled = true;
+    playBtn.innerHTML = '<span>已播完</span>';
+    playBtn.setAttribute('aria-label', '听力已播完');
+  }
+  abortBtn.hidden = (phase !== 'playing');
+}
+setBtn();
+hint.textContent = '点击“开始听力”：确认后整段连播，不能暂停；完整听完后解锁本套精听原文';
+
+const fill = document.getElementById('fill');
+const tCur = document.getElementById('tCur'), tDur = document.getElementById('tDur');
+function fmt(s){ s = Math.max(0, s|0); return (s/60|0) + ':' + String(s%60).padStart(2,'0'); }
+function draw(){
+  const d = A.duration || E.duration || 0;
+  const p = d ? A.currentTime / d : 0;
+  fill.style.width = (p*100).toFixed(2) + '%';
+  tCur.textContent = fmt(A.currentTime);
+  if (d) tDur.textContent = fmt(d);
+}
+A.addEventListener('timeupdate', () => {
+  if (phase === 'playing') {
+    // 任何形式的拖动 / 跳转都会被拉回原位
+    if (A.currentTime - lastT > 1.5 || A.currentTime < lastT - 0.05) {
+      try { A.currentTime = lastT; } catch(e) {}
+    } else {
+      lastT = A.currentTime;
+    }
+  }
+  draw();
+});
+A.addEventListener('loadedmetadata', draw);
+A.addEventListener('ended', () => {
+  phase = 'ended';
+  markExamDone();
+  setBtn();
+  hint.textContent = '听力已播完 · 已解锁本套精听原文，可去“精听”或交卷看答案';
+  draw();
+});
+// 被系统 / 媒体键暂停时自动续播（模拟“停不了”）
+A.addEventListener('pause', () => {
+  if (phase === 'playing' && !A.ended) {
+    const p = A.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+});
+
+bar.addEventListener('click', () => {
+  if (phase === 'idle') toast('请先点击“开始听力”');
+  else if (phase === 'playing') toast('听力播放中：不能拖动进度条，也不能回拉或快进');
+  else toast('已经播完了，想再听请点“从头重做”');
+});
+
+/* ---------- 弹窗 / 轻提示 ---------- */
+const mask = document.getElementById('mask');
+const mTitle = document.getElementById('mTitle'), mBody = document.getElementById('mBody');
+const mOk = document.getElementById('mOk'), mCancel = document.getElementById('mCancel');
+let onOk = null, lastFocus = null;
+function openModal(opt){
+  lastFocus = document.activeElement;
+  mTitle.textContent = opt.title;
+  mBody.innerHTML = opt.body;
+  mCancel.textContent = opt.cancel || '取消';
+  mOk.textContent = opt.ok;
+  onOk = opt.onOk;
+  mask.hidden = false;
+  mCancel.focus();
+}
+function closeModal(){
+  mask.hidden = true;
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+mCancel.onclick = closeModal;
+mOk.onclick = () => { const f = onOk; closeModal(); if (f) f(); };
+mask.addEventListener('click', ev => { if (ev.target === mask) closeModal(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !mask.hidden) closeModal(); });
+
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2400);
+}
+
+/* ---------- 开始 / 从头重做 ---------- */
+function beginPlay(){
+  lastT = 0;
+  phase = 'playing';
+  try { A.currentTime = 0; } catch(e) {}
+  setBtn();
+  hint.textContent = '整段连播中 · 不可暂停、不可拖动、不可快进或回拉';
+  draw();
+  const p = A.play();
+  if (p && p.catch) p.catch(() => { phase = 'idle'; setBtn(); toast('浏览器拦住了自动播放，请再点一次“开始听力”'); });
+}
+
+playBtn.onclick = () => {
+  if (phase !== 'idle') return;
+  openModal({
+    title: '开始听力前，请确认',
+    body: '<ul>' +
+      '<li><span class="mk">1</span><span>我在安静的环境里，耳机已戴好、音量已调合适。</span></li>' +
+      '<li class="warn"><span class="mk">2</span><span>点击确认后<b>立刻开始播放</b>，中途<b>不能暂停</b>。</span></li>' +
+      '<li class="warn"><span class="mk">3</span><span>进度条已锁定：<b>不能拖动，也不能快进或回拉</b>。</span></li>' +
+      '<li><span class="mk">4</span><span>中途反悔了，可以点旁边出现的“终止听力”立刻停下——会清空本次作答，回到未开始的状态。</span></li>' +
+      '<li class="warn"><span class="mk">5</span><span>只有完整听到音频结束才会解锁本套“精听”的原文；中途终止或退出不会解锁。</span></li>' +
+      '</ul>',
+    cancel: '还没准备好',
+    ok: '我确认，开始播放',
+    onOk: beginPlay
+  });
+};
+
+/* ---------- 终止听力 ---------- */
+abortBtn.onclick = () => {
+  if (phase !== 'playing') return;
+  openModal({
+    title: '要终止本次听力吗？',
+    body: '<p>终止后会<b>立刻停止播放</b>，进度回到 0:00，<b>本次已选的答案也会清空</b>。</p>' +
+          '<p>想再听，需要重新点“开始听力”并再确认一次。</p>' +
+          '<p class="bye">下次记得准备好哦～</p>',
+    cancel: '继续听',
+    ok: '确认终止',
+    onOk: terminateListening
+  });
+};
+
+function terminateListening(){
+  phase = 'idle';
+  try { A.pause(); A.currentTime = 0; } catch(e) {}
+  lastT = 0;
+  draw();
+  clearAnswers();
+  setBtn();
+  hint.textContent = '点击“开始听力”：确认后整段连播，不能暂停；完整听完后解锁本套精听原文';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast('已终止 · 下次记得准备好哦～');
+}
+
+window.addEventListener('beforeunload', ev => {
+  if (phase === 'playing') { ev.preventDefault(); ev.returnValue = ''; }
+});
+/* ---------- 题目 ---------- */
+const paper = document.getElementById('paper');
+const bySec = { A: [], B: [], C: [] };
+E.qs.forEach(q => bySec[q.sec].push(q));
+const SECNAME = { A: 'Section A　新闻', B: 'Section B　长对话', C: 'Section C　短文' };
+
+Object.keys(bySec).forEach(s => {
+  const list = bySec[s];
+  if (!list.length) return;
+  const h = document.createElement('div');
+  h.className = 'sec';
+  h.innerHTML = '<h2>' + SECNAME[s] + '</h2><span>第 ' + list[0].no + '–' + list[list.length-1].no + ' 题</span>';
+  paper.appendChild(h);
+  let lastP = null;
+  list.forEach(q => {
+    if (q.p !== lastP) {
+      const c = document.createElement('div');
+      c.className = 'cue';
+      c.textContent = q.cue;
+      paper.appendChild(c);
+      lastP = q.p;
+    }
+    const el = document.createElement('div');
+    el.className = 'q';
+    el.dataset.no = q.no;
+    el.setAttribute('role','group');
+    el.setAttribute('aria-label','第 ' + q.no + ' 题');
+    el.innerHTML = '<p class="q-stem"><span class="n">' + q.no + '.</span><span>' + q.en + '</span></p>' +
+      q.opts.map((o,i) => '<div class="opt" role="radio" tabindex="0" aria-checked="false" data-k="' + LET[i] + '"><span class="k">' + LET[i] + '</span><span>' + o + '</span></div>').join('') +
+      '<div class="q-foot"></div>' +
+      '<div class="q-ex"></div>';
+    el.querySelectorAll('.opt').forEach(o => {
+      o.onclick = () => {
+        if (graded) return;
+        store[q.no] = o.dataset.k;
+        persist();
+        el.querySelectorAll('.opt').forEach(x => {
+          x.classList.toggle('pick', x === o);
+          x.setAttribute('aria-checked', x === o ? 'true' : 'false');
+        });
+        updateDone();
+      };
+      o.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); o.click(); } });
+    });
+    paper.appendChild(el);
+  });
+});
+
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+function updateDone(){
+  document.getElementById('doneN').textContent = Object.keys(store).filter(n => store[n]).length;
+}
+function restore(){
+  E.qs.forEach(q => {
+    const k = store[q.no];
+    if (!k) return;
+    const el = paper.querySelector('.q[data-no="' + q.no + '"]');
+    el.querySelectorAll('.opt').forEach(o => {
+      const on = o.dataset.k === k;
+      o.classList.toggle('pick', on);
+      o.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  });
+  updateDone();
+}
+restore();
+
+/* ---------- 交卷 ---------- */
+const gradeBtn = document.getElementById('grade'), resetBtn = document.getElementById('reset');
+const result = document.getElementById('result');
+
+gradeBtn.onclick = () => {
+  graded = true;
+  let right = 0, answered = 0;
+  E.qs.forEach(q => {
+    const el = paper.querySelector('.q[data-no="' + q.no + '"]');
+    const pick = store[q.no];
+    if (pick) answered++;
+    if (q.ans && pick === q.ans) right++;
+    el.querySelectorAll('.opt').forEach(o => {
+      o.classList.remove('pick');
+      if (q.ans && o.dataset.k === q.ans) o.classList.add('right');
+      else if (pick && o.dataset.k === pick) o.classList.add('wrong');
+    });
+    const f = el.querySelector('.q-foot');
+    f.className = 'q-foot on';
+    f.innerHTML = pick
+      ? (q.ans ? (pick === q.ans ? '<span style="color:var(--ok)">✔ 答对</span>' : '<span style="color:var(--accent)">✘ 你选了 ' + pick + '</span>') + '　正确答案 <b>' + q.ans + '</b>' : '<span style="color:var(--faint)">本题暂无答案</span>')
+      : (q.ans ? '<span style="color:var(--faint)">未作答</span>　正确答案 <b>' + q.ans + '</b>' : '<span style="color:var(--faint)">本题暂无答案</span>');
+    const xb = el.querySelector('.q-ex');
+    xb.innerHTML = '<p><span class="lab">解析</span>' + (q.ans ? '<b>答案为 ' + q.ans + '。</b>' : '<b>暂无答案</b>') + (q.ex || '') + ((q.ex) ? '' : '<span style="color:var(--faint)">（本题暂无文字解析）</span>') + '</p>' +
+      (q.exd ? '<p><span class="lab">干扰项排除</span>' + q.exd + '</p>' : '');
+    xb.classList.add('on');
+  });
+  const pct = Math.round(right / E.qs.length * 100);
+  result.innerHTML = '答对 <b class="' + (pct >= 60 ? 'good' : 'bad') + '">' + right + ' / ' + E.qs.length + '</b>　正确率 ' + pct + '%　已答 ' + answered + ' 题';
+  gradeBtn.disabled = true;
+  gradeBtn.style.opacity = .45;
+};
+
+function clearAnswers(){
+  store = {}; persist(); graded = false;
+  paper.querySelectorAll('.opt').forEach(o => { o.className = 'opt'; o.setAttribute('aria-checked','false'); });
+  paper.querySelectorAll('.q-foot').forEach(f => { f.className = 'q-foot'; f.innerHTML = ''; });
+  paper.querySelectorAll('.q-ex').forEach(x => { x.className = 'q-ex'; x.innerHTML = ''; });
+  result.innerHTML = '';
+  gradeBtn.disabled = false;
+  gradeBtn.style.opacity = 1;
+  updateDone();
+}
+
+resetBtn.onclick = () => {
+  if (phase === 'idle') {
+    clearAnswers();
+    A.currentTime = 0; draw();
+    toast('已清空作答');
+    return;
+  }
+  openModal({
+    title: '从头重做？',
+    body: '<p>会清空你已选的全部答案，并让听力<b>从第 1 秒重新开始播放</b>。重新开始后同样不能暂停、不能拖动进度条。</p>',
+    cancel: '算了',
+    ok: '清空并从头开始',
+    onOk: () => {
+      clearAnswers();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      beginPlay();
+    }
+  });
+};
+draw();
+</script>
+<script>
+(function(){
+  var sel = document.getElementById('setJump');
+  if (!sel) return;
+  sel.addEventListener('change', function(){
+    var mode = location.pathname.indexOf('exam.html') >= 0 ? 'exam.html' : 'listening.html';
+    if (mode === 'exam.html' && typeof phase !== 'undefined' && phase === 'playing') {
+      if (!confirm('正在模拟中，切换套题会结束当前模拟，确定切换吗？')) { sel.value = '2019-06-1'; return; }
+    }
+    location.href = '../' + encodeURIComponent(this.value) + '/' + mode;
+  });
+})();
+</script>
+</body>
+</html>

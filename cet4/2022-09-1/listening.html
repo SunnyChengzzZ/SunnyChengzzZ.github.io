@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四级听力精听 · 2022.09 第1套</title>
+<style>
+:root{
+  --paper:#f8f5ee; --ink:#26221f; --muted:#6f675e; --faint:#9a9086;
+  --line:#ded5c6; --accent:#9e3a20; --ok:#3d6b4a;
+  --faint:#766c60;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important}}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:50px;
+}
+.wrap{max-width:1200px;margin:0 auto;padding:0 26px}
+a{color:inherit}
+
+/* ---------- 顶部 ---------- */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:24px 0 14px}
+.top h1{font-size:19px;font-weight:600;margin:0;letter-spacing:.01em}
+.top h1 .sub{display:block;font-size:26px;font-weight:600;color:var(--ink);margin:12px 0 0;letter-spacing:.02em;line-height:1.25}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;white-space:nowrap}
+.modes{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:9px;padding:2px;background:#fffdf8}
+.modes a{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 12px;border-radius:7px;font-size:12.5px;color:var(--muted);text-decoration:none}
+.modes a:hover{color:var(--ink)}
+.modes a.on{background:var(--ink);color:#fbf8f2}
+.score{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.score b{color:var(--ink);font-weight:600}
+.back{font-size:13px;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:3px;margin-top:4px}
+.back:hover{color:var(--accent)}
+
+/* ---------- 分段切换 ---------- */
+.tabs{position:relative;display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px;border-bottom:1px solid var(--line);scrollbar-width:none;scroll-behavior:smooth}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;
+  border:1px solid var(--line);background:transparent;color:var(--muted);
+  height:34px;padding:0 13px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;
+}
+.tab:hover{color:var(--ink);border-color:#c9bda9}
+.tab .n{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+.tab.on .n{color:rgba(251,248,242,.6)}
+.tab .dot{width:5px;height:5px;border-radius:50%;background:var(--ok);display:none}
+.tab.has-answer .dot{display:inline-block}
+.tab.on .dot{background:#9ed4ae}
+
+/* ---------- 播放器 ---------- */
+.player{position:sticky;top:0;z-index:20;background:var(--paper);padding:10px 0 11px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.bar{position:relative;height:24px;cursor:pointer;display:flex;align-items:center}
+.bar .track{position:absolute;left:0;right:0;height:3px;background:#e6ded0;border-radius:2px}
+.bar .segzone{position:absolute;top:6px;height:9px;background:rgba(158,58,32,.16);border-radius:2px}
+.bar .fill{position:absolute;left:0;height:3px;background:var(--accent);border-radius:2px}
+.bar .knob{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-left:-4px;opacity:0;transition:opacity .15s}
+.bar:hover .knob{opacity:1}
+.times{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:-3px}
+
+.ctrl{display:flex;align-items:center;gap:9px;margin-top:8px;flex-wrap:wrap}
+.btn{
+  border:1px solid var(--line);background:#fffdf8;color:var(--ink);
+  height:36px;border-radius:8px;padding:0 13px;font-size:13px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;
+}
+.btn svg{display:block;flex:0 0 auto}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+::selection{background:rgba(158,58,32,.18)}
+*{scrollbar-width:thin;scrollbar-color:#cbbfae transparent}
+.btn:hover{border-color:#c9bda9}
+.btn.icon{width:36px;padding:0;font-size:15px}
+#prev,#next{white-space:nowrap}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+#play{min-width:80px}
+.btn.on{background:rgba(158,58,32,.08);border-color:var(--accent);color:var(--accent)}
+.spacer{flex:1}
+
+.rates{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rates .lab{font-size:11.5px;color:var(--faint);margin-right:2px}
+.rate{
+  border:1px solid var(--line);background:transparent;color:var(--muted);
+  height:31px;padding:0 10px;border-radius:6px;font-size:12px;cursor:pointer;
+  font-variant-numeric:tabular-nums;font-family:inherit;
+}
+.rate:hover{border-color:#c9bda9;color:var(--ink)}
+.rate.on{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+
+/* ---------- 两栏 ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:38px;align-items:start;padding-bottom:30px}
+.col-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;padding-bottom:9px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.col-head h2{font-size:13px;font-weight:600;margin:0;color:var(--muted);letter-spacing:.05em}
+.col-head .m{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.col-head .spacer{flex:1}
+.btn.tiny{height:28px;font-size:11.5px;padding:0 9px;border-radius:6px}
+.opt .oz{display:block;font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px}
+body.hide-qzh .q-zh,body.hide-qzh .oz{display:none}
+
+/* ---------- 题目 ---------- */
+.qs{display:flex;flex-direction:column;gap:9px}
+.q{border:1px solid var(--line);border-radius:12px;background:#fffdf8;padding:14px 15px 12px}
+.q-stem{font-size:16.5px;line-height:1.45;margin:0 0 3px;font-weight:600}
+.q-zh{font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 9px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:7px;cursor:pointer;font-size:14.5px;line-height:1.45;border:1px solid transparent}
+.opt:hover{background:rgba(38,34,31,.035)}
+.opt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.opt.pick{border-color:#cdbfa9;background:rgba(38,34,31,.04)}
+.opt .k{color:var(--faint);font-weight:600;font-size:12px;padding-top:2px;min-width:11px}
+.opt.right{background:rgba(61,107,74,.07);border-color:rgba(61,107,74,.35)}
+.opt.right .k{color:var(--ok)}
+.opt.wrong{background:rgba(158,58,32,.06);border-color:rgba(158,58,32,.3)}
+.opt.wrong .k{color:var(--accent)}
+.q-foot{display:flex;align-items:center;gap:10px;margin-top:7px;font-size:12px;color:var(--muted)}
+.q-foot .res{margin-left:auto;font-variant-numeric:tabular-nums}
+.q-foot .res.ok{color:var(--ok)}
+.q-foot .res.no{color:var(--accent)}
+.q-foot .btn{height:29px;font-size:12px;padding:0 11px}
+.q-ex{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.65;color:var(--muted)}
+.q-ex.on{display:block}
+.q-ex p{margin:0 0 5px}
+.q-ex p:last-child{margin-bottom:0}
+.q-ex b{color:var(--ink);font-weight:600}
+.q-ex .lab{display:inline-block;font-size:11px;font-weight:600;color:var(--accent);border:1px solid rgba(158,58,32,.32);border-radius:5px;padding:0 5px;margin-right:6px;line-height:1.6;vertical-align:1px}
+
+
+/* ---------- 逐句 ---------- */
+.p-title{font-size:14px;font-weight:700;color:var(--ink);letter-spacing:.02em;margin:0 0 10px;padding:2px 4px 10px;border-bottom:1px solid var(--line)}
+.sent{display:grid;grid-template-columns:52px 1fr;gap:11px;padding:8px 10px;border-radius:8px;cursor:pointer}
+.sent:hover{background:rgba(38,34,31,.03)}
+.sent.on{background:rgba(158,58,32,.065);box-shadow:inset 0 0 0 1px rgba(158,58,32,.26)}
+.sent .t{font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums;padding-top:4px}
+.sent .en{font-family:Georgia,"Times New Roman","Songti SC",serif;font-size:15.5px;line-height:1.55;letter-spacing:.01em}
+.sent .zh{font-size:12.5px;line-height:1.6;color:var(--muted);margin-top:3px}
+body.hide-zh .sent .zh{display:none}
+b.vhl-w,b.vhl-p{font-weight:inherit;color:inherit}
+.phm{display:none}
+body.show-w b.vhl-w,body.show-p b.vhl-p{font-weight:700;color:#7a2a14}
+body.show-p .phm{display:inline;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:11.5px;font-weight:500;color:#8a4a32;margin-left:1px;letter-spacing:0}
+body.nozh #zhToggle2,body.nozh #qZhToggle,body.nozh .zh,body.nozh .q-zh,body.nozh .oz{display:none!important}
+body.hide-text #sents{display:none}
+.btn[hidden]{display:none!important}
+.text-off{padding:20px 4px;font-size:12.5px;color:var(--faint);line-height:1.6}
+/* 模拟完成后才解锁精听原文 */
+#toExamBtn.examlink{border-color:var(--accent);color:var(--accent);text-decoration:none;display:inline-flex;align-items:center}
+#toExamBtn.examlink:hover{background:var(--accent);color:#fff}
+.lock-box{display:flex;flex-direction:column;align-items:flex-start;gap:10px;background:var(--paper);border:1px dashed var(--line);border-radius:12px;padding:22px 20px;margin:4px 0 2px}
+.lock-box .lock-ico{width:38px;height:38px;border-radius:50%;background:#f1e7d8;color:var(--accent);display:flex;align-items:center;justify-content:center}
+.lock-box h3{margin:0;font-size:15px;color:var(--ink)}
+.lock-box p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.75}
+.lock-box .btn{height:34px;padding:0 16px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;border-color:var(--accent)}
+body.locked #sents,body.locked #textOff,body.locked .pager{display:none!important}
+body.locked #wToggle,body.locked #pToggle,body.locked #textToggle,body.locked #zhToggle2{display:none!important}
+body.locked .bar{cursor:not-allowed}
+body.locked .bar .fill,body.locked .bar .knob{opacity:.45}
+body.locked #play,body.locked #prev,body.locked #next,body.locked #loop,body.locked .rate{opacity:.4;cursor:not-allowed}
+
+
+.pager{display:flex;gap:10px;margin:24px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.pager .btn{flex:1;justify-content:center;height:36px}
+.pager .btn[disabled]{opacity:.35;cursor:default}
+
+/* ---------- 窄屏：单栏 ---------- */
+@media(max-width:980px){
+  .wrap{padding:0 18px}
+  .grid{gap:22px}
+  .sent .en{font-size:15px}
+  .q-stem{font-size:15.5px}
+}
+@media(max-width:740px){
+  .grid{grid-template-columns:1fr;gap:26px}
+}
+@media(max-width:560px){
+  .top{padding:18px 0 12px}
+  .top h1{font-size:16px}
+  .top h1 .sub{display:block;margin:6px 0 0;font-size:20px}
+  .score{font-size:11.5px}
+  .tab{height:31px;padding:0 10px;font-size:12.5px}
+  .btn{height:34px;padding:0 11px;font-size:12.5px}
+  .btn.icon{width:34px}
+  #play{min-width:66px;padding:0 12px}
+  .ctrl{gap:7px}
+  .rate{height:30px;padding:0 9px;font-size:11.5px}
+  .sent{grid-template-columns:44px 1fr;gap:8px}
+  .sent .en{font-size:15px}
+  .q{padding:12px 12px 10px}
+  .q-stem{font-size:15px}
+  .opt{font-size:14px;padding:7px 4px}
+}
+
+/* set-jump */
+.setnav{display:flex;align-items:center;gap:8px;margin-top:2px}
+.setjump{appearance:none;-webkit-appearance:none;height:29px;max-width:184px;padding:0 27px 0 10px;border:1px solid var(--line);border-radius:9px;background-color:#fffdf8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236f675e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;color:var(--muted);font:inherit;font-size:12.5px;line-height:1;cursor:pointer;text-overflow:ellipsis}
+.setjump:hover{color:var(--ink);border-color:#c9bda9}
+.setjump:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.setnav .back{margin-top:0}
+@media(max-width:640px){.top{flex-wrap:wrap}.side{align-items:flex-start}.setjump{max-width:170px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>四级听力精听<span class="sub">2022 年 9 月 · 第 1 套</span></h1>
+    <div class="side">
+      <div class="modes"><a href="./exam.html">模拟</a><a class="on" href="./listening.html">精听</a></div>
+      <div class="score"><b id="doneN">0</b> / 25 题</div>
+      <div class="setnav"><select id="setJump" class="setjump" aria-label="切换套题" title="切换套题"><optgroup label="2026 年"><option value="2026-06-1">2026 年 6 月 · 第 1 套</option><option value="2026-06-2">2026 年 6 月 · 第 2 套</option></optgroup><optgroup label="2025 年"><option value="2025-06-1">2025 年 6 月 · 第 1 套</option><option value="2025-06-2">2025 年 6 月 · 第 2 套</option><option value="2025-12-1">2025 年 12 月 · 第 1 套</option><option value="2025-12-2">2025 年 12 月 · 第 2 套</option></optgroup><optgroup label="2024 年"><option value="2024-06-1">2024 年 6 月 · 第 1 套</option><option value="2024-06-2">2024 年 6 月 · 第 2 套</option><option value="2024-12-1">2024 年 12 月 · 第 1 套</option><option value="2024-12-2">2024 年 12 月 · 第 2 套</option></optgroup><optgroup label="2023 年"><option value="2023-06-1">2023 年 6 月 · 第 1 套</option><option value="2023-06-2">2023 年 6 月 · 第 2 套</option><option value="2023-12-1">2023 年 12 月 · 第 1 套</option><option value="2023-12-2">2023 年 12 月 · 第 2 套</option></optgroup><optgroup label="2022 年"><option value="2022-06-1">2022 年 6 月 · 第 1 套</option><option value="2022-06-2">2022 年 6 月 · 第 2 套</option><option value="2022-09-1" selected>2022 年 9 月 · 第 1 套</option><option value="2022-09-2">2022 年 9 月 · 第 2 套</option><option value="2022-12-1">2022 年 12 月 · 第 1 套</option><option value="2022-12-2">2022 年 12 月 · 第 2 套</option></optgroup><optgroup label="2021 年"><option value="2021-06-1">2021 年 6 月 · 第 1 套</option><option value="2021-06-2">2021 年 6 月 · 第 2 套</option><option value="2021-12-1">2021 年 12 月 · 第 1 套</option><option value="2021-12-2">2021 年 12 月 · 第 2 套</option></optgroup><optgroup label="2020 年"><option value="2020-07">2020 年 7 月 · 四级</option><option value="2020-09-1">2020 年 9 月 · 第 1 套</option><option value="2020-09-2">2020 年 9 月 · 第 2 套</option><option value="2020-12-1">2020 年 12 月 · 第 1 套</option><option value="2020-12-2">2020 年 12 月 · 第 2 套</option></optgroup><optgroup label="2019 年"><option value="2019-06-1">2019 年 6 月 · 第 1 套</option><option value="2019-06-2">2019 年 6 月 · 第 2 套</option><option value="2019-12-1">2019 年 12 月 · 第 1 套</option><option value="2019-12-2">2019 年 12 月 · 第 2 套</option></optgroup><optgroup label="2018 年"><option value="2018-06-1">2018 年 6 月 · 第 1 套</option><option value="2018-06-2">2018 年 6 月 · 第 2 套</option><option value="2018-12-1">2018 年 12 月 · 第 1 套</option><option value="2018-12-2">2018 年 12 月 · 第 2 套</option></optgroup><optgroup label="2017 年"><option value="2017-06-1">2017 年 6 月 · 第 1 套</option><option value="2017-06-2">2017 年 6 月 · 第 2 套</option><option value="2017-12-1">2017 年 12 月 · 第 1 套</option><option value="2017-12-2">2017 年 12 月 · 第 2 套</option></optgroup></select><a class="back" href="../index.html"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>回到首页</span></a></div>
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <div class="player">
+    <div class="bar" id="bar">
+      <div class="track"></div>
+      <div class="segzone" id="segzone"></div>
+      <div class="fill" id="fill"></div>
+      <div class="knob" id="knob"></div>
+    </div>
+    <div class="times"><span id="tCur">00:00</span><span id="tDur">18:21</span></div>
+
+    <div class="ctrl">
+      <button class="btn" id="prev" title="上一句（←）">上一句</button>
+      <button class="btn primary" id="play" aria-label="播放"></button>
+      <button class="btn" id="next" title="下一句（→）">下一句</button>
+      <button class="btn" id="loop" title="单句循环">单句循环</button>
+      <div class="spacer"></div>
+      <div class="rates">
+        <span class="lab">倍速</span>
+        <button class="rate" data-r="0.75">0.75×</button>
+        <button class="rate on" data-r="1">1×</button>
+        <button class="rate" data-r="1.25">1.25×</button>
+        <button class="rate" data-r="1.5">1.5×</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="grid">
+    <section class="col-q">
+      <div class="col-head">
+        <h2>题目</h2>
+        <span class="m" id="qMeta"></span>
+        <span class="spacer"></span>
+        <button class="btn tiny" id="qZhToggle" title="显示 / 隐藏题干与选项的中文">隐藏题目译文</button>
+      </div>
+      <div class="qs" id="qs"></div>
+    </section>
+
+    <section class="col-s">
+      <div class="col-head">
+        <h2>听力原文</h2>
+        <a class="btn tiny examlink" id="toExamBtn" href="./exam.html" title="先去模拟听力">去模拟</a>
+        <span class="m" id="sCount"></span>
+        <span class="spacer"></span>
+        <button class="btn tiny" id="wToggle" title="显示 / 隐藏四级单词" aria-pressed="false">显示四级单词</button>
+        <button class="btn tiny" id="pToggle" title="显示 / 隐藏四级词组" aria-pressed="false">显示四级词组</button>
+        <button class="btn tiny" id="textToggle" title="显示 / 隐藏听力原文" aria-pressed="true">隐藏原文</button>
+        <button class="btn tiny" id="zhToggle2" title="显示 / 隐藏逐句中译" aria-pressed="true">隐藏译文</button>
+      </div>
+      <div id="sents"></div>
+      <div class="lock-box" id="lockBox" hidden>
+        <div class="lock-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div>
+        <h3>先完成本套模拟听力</h3>
+        <p>完整听完本套「模拟」里的听力音频后，才会解锁这里的听力原文、译文和精听播放。</p>
+        <a class="btn primary" href="./exam.html">去模拟听力</a>
+      </div>
+      <div class="text-off" id="textOff" hidden>原文已隐藏 · 点右上角“显示原文”查看</div>
+      <div class="pager">
+        <button class="btn" id="pPrev">← 上一段</button>
+        <button class="btn" id="pNext">下一段 →</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const D = {"id":"cet4-2022-09-1","title":"2022 年 9 月 · 第 1 套","short":"2022.09 第1套","duration":1497.34,"audio":"../audio/2022-09-1.mp3","passages":[{"no":1,"section":"Section A","label":"News Report 1","start":40.23,"end":156.52,"sents":[{"t":40.23,"e":46.76,"en":"White meat, such as chicken, may raise blood <b class=\"vhl-w\">cholesterol<\/b> levels <b class=\"vhl-p\">as much as<\/b><span class=\"phm\">（和……一样多；达到……程度）<\/span> red meat does.","zh":"白色肉类，如鸡肉，可能会像红色肉类一样提高血液胆固醇水平。"},{"t":46.76,"e":54.85,"en":"This <b class=\"vhl-w\">finding<\/b> surprised <b class=\"vhl-w\">researchers<\/b>, who <b class=\"vhl-w\">admitted<\/b> they didn't expect that eating white meat would <b class=\"vhl-p\">lead to higher blood<\/b><span class=\"phm\">（导致；引起）<\/span> <b class=\"vhl-w\">cholesterol<\/b> levels.","zh":"这一发现让研究人员感到惊讶，他们承 认他们没有料到吃白色肉类会导致血液胆固醇水平升高。"},{"t":54.85,"e":59.84,"en":"In the study, <b class=\"vhl-w\">researchers<\/b> looked at 113 healthy people.","zh":"在这项研究中，研究人员 观察了113 名健康人。"},{"t":59.84,"e":62.68,"en":"The <b class=\"vhl-w\">participants<\/b> ate three different <b class=\"vhl-w\">diets<\/b>.","zh":"参与者食用了三种不同饮食。"},{"t":62.68,"e":72.52,"en":"These were a red meat <b class=\"vhl-w\">diet<\/b> which is <b class=\"vhl-w\">primarily<\/b> beef, a white meat <b class=\"vhl-w\">diet<\/b> which is <b class=\"vhl-w\">mostly<\/b> chicken and <b class=\"vhl-w\">turkey<\/b>, and a <b class=\"vhl-w\">vegetarian<\/b> <b class=\"vhl-w\">protein<\/b> <b class=\"vhl-w\">diet<\/b>.","zh":"分别是以牛肉为主的红色肉类饮食，以 鸡肉和火鸡肉为主的白色肉类饮食，以及素食蛋白质饮食。"},{"t":72.52,"e":75.41,"en":"Each <b class=\"vhl-w\">diet<\/b> period was four weeks.","zh":"每种饮食周期为4 周。"},{"t":75.41,"e":81.96,"en":"Between the <b class=\"vhl-w\">diet<\/b> periods, <b class=\"vhl-w\">participants<\/b> had a break, during which they ate their <b class=\"vhl-w\">regular<\/b> foods.","zh":"在饮食各个周期之间，参与者有一段休息时间，在此期间他们食用常规食物。"},{"t":81.96,"e":88.74,"en":"<b class=\"vhl-p\">In addition<\/b><span class=\"phm\">（另外；此外）<\/span>, <b class=\"vhl-w\">participants<\/b> had blood tests at the start and finish of each new <b class=\"vhl-w\">diet<\/b>.","zh":"此外，参与者在每次新饮食的开始和结束时都进行了验血。"},{"t":88.74,"e":95.21,"en":"The <b class=\"vhl-w\">results<\/b> showed that white and red meat <b class=\"vhl-w\">diets<\/b> had the same <b class=\"vhl-w\">effects<\/b> on blood <b class=\"vhl-w\">cholesterol<\/b> levels.","zh":"结果表明，白色肉类和红色肉类饮食对血液胆固醇水平有相同的影响。"},{"t":95.21,"e":103.32,"en":"<b class=\"vhl-w\">Further<\/b>, both <b class=\"vhl-w\">diets<\/b> <b class=\"vhl-w\">increased<\/b> blood <b class=\"vhl-w\">cholesterol<\/b> levels <b class=\"vhl-w\">compared<\/b> with the <b class=\"vhl-w\">diet<\/b> built on <b class=\"vhl-w\">vegetarian<\/b> <b class=\"vhl-w\">protein<\/b> <b class=\"vhl-w\">sources<\/b>.","zh":"此外，与基于素食蛋白质来源的饮食相比，这两种饮食都提 高了血液胆固醇水平。"},{"t":103.32,"e":111.56,"en":"The team <b class=\"vhl-w\">acknowledged<\/b> that it is possible that white meat is better for our health than red meat <b class=\"vhl-w\">despite<\/b> their <b class=\"vhl-w\">findings<\/b>.","zh":"研究小组承认，即使有这种发现，白色肉类比红色肉类 可能更有益于我们的健康。"},{"t":111.56,"e":119.58,"en":"This is because other <b class=\"vhl-w\">effects<\/b> of red meat <b class=\"vhl-w\">consumption<\/b> could <b class=\"vhl-p\">contribute to heart disease<\/b><span class=\"phm\">（有助于；促成）<\/span> <b class=\"vhl-w\">independent<\/b> of <b class=\"vhl-w\">cholesterol<\/b>.","zh":"这是因为食用红色肉类的其他影响可能导致心脏病， 而与胆固醇无关。"},{"t":119.58,"e":133.23,"en":"Their <b class=\"vhl-w\">main<\/b> <b class=\"vhl-w\">recommendations<\/b> are that people eat less of both kinds of meat and more <b class=\"vhl-w\">vegetarian<\/b> <b class=\"vhl-w\">protein<\/b>.","zh":"他们主要建议人们少食用这两类肉，多食用素食蛋白。"}],"questions":[{"no":1,"en":"What do we learn from the news report about the study?","zh":"我们从新闻报道 中了解到关于这项研究的哪些信息？","opts":["It <b class=\"vhl-w\">examines<\/b> the <b class=\"vhl-w\">effect<\/b> of <b class=\"vhl-w\">cholesterol<\/b> on people's health.","Its <b class=\"vhl-w\">participants<\/b> all had high blood <b class=\"vhl-w\">cholesterol<\/b> levels.","It questions the <b class=\"vhl-w\">benefits<\/b> of a <b class=\"vhl-w\">vegetarian<\/b> <b class=\"vhl-w\">protein<\/b> <b class=\"vhl-w\">diet<\/b>.","Its <b class=\"vhl-w\">finding<\/b> came as a surprise to the <b class=\"vhl-w\">researchers<\/b>."],"ans":"D","oz":["该研究探讨了胆固醇对人们健康的影响。","所有参与者血液胆固醇水平均较高。","该文对素食蛋白饮食的益处提出了质疑。","这一发现令研究人员感到意外。"],"ex":"1.Whatdowelearnfrom thenewsreport about the现让研究人员感到惊讶。因此，答案为D)。 study? D）【精析】事实细节题。新闻开头提到，鸡肉等白肉 可能会像红肉一样提高血液胆固醇水平，这一发|肉比红肉可能更有益于我们的健康。因此，答案为C)。 Questions 3 and 4 are based on the news report you have just heard. At around half past nine this morning, a trailer attached to a lorry turned over at the crossing of High Street in Milton. Hundreds of frozen turkeys were spilled all over the road. It is reported that nobody was hurt in the incident, but police said it may affect traffic and Christmas dinners. (3) With just one week to go before Christmas, there areworries that local supermarket supplies of this holiday favoritemay be affected. A police spokeswoman said that officers were currently in attendance at the scene. She stated that the driver of the lorry had been arrested on suspicion of dangerous driving. (4)The crossing on High Street is a well-known accident blackspot.This year alo","exd":""},{"no":2,"en":"What did the researchers acknowledge?","zh":"研究人员承认了什么？","opts":["They do not know all the <b class=\"vhl-w\">effects<\/b> of eating meat.","Red meat itself does not <b class=\"vhl-w\">cause<\/b> heart <b class=\"vhl-w\">diseases<\/b>.","White meat may be healthier than red meat.","<b class=\"vhl-w\">Vegetarian<\/b> <b class=\"vhl-w\">protein<\/b> may be easier to <b class=\"vhl-w\">absorb<\/b>."],"ans":"C","oz":["他们并不了解食用肉类所带来的所有影响。","红肉本身并不会导致心脏病。","白肉可能比红肉更健康。","植物性蛋白质可能更容易被人体吸收。"],"ex":"2.What did the researchers acknowledge? C）【精析】事实细节题。新闻中提到，研究小组承认，白 答案详解","exd":""}]},{"no":2,"section":"Section A","label":"News Report 2","start":172.8,"end":267.33,"sents":[{"t":172.8,"e":182.7,"en":"At around half past nine this morning, a <b class=\"vhl-w\">trailer<\/b> <b class=\"vhl-w\">attached<\/b> to a <b class=\"vhl-w\">lorry<\/b> turned over at the crossing of High Street in Milton.","zh":"今天早上9:30 左右，一辆挂在卡车上的拖车在米尔顿的 商业街十字路口翻倒了。"},{"t":182.7,"e":187.23,"en":"Hundreds of frozen <b class=\"vhl-w\">turkeys<\/b> were <b class=\"vhl-w\">spilled<\/b> all over the road.","zh":"数百只冷冻火鸡散落 在道路上。"},{"t":187.23,"e":196.41,"en":"It is reported that nobody was hurt in the <b class=\"vhl-w\">incident<\/b>, but police said it may <b class=\"vhl-w\">affect<\/b> traffic and Christmas dinners.","zh":"据报道，事故中无人受伤。但警方表示，这可能会影响交通和圣 诞晚餐。"},{"t":196.41,"e":206.31,"en":"With just one week <b class=\"vhl-p\">to go<\/b><span class=\"phm\">（剩下的；外带的）<\/span> before Christmas, there are worries that local supermarket <b class=\"vhl-w\">supplies<\/b> of this holiday favorite may be <b class=\"vhl-w\">affected<\/b>.","zh":"因为离圣诞节只有一周了，人们担心当地 超市对这一节日最受欢迎商品的供应可能会受到影响。"},{"t":206.31,"e":212.35,"en":"A police <b class=\"vhl-w\">spokeswoman<\/b> said that officers were <b class=\"vhl-w\">currently<\/b> in <b class=\"vhl-w\">attendance<\/b> at the <b class=\"vhl-w\">scene<\/b>.","zh":"一位警方女发言人表示，目前现场有警察值班。"},{"t":212.35,"e":218.74,"en":"She <b class=\"vhl-w\">stated<\/b> that the driver of the <b class=\"vhl-w\">lorry<\/b> had been <b class=\"vhl-w\">arrested<\/b> on <b class=\"vhl-w\">suspicion<\/b> of dangerous driving.","zh":"她称卡车司机因涉嫌危险驾驶而被捕。"},{"t":218.74,"e":223.99,"en":"The crossing on High Street is a <b class=\"vhl-w\">well<\/b>-known accident blackspot.","zh":"商业街的十字路 口是有名的交通事故多发地区。"},{"t":223.99,"e":241.75,"en":"This year alone, there have been seven traffic accidents at this <b class=\"vhl-w\">location<\/b>. <b class=\"vhl-w\">Thankfully<\/b>, none of these accidents have <b class=\"vhl-w\">resulted<\/b> in serious <b class=\"vhl-w\">injury<\/b>.","zh":"仅今年一年，这个地方就已经发生 七起交通事故了。值得庆幸的是,这些事故都没有造成严重伤害。"}],"questions":[{"no":3,"en":"What does the news report say about the accident at the crossing of High Street in Milton?","zh":"关于米尔顿商业街十字路口的事故，新闻报道怎么说？","opts":["It may have been <b class=\"vhl-p\">due to<\/b><span class=\"phm\">（由于；因为）<\/span> the <b class=\"vhl-w\">lorry<\/b> driver's <b class=\"vhl-w\">drunk<\/b> driving.","It may <b class=\"vhl-w\">affect<\/b> the local <b class=\"vhl-w\">supply<\/b> of <b class=\"vhl-w\">turkeys<\/b> for Christmas.","It <b class=\"vhl-w\">interrupted<\/b> traffic for several hours <b class=\"vhl-w\">running<\/b>.","It was <b class=\"vhl-w\">caused<\/b> by a <b class=\"vhl-w\">lorry<\/b> <b class=\"vhl-w\">running<\/b> into a <b class=\"vhl-w\">trailer<\/b>."],"ans":"B","oz":["这可能是由于卡车司机酒后驾驶所致。","这可能会影响圣诞节期间当地的火鸡供应情况。","它导致交通中断了连续数小时。","该事故是由一辆卡车撞上拖车所致。"],"ex":"3.What does the news report say about the accident 案为 B)。 at the crossing of High Street in Milton? B）【精析】事实细节题。新闻开头提到，今天早上 9:30左右，一辆挂在卡车上的拖车在米尔顿的商业 街十字路口翻倒了，数百只冷冻火鸡散落在道路 上。接着新闻指出离圣诞节只有一周了，人们担心 当地超市的火鸡供应可能会受到影响。因此，答「案为C)。 Questions 5 to 7 are based on the news report you have just heard. India launched its helicopter taxi service on Monday, promising to ferry customers the 40 miles between Bangalore's Electronic City tech hub and the International Airport terminal in 15 minutes. Customers can book their helicopter ride through a mobile app.(5)The service，which claims to be the first of its kind in India,offers only one route,but Bangalore airport will add more once it gets approval. Helicopter taxi is not an affordable option formany travelers.(6)A car ride for the same journey costs less than half as much.(7)But Bangalore airport says it is a competitive alternative to a car ride for te","exd":""},{"no":4,"en":"What do we learn about the crossing on High Street?","zh":"我们对商业街的十字路 口有何了解？","opts":["It has been the <b class=\"vhl-w\">scene<\/b> of several <b class=\"vhl-w\">fatal<\/b> accidents <b class=\"vhl-w\">recently<\/b>.","It is the <b class=\"vhl-w\">spot<\/b> that <b class=\"vhl-w\">causes<\/b> the local police a lot of worry.","It has <b class=\"vhl-w\">witnessed<\/b> several traffic accidents this year.","It is a <b class=\"vhl-w\">location<\/b> <b class=\"vhl-w\">frequented<\/b> by local traffic police."],"ans":"A","oz":["该地近期发生了数起致命事故。","正是这个地方让当地警方十分担忧。","今年该地区已发生数起交通事故。","该地点是当地交通警察经常出勤的地点。"],"ex":"4.What do we learn about the crossing on High Street? C）【精析】事实细节题。新闻中提到，商业街的十字 路口是有名的交通事故多发地区。仅今年一年，这 个地方就已经发生七起交通事故了。因此，答 答案详解 A）【精析】细节推断题。新闻中提到，乘坐计程直升 机对于许多旅客来说是负担不起的选择，同样的 行程乘坐汽车的费用不到它的一半。由此推断，乘 坐计程直升机的费用是乘坐汽车的两倍多。因此， 答案为A)。","exd":""}]},{"no":3,"section":"Section A","label":"News Report 3","start":284.07,"end":421.97,"sents":[{"t":284.07,"e":300.04,"en":"India <b class=\"vhl-w\">launched<\/b> its <b class=\"vhl-w\">helicopter<\/b> <b class=\"vhl-w\">taxi<\/b> service on Monday, <b class=\"vhl-w\">promising<\/b> to <b class=\"vhl-w\">ferry<\/b> customers the 40 miles between Bangalore's <b class=\"vhl-w\">Electronic<\/b> City <b class=\"vhl-w\">tech<\/b> hub and the International Airport <b class=\"vhl-w\">terminal<\/b> in 15 <b class=\"vhl-w\">minutes<\/b>.","zh":"印度于周一推出了计程直升机服务，承诺为客户提供从班加罗尔电子城市技 术中心到国际机场航站楼之间40 英里的接送服务，只需要15 分钟。"},{"t":300.04,"e":304.79,"en":"Customers can <b class=\"vhl-w\">book<\/b> their <b class=\"vhl-w\">helicopter<\/b> ride through a <b class=\"vhl-w\">mobile<\/b> <b class=\"vhl-w\">app<\/b>.","zh":"客户可以通过手 机app 预订乘坐直升机。"},{"t":304.79,"e":315.7,"en":"The service, which <b class=\"vhl-w\">claims<\/b> to be the first of its kind in India, offers only one <b class=\"vhl-w\">route<\/b>, but Bangalore airport will <b class=\"vhl-w\">add<\/b> more once it gets <b class=\"vhl-w\">approval<\/b>.","zh":"据称这是印度国内前所未有的服务， 仅提供一条航线，但一旦获得批准，班加罗尔机场将增加更多航线。"},{"t":315.7,"e":320.97,"en":"<b class=\"vhl-w\">Helicopter<\/b> <b class=\"vhl-w\">taxi<\/b> is not an <b class=\"vhl-w\">affordable<\/b> <b class=\"vhl-w\">option<\/b> for many travelers.","zh":"计程直升机对于许 多旅客来说是负担不起的选择。"},{"t":320.97,"e":325.56,"en":"A car ride for the same journey <b class=\"vhl-w\">costs<\/b> less than half as much.","zh":"同样的行程乘坐汽 车的费用不到它的一半。"},{"t":325.56,"e":333.86,"en":"But Bangalore airport says it is a <b class=\"vhl-w\">competitive<\/b> <b class=\"vhl-w\">alternative<\/b> to a car ride for <b class=\"vhl-w\">tech<\/b> <b class=\"vhl-w\">executives<\/b> in a hurry.","zh":"但班加罗尔机场表示，对于匆忙赶路的技术主管来说，这是一种有 竞争力的备选方式。"},{"t":333.86,"e":348.21,"en":"\"A large number of high-<b class=\"vhl-w\">class<\/b> travelers, <b class=\"vhl-w\">including<\/b> CEOs, have to spend more than three hours by road to get there-and that is a <b class=\"vhl-w\">loss<\/b> of time,\" a Bangalore airport <b class=\"vhl-w\">spokesperson<\/b> said.","zh":"班加罗尔机场的一位发言人表示：“对于包括首席执行官在内的大量高级旅客，必须花 三个多小时的陆路车程才能到达那里，这是一种时间上的浪费。”"},{"t":348.21,"e":353.82,"en":"\"This is not a low <b class=\"vhl-w\">cost<\/b> <b class=\"vhl-w\">option<\/b>, but it is an <b class=\"vhl-w\">option<\/b>,\" she <b class=\"vhl-w\">added<\/b>.","zh":"她补充道：“这不 是一个低成本的选择，但却是一个选择。”"},{"t":353.82,"e":359.2,"en":"The <b class=\"vhl-w\">helicopters<\/b> <b class=\"vhl-w\">ferried<\/b> around eight customers to the airport on their first day.","zh":"直 升机在第一天就将大约八名乘客运送到机场。"},{"t":359.2,"e":364.79,"en":"The <b class=\"vhl-w\">company<\/b> that owns and <b class=\"vhl-w\">operates<\/b> the service is called Thumby <b class=\"vhl-w\">Aviation<\/b>.","zh":"拥有 并运营该服务的公司叫做Thumby Aviation。"},{"t":364.79,"e":375.63,"en":"It <b class=\"vhl-w\">previously<\/b> <b class=\"vhl-w\">specialized<\/b> <b class=\"vhl-p\">in private<\/b><span class=\"phm\">（私自）<\/span> <b class=\"vhl-w\">charter<\/b> <b class=\"vhl-w\">flights<\/b> for government <b class=\"vhl-w\">officials<\/b>.","zh":"该公司 此前专门为政府官员提供私人包机。"}],"questions":[{"no":5,"en":"What is Bangalore airport trying to do about the helicopter taxi service?","zh":"对于 计程直升机服务，班加罗尔机场试图做什么？","opts":["Get <b class=\"vhl-w\">approval<\/b> to <b class=\"vhl-w\">add<\/b> more <b class=\"vhl-w\">routes<\/b>.","<b class=\"vhl-w\">Attract<\/b> more international tourists.","<b class=\"vhl-w\">Advertise<\/b> it through a <b class=\"vhl-w\">mobile<\/b> <b class=\"vhl-w\">app<\/b>.","<b class=\"vhl-p\">Make it<\/b><span class=\"phm\">（成功；准时到达）<\/span> <b class=\"vhl-w\">affordable<\/b> to common <b class=\"vhl-w\">folk<\/b>."],"ans":"A","oz":["获取批准，以便增加更多路线。","吸引更多国际游客。","通过移动应用进行广告宣传。","让普通民众也能负担得起。"],"ex":"5.What is Bangalore airport trying todo about the」 helicopter taxi service? A）【精析】事实细节题。新闻中提到，印度推出的计 程直升机服务据称是其国内前所未有的，只有一 条航线，但一旦获得批准，班加罗尔机场将增加更 多航线。因此，答案为A)。","exd":""},{"no":6,"en":"What do we learn from the news report about the helicopter taxi ride?","zh":"我们 从有关计程直升机的新闻报道中了解到了什么？","opts":["It <b class=\"vhl-w\">costs<\/b> more than twice <b class=\"vhl-p\">as much as<\/b><span class=\"phm\">（和……一样多；达到……程度）<\/span> a car ride.","It is <b class=\"vhl-w\">gaining<\/b> <b class=\"vhl-w\">popularity<\/b> among <b class=\"vhl-w\">ordinary<\/b> Indians.","It symbolizes India's <b class=\"vhl-w\">advancement<\/b> in high-<b class=\"vhl-w\">tech<\/b>.","It can get anywhere in the city <b class=\"vhl-w\">within<\/b> 15 <b class=\"vhl-w\">minutes<\/b>."],"ans":"B","oz":["其费用是乘车费用的两倍多。","它在普通印度人中越来越受欢迎。","它象征着印度在高科技领域的进步。","它可以在15分钟内抵达城市中的任何地点。"],"ex":"6.What do we learn from the news report about the taxi service? helicopter taxi ride? B）【精析】细节推断题。新闻中提到，班加罗尔机场 2022年9月四级第1套详解第2页共13页淘宝店铺：学海无涯教育","exd":""},{"no":7,"en":"Who are the targeted customers of the helicopter taxi service?","zh":"谁是计程直 升机服务的目标客户？","opts":["International tourists.","High-<b class=\"vhl-w\">class<\/b> travelers.","<b class=\"vhl-w\">Prominent<\/b> superstars.","Customers in a hurry."],"ans":"B","oz":["国际游客。","高端旅客。","杰出的超级明星。","赶时间的顾客。"],"ex":"7.Who are the targeted customers of the helicopter taxi service? B）【精析】细节推断题。新闻中提到，班加罗尔机场 车程是一种时间上的浪费。由此推断，计程直升机 服务的目标客户不是普通人，而是高端旅客。因 此，答案为B)。","exd":""}]},{"no":4,"section":"Section B","label":"Conversation 1","start":471.99,"end":653.44,"sents":[{"t":471.99,"e":476.96,"en":"W: Hi, I wish to buy some <b class=\"vhl-w\">cheese<\/b> for a <b class=\"vhl-w\">barbecue<\/b> this weekend.","zh":"女：嗨，我想买些 奶酪周末烧烤用。"},{"t":476.96,"e":478.5,"en":"M: What kind would you like?","zh":"男：你想要什么样的？"},{"t":478.5,"e":481.35,"en":"W: Sorry, I don't know much about <b class=\"vhl-w\">cheese<\/b>.","zh":"女：对不起，我对奶酪不太了解。"},{"t":481.35,"e":485.17,"en":"What <b class=\"vhl-w\">type<\/b> do you think would <b class=\"vhl-p\">be suitable for<\/b><span class=\"phm\">（适合于；适合）<\/span> a <b class=\"vhl-w\">barbecue<\/b>?","zh":"你认为哪种适合烧 烤？"},{"t":485.17,"e":486.66,"en":"M: That's <b class=\"vhl-w\">easy<\/b>!","zh":"男：这很容易！"},{"t":486.66,"e":490.52,"en":"For a <b class=\"vhl-w\">barbecue<\/b>, you could have any <b class=\"vhl-w\">cheese<\/b> you want.","zh":"对于烧烤野餐，你可以选用 你想要的任何一种奶酪。"},{"t":490.52,"e":497.8,"en":"I imagine there will be different foods and people will just help themselves and eat at their own <b class=\"vhl-w\">pace<\/b>, <b class=\"vhl-w\">right<\/b>?","zh":"我想到时候会有不同的食物，人们会自助，按照自己的节奏吃，对 吗？"},{"t":497.8,"e":501.49,"en":"W: Yes, <b class=\"vhl-w\">exactly<\/b>. It will be very <b class=\"vhl-w\">casual<\/b>.","zh":"女：是的，的确如此。到时候是非常随意 的。"},{"t":501.49,"e":506.76,"en":"We will just be a small group of friends <b class=\"vhl-w\">gathering<\/b> together at Washington <b class=\"vhl-w\">Park<\/b>.","zh":"我 们只是一小群朋友在华盛顿公园聚会。"},{"t":506.76,"e":510.62,"en":"There will be around 20 of us, <b class=\"vhl-w\">including<\/b> children.","zh":"我们大约有20 人，包括孩子。"},{"t":510.62,"e":514.45,"en":"M: Great! So you could have different <b class=\"vhl-w\">types<\/b> of <b class=\"vhl-w\">cheese<\/b>.","zh":"男：太棒了！所以你可以 买不同类型的奶酪。"},{"t":514.45,"e":516.64,"en":"How much would you like to spend?","zh":"你想花多少钱？"},{"t":516.64,"e":520.66,"en":"W: Not very much. <b class=\"vhl-w\">Let<\/b>'s say $30.","zh":"女：不太多，大概30 美元。"},{"t":520.66,"e":526.05,"en":"M: I would suggest having at least one soft <b class=\"vhl-w\">cheese<\/b> and one hard <b class=\"vhl-w\">cheese<\/b>.","zh":"男：我建 议至少一块软奶酪和一块硬奶酪。"},{"t":526.05,"e":530.76,"en":"That will offer you a good <b class=\"vhl-w\">variety<\/b> to <b class=\"vhl-w\">suit<\/b> different people's tastes.","zh":"这将为你提供多 种选择，以适应不同的人的口味。"},{"t":530.76,"e":532.18,"en":"W: That <b class=\"vhl-w\">sounds<\/b> good.","zh":"女：听起来不错。"},{"t":532.18,"e":536.8,"en":"What's the difference between a soft <b class=\"vhl-w\">cheese<\/b> and a hard <b class=\"vhl-w\">cheese<\/b>?","zh":"软奶酪和硬奶酪 有什么区别？"},{"t":536.8,"e":538.64,"en":"M: <b class=\"vhl-w\">Well<\/b>, it depends.","zh":"男：嗯，得看具体情况。"},{"t":538.64,"e":546.71,"en":"But <b class=\"vhl-w\">generally<\/b> speaking, soft <b class=\"vhl-w\">cheeses<\/b> are <b class=\"vhl-w\">creamy<\/b> and go <b class=\"vhl-w\">well<\/b> with sweet things like <b class=\"vhl-w\">honey<\/b> and <b class=\"vhl-w\">jam<\/b>.","zh":"但一般来说，软奶酪是奶油状的，与蜂蜜和果酱等甜食搭配很好。"},{"t":546.71,"e":550.35,"en":"I would suggest something like this Spanish <b class=\"vhl-w\">goat<\/b> <b class=\"vhl-w\">cheese<\/b>.","zh":"我推荐这个西班牙山羊 奶酪。"},{"t":550.35,"e":554.47,"en":"It's only $15, a very good price.","zh":"这个只要15 美元，价格很合适。"},{"t":554.47,"e":560.83,"en":"You can spread it on bread with a knife, and then <b class=\"vhl-w\">add<\/b> a tiny bit of <b class=\"vhl-w\">honey<\/b> on top.","zh":"你可以用刀把它抹在面包上，然后在上面加一点蜂蜜。"},{"t":560.83,"e":563.95,"en":"It's delicious. Children love it.","zh":"很好吃。孩子们喜欢吃。"},{"t":563.95,"e":567.57,"en":"W: Okay, great. What about a hard <b class=\"vhl-w\">cheese<\/b>?","zh":"女：好的，太好了。硬奶酪怎么样？"},{"t":567.57,"e":572.8,"en":"M: Yes, for hard <b class=\"vhl-w\">cheese<\/b>, I would <b class=\"vhl-w\">recommend<\/b> this Italian one here.","zh":"男：至于硬奶酪， 我推荐这个意大利的。"},{"t":572.8,"e":576.63,"en":"It has a very strong smell and a dry <b class=\"vhl-w\">flavor<\/b>.","zh":"它味道浓郁，口感干爽。"},{"t":576.63,"e":582.93,"en":"You can cut it into <b class=\"vhl-w\">thin<\/b> <b class=\"vhl-w\">slices<\/b> and eat it on its own. It's $16.","zh":"你可以把它切成薄片 单独吃。价格是16 美元。"},{"t":582.93,"e":585.08,"en":"W: Okay, I'll take both.","zh":"女：好吧，我两个都要。"},{"t":585.08,"e":592.58,"en":"Thank you for your help.","zh":"谢谢你的帮助。"}],"questions":[{"no":8,"en":"What does the woman plan to do for the weekend?","zh":"这位女士周末打算做什 么？","opts":["<b class=\"vhl-w\">Treat<\/b> her friends in a <b class=\"vhl-w\">bar<\/b>.","Take a trip to Washington.","Make some <b class=\"vhl-w\">cheese<\/b>.","Throw a party."],"ans":"D","oz":["在酒吧里好好款待她的朋友们。","去华盛顿旅行吧。","做些奶酪吧。","举办一场派对。"],"ex":"8.What does the woman plan to do for the weekend? D）【精析】细节推断题。对话开头，女士说想买些奶 酪周末烧烤用，是一小群朋友在华盛顿公园聚会。 由此可以推断，女士周末计划举办一次聚会。因 此，答案为D)。","exd":""},{"no":9,"en":"What does the man suggest the woman do?","zh":"男士建议女士做什么？","opts":["Spend no more than 30 dollars.","Buy different kinds of <b class=\"vhl-w\">cheese<\/b>.","Help him prepare the <b class=\"vhl-w\">barbecue<\/b>.","Find out different people's tastes."],"ans":"B","oz":["消费金额不得超过30美元。","购买不同种类的奶酪。","帮他准备烧烤食材。","了解不同人的品味。"],"ex":"9.What does the man suggest the woman do? B）【精析】事实细节题。男士在了解了女士周末烧烤 的基本情况后，建议女士购买不同类型的奶酪，至「 少买一块软奶酪和一块硬奶酪，这会满足不同人 的口味。因此，答案为B)。 Questions 12 to 15 are based on the conversation you have just heard. M: Our school is replacing printed textbooks with e-textbooks next semester. I can’t wait. W:Really?(12)What about the cost， not only buying all those tablets,but the software and electronic infrastructure that goes with it，not to mention retraining all the teachers and administration staff? M:Sure， the initial expenditure will be high,but much lower afterwards.Besides that, tablet prices continue to drop and are becoming increasingly affordable. (13)Anyway, tablets help students learn up to 80% faster. W: Not necessarily. (14) Tablets have too many distractions. Students may pay attention to apps, games and websites instead of their teachers. In fact, research suggests that people who read pri","exd":""},{"no":10,"en":"What does the man say about Spanish goat cheese?","zh":"男士怎么评价西班牙 山羊奶酪？","opts":["It is the best kind of hard <b class=\"vhl-w\">cheese<\/b>.","It is the most popular in Spain.","It is more delicious than <b class=\"vhl-w\">honey<\/b>.","It is a good choice for children."],"ans":"D","oz":["这是最优质的硬质奶酪。","它是西班牙最受欢迎的。","它比蜂蜜更美味。","这对孩子来说是个不错的选择。"],"ex":"10. What does the man say about Spanish goat cheese? D【精析】事实细节题。在谈到软奶酪时，男士建议 女士买西班牙山羊奶酪，价格很合适，可以把奶酪 抹到面包上，然后在上面加一点蜂蜜，孩子们喜欢 吃。因此，答案为D)。","exd":""},{"no":11,"en":"What is the woman going to do at the end of the conversation?","zh":"对话末尾， 女士说会做什么？","opts":["Buy what the man <b class=\"vhl-w\">recommended<\/b>.","Have a taste of both of the <b class=\"vhl-w\">cheeses<\/b>.","Choose one of the two <b class=\"vhl-w\">types<\/b> of <b class=\"vhl-w\">cheese<\/b>.","Ask the man to cut the <b class=\"vhl-w\">cheese<\/b> into <b class=\"vhl-w\">slices<\/b>."],"ans":"A","oz":["买他推荐的东西。","请品尝这两种奶酪。","请选择这两种奶酪类型之一。","请那位男士把奶酪切成薄片。"],"ex":"11. What is the woman going to do at the end of the conversation? A）【精析】事实细节题。对话中，男士向女士推荐了 软硬两种奶酪并介绍了各自的优点，女士听后表 示两种都要买。因此，答案为A)。","exd":""}]},{"no":5,"section":"Section B","label":"Conversation 2","start":671.39,"end":884.53,"sents":[{"t":671.39,"e":677.72,"en":"M: Our school is <b class=\"vhl-w\">replacing<\/b> printed <b class=\"vhl-w\">textbooks<\/b> with e-<b class=\"vhl-w\">textbooks<\/b> next <b class=\"vhl-w\">semester<\/b>.","zh":"男： 我们学校下学期将用电子课本取代纸质课本。"},{"t":677.72,"e":679.03,"en":"I can't wait.","zh":"我都快等不及了。"},{"t":679.03,"e":693.55,"en":"W: Really? What about the <b class=\"vhl-w\">cost<\/b>, not only buying all those <b class=\"vhl-w\">tablets<\/b>, but the <b class=\"vhl-w\">software<\/b> and <b class=\"vhl-w\">electronic<\/b> <b class=\"vhl-w\">infrastructure<\/b> that goes with it, <b class=\"vhl-p\">not to mention<\/b><span class=\"phm\">（更不用说）<\/span> retraining all the teachers and <b class=\"vhl-w\">administration<\/b> <b class=\"vhl-w\">staff<\/b>?","zh":"女：真的吗？费用如何？不仅要购买平板电脑，还要购买配套的软 件和电子设备，更不用说对有教师和管理人员进行再培训了。"},{"t":693.55,"e":699.14,"en":"M: Sure, the <b class=\"vhl-w\">initial<\/b> <b class=\"vhl-w\">expenditure<\/b> will be high, but much <b class=\"vhl-w\">lower<\/b> <b class=\"vhl-w\">afterwards<\/b>.","zh":"男：当然， 初期支出会很高，但之后会低很多。"},{"t":699.14,"e":705.36,"en":"Besides that, <b class=\"vhl-w\">tablet<\/b> prices continue to <b class=\"vhl-w\">drop<\/b> and are becoming <b class=\"vhl-w\">increasingly<\/b> <b class=\"vhl-w\">affordable<\/b>.","zh":"除此之外，平板电脑价格继续下降，变得越越便宜。"},{"t":705.36,"e":710.01,"en":"Anyway, <b class=\"vhl-w\">tablets<\/b> help students learn <b class=\"vhl-p\">up to<\/b><span class=\"phm\">（直到；多达）<\/span> 80% faster.","zh":"不管怎么说，平板电脑可以 帮助学生提高80%的学习速度。"},{"t":710.01,"e":711.76,"en":"W: <b class=\"vhl-p\">Not necessarily<\/b><span class=\"phm\">（不见得；未必）<\/span>.","zh":"女：不一定。"},{"t":711.76,"e":714.56,"en":"<b class=\"vhl-w\">Tablets<\/b> have too many <b class=\"vhl-w\">distractions<\/b>.","zh":"平板电脑有太多让人分心的内容。"},{"t":714.56,"e":721.19,"en":"Students may <b class=\"vhl-w\">pay<\/b> attention to <b class=\"vhl-w\">apps<\/b>, games and websites instead of their teachers.","zh":"学生可能会把注意力放在应用程序、游戏和网站上，而不是他们的老师身上。"},{"t":721.19,"e":733.16,"en":"In fact, research suggests that people who read printed text <b class=\"vhl-w\">comprehend<\/b> more, remember more and learn 30% more than those who read <b class=\"vhl-w\">digital<\/b> text.","zh":"事实上，研究表明， 阅读纸质文本的人比阅读数字文本的人理解得更多，记住的更多，学到的知识也多出30%。"},{"t":733.16,"e":741.07,"en":"M: Yes. But <b class=\"vhl-w\">tablets<\/b> <b class=\"vhl-w\">contain<\/b> many <b class=\"vhl-w\">technological<\/b> <b class=\"vhl-w\">features<\/b> that are not <b class=\"vhl-w\">found<\/b> in printed <b class=\"vhl-w\">textbooks<\/b>.","zh":"男：是的，但平板电脑有许多纸质课本中没有的技术特征。"},{"t":741.07,"e":742.12,"en":"Think about it.","zh":"想想看。"},{"t":742.12,"e":752.63,"en":"Students are able to <b class=\"vhl-w\">highlight<\/b> and <b class=\"vhl-w\">edit<\/b> text, write notes and search for information much more quickly than they can with printed <b class=\"vhl-w\">textbooks<\/b>.","zh":"与纸质课本相比，学生们能够更 快地在课本中做标记和批注、写笔记并搜索信息。"},{"t":752.63,"e":757.9,"en":"And what about all those trees that are <b class=\"vhl-p\">cut down<\/b><span class=\"phm\">（削减；缩短）<\/span> to make printed <b class=\"vhl-w\">books<\/b>?","zh":"还有， 那些为了制作印刷书籍而砍伐的树木呢？"},{"t":757.9,"e":765.28,"en":"W: <b class=\"vhl-w\">Actually<\/b>, <b class=\"vhl-w\">manufacturing<\/b> <b class=\"vhl-w\">tablets<\/b> is <b class=\"vhl-w\">environmentally<\/b> <b class=\"vhl-w\">destructive<\/b> and dangerous to human health.","zh":"女：事实上，制造平板电脑会破坏环境，并危害人类的健康。"},{"t":765.28,"e":775.01,"en":"The health <b class=\"vhl-w\">impacts<\/b> from making one <b class=\"vhl-w\">electronic<\/b> <b class=\"vhl-w\">reader<\/b> are 70 times greater than those from making a single printed <b class=\"vhl-w\">book<\/b>.","zh":"生产一台电子阅读器对人们健康的影响比制作一本纸 质书强70 倍。"},{"t":775.01,"e":780.16,"en":"A lot of <b class=\"vhl-w\">minerals<\/b> are extracted from the earth to make <b class=\"vhl-w\">electronic<\/b> <b class=\"vhl-w\">readers<\/b>.","zh":"人们从 地球上提取了许多矿物来制造电子阅读器。"},{"t":780.16,"e":783.39,"en":"It does far more <b class=\"vhl-p\">damage to<\/b><span class=\"phm\">（损害；损坏）<\/span> the environment.","zh":"这对环境的破坏要大得多。"},{"t":783.39,"e":792.78,"en":"M: Yes. But the <b class=\"vhl-w\">software<\/b> for <b class=\"vhl-w\">electronic<\/b> <b class=\"vhl-w\">readers<\/b> can be <b class=\"vhl-w\">updated<\/b> <b class=\"vhl-w\">instantly<\/b> without the need for buying a whole lot of new <b class=\"vhl-w\">books<\/b>.","zh":"男：是的。但电子阅读器的软件可以立即更新， 无需购买一大堆新书。"},{"t":792.78,"e":795.31,"en":"That's better for the environment.","zh":"这样对环境更好。"},{"t":795.31,"e":799.11,"en":"W: But the <b class=\"vhl-w\">core<\/b> <b class=\"vhl-w\">curriculum<\/b> doesn't change that much.","zh":"女：但核心课程没有太大 变化。"},{"t":799.11,"e":807.0,"en":"Printed <b class=\"vhl-w\">textbooks<\/b> that are not <b class=\"vhl-w\">brand<\/b> new, still <b class=\"vhl-w\">contain<\/b> the basic <b class=\"vhl-w\">relevant<\/b> information of <b class=\"vhl-w\">core<\/b> <b class=\"vhl-w\">subjects<\/b>.","zh":"那些不是全新的印刷书籍仍然包含核心科目的基本相关信息。"},{"t":807.0,"e":810.12,"en":"M: <b class=\"vhl-w\">Well<\/b>, I'm looking <b class=\"vhl-w\">forward<\/b> to the change.","zh":"男：嗯，我期待着变化。"},{"t":810.12,"e":819.19,"en":"W: I'll <b class=\"vhl-p\">stick with<\/b><span class=\"phm\">（继续做；坚持）<\/span> my printed <b class=\"vhl-w\">books<\/b>.","zh":"女：我会坚持使用纸质书。"}],"questions":[{"no":12,"en":"What does the woman say about using e-textbooks?","zh":"关于使用电子教科书， 女士说了什么？","opts":["New teachers and <b class=\"vhl-w\">staff<\/b> have to be <b class=\"vhl-w\">recruited<\/b>.","It might take some time for students to <b class=\"vhl-w\">adapt<\/b>.","It <b class=\"vhl-w\">involves<\/b> buying lots of <b class=\"vhl-w\">tablets<\/b> and <b class=\"vhl-w\">software<\/b>.","The <b class=\"vhl-w\">software<\/b> has to be <b class=\"vhl-w\">constantly<\/b> <b class=\"vhl-w\">upgraded<\/b>."],"ans":"C","oz":["必须招聘新的教师和工作人员。","学生可能需要一段时间来适应。","这涉及购买大量平板电脑和软件。","该软件必须持续升级。"],"ex":"12.What does the woman say about using c-textbooks? C）【精析】事实细节题。对话开头，男士非常期待下 学期使用电子课本，女士却不以为然，她认为使用 电子课本不仅要购买平板电脑，还要购买配套的 软件和电子设备，还要对所有教师和管理人员进 行再培训，这需要花费很多钱。由此可知，使用电 子课本需要购买平板电脑和软件。因此，答 案为C)。 13.According to the man,how can the use of tablets benefit students? A）【精析】事实细节题。对话中，男士认为平板电脑 可以帮助学生提高80%的学习速度。由此可知， 男士认为使用平板电脑能提高学习效率。因此， 答案为A)。 SectionC Questions 16 to 18 are based on the passage you have just heard, In social psychology, the term “person perception” refers to the mental processes that we use to form impressions of other people.(16)It includes not just how we form these impressions, but the conclusions we make about other people based on our impressions.Consider how often you make this kind of judgment every day. When you meet with a new coworker, you immediately begin to develop an initial impression of this person. When you visit the grocery store, you might draw conclusions a","exd":""},{"no":13,"en":"According to the man, how can the use of tablets benefit students?","zh":"按照该 男士的说法，使用平板电脑如何使学生受益？","opts":["It can greatly <b class=\"vhl-w\">improve<\/b> their <b class=\"vhl-w\">learning<\/b> <b class=\"vhl-w\">efficiency<\/b>.","It can help them to <b class=\"vhl-w\">interact<\/b> more with teachers.","It can save their trouble of carrying printed <b class=\"vhl-w\">books<\/b>.","It can develop their skills in using <b class=\"vhl-w\">electronic<\/b> <b class=\"vhl-w\">devices<\/b>."],"ans":"","oz":["这能显著提高他们的学习效率。","这可以帮助他们更多地与教师互动。","这可以省去他们携带印刷书籍的麻烦。","这有助于他们提升使用电子设备的技能。"],"ex":"","exd":""},{"no":14,"en":"What does the woman say about students using tablets?","zh":"关于学生使用平 板电脑，女士说了什么？","opts":["They may have trouble <b class=\"vhl-w\">comprehending<\/b> texts.","They may <b class=\"vhl-w\">encounter<\/b> <b class=\"vhl-w\">technological<\/b> problems.","They may <b class=\"vhl-w\">pay<\/b> less <b class=\"vhl-w\">respect<\/b> to teachers.","They may get <b class=\"vhl-w\">distracted<\/b> more <b class=\"vhl-w\">easily<\/b>."],"ans":"D","oz":["他们可能在理解文本方面存在困难。","他们可能会遇到技术问题。","他们可能不会那么尊重教师。","他们可能更容易分心。"],"ex":"14. What does the woman say about students using tablets? D）【精析】事实细节题。女士认为平板电脑干扰太 多，学生可能会不关注老师而关注应用程序、游戏 和网站。也就是说，使用平板电脑的学生更容易 分心。因此，答案为D)。","exd":""},{"no":15,"en":"What does the woman say about making electronic readers?","zh":"女士对制造电 子阅读器有何看法？","opts":["It <b class=\"vhl-w\">generates<\/b> <b class=\"vhl-p\">a great deal<\/b><span class=\"phm\">（大量；许多东西）<\/span> of <b class=\"vhl-w\">electronic<\/b> <b class=\"vhl-w\">garbage<\/b>.","It does a lot of <b class=\"vhl-p\">damage to<\/b><span class=\"phm\">（损害；损坏）<\/span> the environment.","It <b class=\"vhl-w\">emits<\/b> huge <b class=\"vhl-w\">amounts<\/b> of harmful <b class=\"vhl-w\">radiation<\/b>.","It <b class=\"vhl-w\">accelerates<\/b> the <b class=\"vhl-w\">exhaustion<\/b> of <b class=\"vhl-w\">rare<\/b> <b class=\"vhl-w\">minerals<\/b>."],"ans":"B","oz":["它会产生大量电子垃圾。","它对环境造成了很大的损害。","它会释放大量有害辐射。","这会加速稀有矿物的枯竭。"],"ex":"15. What does the woman say about making electronic readers? B）【精析】事实细节题。对话中，女士认为制造平板 电脑会破坏环境，并危害人类的健康。生产一台 电子阅读器对健康的影响比制作一本纸质书强70 倍，制造电子阅读器对环境造成的损害比制作纸 质书大得多。因此，答案为B)。 个非常主观的过程，它会受到许多变量的影响。 因此，答案为B)。","exd":""}]},{"no":6,"section":"Section C","label":"Passage 1","start":933.13,"end":1088.27,"sents":[{"t":933.13,"e":943.56,"en":"In social <b class=\"vhl-w\">psychology<\/b>, the term \"person <b class=\"vhl-w\">perception<\/b>\" <b class=\"vhl-w\">refers<\/b> to the <b class=\"vhl-w\">mental<\/b> <b class=\"vhl-w\">processes<\/b> that we use to <b class=\"vhl-w\">form<\/b> <b class=\"vhl-w\">impressions<\/b> of other people.","zh":"在社会心理学中，“个体知觉”这一术语 是指我们用来对他人形成印象的心理过程。"},{"t":943.56,"e":952.59,"en":"It includes not just how we <b class=\"vhl-w\">form<\/b> these <b class=\"vhl-w\">impressions<\/b>, but the <b class=\"vhl-w\">conclusions<\/b> we make about other people <b class=\"vhl-w\">based<\/b> on our <b class=\"vhl-w\">impressions<\/b>.","zh":"它不仅包括我们如何形成这些印象，还包 括我们根据这些印象对他人做出的结论。"},{"t":952.59,"e":957.68,"en":"<b class=\"vhl-w\">Consider<\/b> how often you make this kind of <b class=\"vhl-w\">judgment<\/b> every day.","zh":"回想一下你每天 做出这种判断的频率。"},{"t":957.68,"e":964.57,"en":"When you <b class=\"vhl-p\">meet with<\/b><span class=\"phm\">（遭受）<\/span> a new coworker, you <b class=\"vhl-w\">immediately<\/b> begin to develop an <b class=\"vhl-w\">initial<\/b> <b class=\"vhl-w\">impression<\/b> of this person.","zh":"当你与新同事见面时，你会立即对此人产生初步印象。"},{"t":964.57,"e":970.59,"en":"When you visit the <b class=\"vhl-w\">grocery<\/b> store, you might <b class=\"vhl-w\">draw<\/b> <b class=\"vhl-w\">conclusions<\/b> about the <b class=\"vhl-w\">cashier<\/b> who <b class=\"vhl-w\">checks<\/b> you out.","zh":"当你去杂货店时，你可能会对为你结账的收银员做出结论。"},{"t":970.59,"e":989.43,"en":"<b class=\"vhl-w\">Obviously<\/b>, person <b class=\"vhl-w\">perception<\/b> is a very <b class=\"vhl-w\">subjective<\/b> <b class=\"vhl-w\">process<\/b> that can be <b class=\"vhl-w\">affected<\/b> by a number of <b class=\"vhl-w\">variables<\/b>, <b class=\"vhl-w\">including<\/b> the <b class=\"vhl-w\">characteristics<\/b> of the person you are <b class=\"vhl-w\">observing<\/b>, the <b class=\"vhl-w\">context<\/b> of the situation, your own personal traits, and your past experiences.","zh":"显然，个体知觉是一个非 常主观的过程，它会受到许多变量的影响，包括你所观察的人的特征、当时的情境、你自己 的个人特征和你过去的经历。"},{"t":989.43,"e":994.6,"en":"One of the <b class=\"vhl-w\">techniques<\/b> we use <b class=\"vhl-p\">in person<\/b><span class=\"phm\">（本人）<\/span> <b class=\"vhl-w\">perception<\/b> is social categorization.","zh":"我们 在个体知觉中使用的一个技巧是社会分类。"},{"t":994.6,"e":1002.18,"en":"In this <b class=\"vhl-w\">process<\/b>, we <b class=\"vhl-w\">mentally<\/b> categorize people into different groups <b class=\"vhl-w\">based<\/b> on common <b class=\"vhl-w\">characteristics<\/b>.","zh":"在这个过程中，我们根据共同的特征在心理上将们分为不同的群体。"},{"t":1002.18,"e":1008.28,"en":"Problems with this <b class=\"vhl-w\">technique<\/b> include the fact that it can <b class=\"vhl-p\">lead to errors<\/b><span class=\"phm\">（导致；引起）<\/span> and <b class=\"vhl-w\">prejudice<\/b>.","zh":"这种技巧的问题是它可能导致错误和偏见。"},{"t":1008.28,"e":1010.63,"en":"Imagine that you are getting on a bus.","zh":"想象一下你正在上一辆公交车。"},{"t":1010.63,"e":1012.86,"en":"There are only two seats <b class=\"vhl-w\">available<\/b>.","zh":"车上只剩两个空位。"},{"t":1012.86,"e":1019.78,"en":"One is <b class=\"vhl-p\">next to<\/b><span class=\"phm\">（紧挨着；旁边）<\/span> a small, <b class=\"vhl-w\">elderly<\/b> woman; the other is <b class=\"vhl-p\">next to<\/b><span class=\"phm\">（紧挨着；旁边）<\/span> a <b class=\"vhl-w\">muscular<\/b>, <b class=\"vhl-w\">fierce<\/b>-looking man.","zh":"一个挨着一位身材矮小的老妇人，另一个在一个肌肉发达、外表凶猛的男人旁边。"},{"t":1019.78,"e":1027.25,"en":"You sit <b class=\"vhl-p\">next to<\/b><span class=\"phm\">（紧挨着；旁边）<\/span> the <b class=\"vhl-w\">elderly<\/b> woman, who <b class=\"vhl-w\">unfortunately<\/b> turns out to be quite <b class=\"vhl-w\">skilled<\/b> at picking pockets.","zh":"你坐在那位老妇人旁边，不幸的是，这位老妇人很会扒窃。"},{"t":1027.25,"e":1043.45,"en":"Because of social categorization, you <b class=\"vhl-w\">immediately<\/b> <b class=\"vhl-w\">judge<\/b> the woman as <b class=\"vhl-w\">harmless<\/b>, and the man as <b class=\"vhl-w\">threatening<\/b>, <b class=\"vhl-w\">leading<\/b> to the <b class=\"vhl-w\">loss<\/b> of your wallet.","zh":"由于社会分类的原因，你立即判 断这个女人是不会伤害别人的，而这个男人是有威胁的，结果导致你丢失了钱包。"}],"questions":[{"no":16,"en":"What does the passage say we tend to do every day?","zh":"短文说我们每天倾 向于做什么？","opts":["<b class=\"vhl-p\">Communicate with<\/b><span class=\"phm\">（交流；与某人联系）<\/span> our coworkers.","<b class=\"vhl-w\">Encounter<\/b> people in different <b class=\"vhl-w\">places<\/b>.","<b class=\"vhl-w\">Judge<\/b> people <b class=\"vhl-w\">based<\/b> on our first <b class=\"vhl-w\">impressions<\/b>.","<b class=\"vhl-p\">Engage in<\/b><span class=\"phm\">（从事；参加）<\/span> <b class=\"vhl-p\">a variety of psychological activities<\/b><span class=\"phm\">（各种各样的……）<\/span>."],"ans":"C","oz":["与我们的同事沟通。","在不同的地方遇见人们。","根据我们的第一印象来评判他人。","参与多种心理活动。"],"ex":"16.What does the passage say we tend to do every day? C）【精析】细节推断题。短文开头指出，“个体知觉” 不仅包括我们如何形成对他人的印象，还包括我 们根据这些印象对他人做出的结论，并举例说明 我们经常做这样的事情。由此可知，我们经常根 据第一印象对他人做出判断。因此答案为C)。","exd":""},{"no":17,"en":"What do we learn about person perception from this passage?","zh":"关于个体 知觉，我们从这篇短文中了解到了什么？","opts":["It is an <b class=\"vhl-w\">objective<\/b> <b class=\"vhl-w\">evaluation<\/b> of a person's <b class=\"vhl-w\">character<\/b>.","It is a <b class=\"vhl-w\">mental<\/b> <b class=\"vhl-w\">process<\/b> influenced by many <b class=\"vhl-w\">factors<\/b>.","It <b class=\"vhl-w\">contributes<\/b> to the <b class=\"vhl-w\">formation<\/b> of personal traits.","It <b class=\"vhl-w\">varies<\/b> greatly among different social groups."],"ans":"B","oz":["这是一种对一个人性格的客观评价。","这是一种受多种因素影响的心理过程。","它有助于个人特质的形成。","这一情况在不同社会群体之间存在显著差异。"],"ex":"17.What do we learn about person perception from this passage? B）【精析】事实细节题。短文中提到，个体知觉是一 Questions 19 to 21 are based on the passage you have just heard. (19)Despite smartphones and socialmedia,young people today are associally competent as those from the previous generation. At least this is what a new study suggests. For the study，researchers compared teacher and parent evaluations of American children who started kindergarten in 1998,with those who began school in 2010. The former group entered kindergarten when mobile phones were luxuries. The latter group started school when mobile devices were widespread. Results showed both groups of children were rated similarly on important social skills.These included their ability to form and maintain friendships and get along with people who are different. They were also rated similarly on self-control, such as the ability to regulate their te","exd":""},{"no":18,"en":"What is the problem with using social categorization in person perception?","zh":"在个体知觉中使用社会分类会遇到什么问题？","opts":["It can <b class=\"vhl-p\">lead to incorrect judgments<\/b><span class=\"phm\">（导致；引起）<\/span>.","It can <b class=\"vhl-w\">cause<\/b> mistrust among people.","It can <b class=\"vhl-p\">result in instant losses<\/b><span class=\"phm\">（导致；引起）<\/span>.","It can <b class=\"vhl-p\">give rise to gender bias<\/b><span class=\"phm\">（引起；导致）<\/span>."],"ans":"A","oz":["这可能导致错误的判断。","这可能会导致人们之间产生不信任。","这可能导致即时损失。","这可能会导致性别偏见。"],"ex":"18.What isthe problemwithusingsocial categorization in person perception? A）【精析】事实细节题。短文中提到，我们在个体知 觉中使用的一个技巧是社会分类，在这个过程中， 我们根据共同的特征在心理上将人们分为不同的 群体。这种技巧的问题是它可能导致错误和偏 见。因此，答案为A)。 A）【精析】事实细节题。短文中提到，尽管两个群体 在测试中得分相当，但有一个例外：一天多次访问 在线游戏和社交网站的儿童社交技能稍低。由此 可知，一天多次访问社交网站的儿童，其社交技能 会受到负面影响。因此，答案为A)。","exd":""}]},{"no":7,"section":"Section C","label":"Passage 2","start":1107.83,"end":1277.79,"sents":[{"t":1107.83,"e":1116.74,"en":"<b class=\"vhl-w\">Despite<\/b> smartphones and social <b class=\"vhl-w\">media<\/b>, young people today are as socially <b class=\"vhl-w\">competent<\/b> as those from the <b class=\"vhl-w\">previous<\/b> <b class=\"vhl-w\">generation<\/b>.","zh":"今天的年轻人尽管有智能手机和社交媒体，他们与 上一代人有相似的社交能力。"},{"t":1116.74,"e":1119.99,"en":"At least this is what a new study suggests.","zh":"至少一项新的研究表明了这一点。"},{"t":1119.99,"e":1132.55,"en":"For the study, <b class=\"vhl-w\">researchers<\/b> <b class=\"vhl-w\">compared<\/b> teacher and <b class=\"vhl-w\">parent<\/b> <b class=\"vhl-w\">evaluations<\/b> of American children who started <b class=\"vhl-w\">kindergarten<\/b> in 1998, with those who began school in 2010.","zh":"在这项研 究中，研究人员比较了老师和家长对1998 年开始上幼儿园的美国儿童和2010 年开始上学的 儿童的评价。"},{"t":1132.55,"e":1137.09,"en":"The <b class=\"vhl-w\">former<\/b> group entered <b class=\"vhl-w\">kindergarten<\/b> when <b class=\"vhl-w\">mobile<\/b> phones were <b class=\"vhl-w\">luxuries<\/b>.","zh":"前者 入学时手机还是奢侈品。"},{"t":1137.09,"e":1142.0,"en":"The <b class=\"vhl-w\">latter<\/b> group started school when <b class=\"vhl-w\">mobile<\/b> <b class=\"vhl-w\">devices<\/b> were <b class=\"vhl-w\">widespread<\/b>.","zh":"后者入学 时移动设备已经普及。"},{"t":1142.0,"e":1148.7,"en":"<b class=\"vhl-w\">Results<\/b> showed both groups of children were <b class=\"vhl-w\">rated<\/b> similarly on important social skills.","zh":"结果显示，两组儿童在重要社交技能方面的评价相似。"},{"t":1148.7,"e":1155.25,"en":"These included their ability to <b class=\"vhl-w\">form<\/b> and <b class=\"vhl-w\">maintain<\/b> friendships and <b class=\"vhl-p\">get along with people<\/b><span class=\"phm\">（与某人相处）<\/span> who are different.","zh":"其中包括他们建立和维持友谊的能力，以及与不同的人相处的能力。"},{"t":1155.25,"e":1161.93,"en":"They were also <b class=\"vhl-w\">rated<\/b> similarly on <b class=\"vhl-w\">self<\/b>-control, such as the ability to <b class=\"vhl-w\">regulate<\/b> their <b class=\"vhl-w\">temper<\/b>.","zh":"他们在自我控制方面的评分也相似，比如控制自己脾气的能力。"},{"t":1161.93,"e":1171.18,"en":"In <b class=\"vhl-w\">virtually<\/b> every <b class=\"vhl-w\">comparison<\/b> made, <b class=\"vhl-w\">ratings<\/b> of social skills either remain <b class=\"vhl-w\">constant<\/b> or <b class=\"vhl-w\">improved<\/b> for the children born <b class=\"vhl-w\">later<\/b>.","zh":"在几乎每一次比较中，出生较晚的孩子对社交技能的 评分要么保持不变，要么有所提高。"},{"t":1171.18,"e":1182.04,"en":"There was one <b class=\"vhl-w\">exception<\/b>: Social skills were <b class=\"vhl-w\">slightly<\/b> <b class=\"vhl-w\">lower<\/b> for children who <b class=\"vhl-w\">accessed<\/b> online games and social <b class=\"vhl-w\">networking<\/b> <b class=\"vhl-w\">sites<\/b> many times a day.","zh":"有一个例外:一天多次访问在 线游戏和社交网站的儿童的社交技能略低。"},{"t":1182.04,"e":1191.6,"en":"<b class=\"vhl-w\">Adults<\/b> are <b class=\"vhl-w\">worried<\/b> when <b class=\"vhl-w\">technological<\/b> change starts to <b class=\"vhl-w\">undermine<\/b> <b class=\"vhl-w\">traditional<\/b> <b class=\"vhl-w\">relationships<\/b>, <b class=\"vhl-w\">particularly<\/b> the <b class=\"vhl-w\">parent<\/b>-child <b class=\"vhl-w\">relationship<\/b>.","zh":"当技术变革开始破坏传统关系，尤 其是亲子关系时，成年人感到担忧。"},{"t":1191.6,"e":1204.09,"en":"The <b class=\"vhl-w\">introduction<\/b> of telephones, <b class=\"vhl-w\">automobiles<\/b> and radio all led to <b class=\"vhl-w\">moral<\/b> <b class=\"vhl-w\">panic<\/b> among <b class=\"vhl-w\">adults<\/b> of the time, because the <b class=\"vhl-w\">technology<\/b> <b class=\"vhl-w\">allowed<\/b> children to enjoy more <b class=\"vhl-w\">freedom<\/b>.","zh":"电话、 汽车和收音机的出现都在当时的成年人中引起了道德恐慌，因为这些技术使孩子们享有更多 的自由。"},{"t":1204.09,"e":1211.94,"en":"Fears over <b class=\"vhl-w\">screen<\/b>-<b class=\"vhl-w\">based<\/b> <b class=\"vhl-w\">technology<\/b> <b class=\"vhl-w\">represent<\/b> the most <b class=\"vhl-w\">recent<\/b> <b class=\"vhl-w\">panic<\/b> <b class=\"vhl-p\">in response to<\/b><span class=\"phm\">（响应；回答）<\/span> <b class=\"vhl-w\">technological<\/b> change.","zh":"对基于屏幕的技术的担忧代表了对技术变革的最新恐慌。"},{"t":1211.94,"e":1227.82,"en":"But <b class=\"vhl-w\">overall<\/b>, the study <b class=\"vhl-w\">found<\/b> little <b class=\"vhl-w\">evidence<\/b> that time spent on <b class=\"vhl-w\">screens<\/b> was hurting social skills for most children.","zh":"但总体而言，研究发现，几乎没有证据表明在屏幕上花的时 间会损害大多数儿童的社交技能。"}],"questions":[{"no":19,"en":"What does the new study suggest about young people today and those from the previous generation?","zh":"关于现在的年轻人和上一代的年轻人，新的研究表明了什么？","opts":["Both groups spend a lot of time on <b class=\"vhl-w\">mobile<\/b> <b class=\"vhl-w\">devices<\/b>.","Both groups <b class=\"vhl-p\">attach importance to social connections<\/b><span class=\"phm\">（重视；认为重要）<\/span>.","They are <b class=\"vhl-w\">equally<\/b> <b class=\"vhl-w\">competent<\/b> in using new <b class=\"vhl-w\">technology<\/b>.","They are similar <b class=\"vhl-p\">in terms of social skills<\/b><span class=\"phm\">（用……来表示；从……的角度）<\/span>."],"ans":"D","oz":["这两组人都在移动设备上花费了大量时间。","两组人都很重视社会关系。","他们在运用新技术方面同样具备相当的能力。","他们在社交技能方面相似。"],"ex":"19. What does the new study suggest about young people todayandthosefrom the previous generation? D）【精析】事实细节题。短文开头提到，一项新的研 究指出，今天的年轻人尽管有智能手机和社交媒 体，他们与上一代人有相似的社交能力。由此可 知，两个群体在社交能力方面相似。因此，答 案为D)。","exd":""},{"no":20,"en":"What did the study find about children who accessed social networking sites many times a day?","zh":"对于一天多次访问社交网站的儿童，这项研究有何发现？","opts":["Their social skills were <b class=\"vhl-w\">negatively<\/b> <b class=\"vhl-w\">affected<\/b>.","Their school <b class=\"vhl-w\">performance<\/b> was <b class=\"vhl-w\">slightly<\/b> <b class=\"vhl-w\">lower<\/b>.","Their <b class=\"vhl-w\">emotions<\/b> were much harder to <b class=\"vhl-w\">regulate<\/b>.","Their relations with <b class=\"vhl-w\">peers<\/b> were <b class=\"vhl-w\">badly<\/b> <b class=\"vhl-w\">strained<\/b>."],"ans":"C","oz":["他们的社交技能受到了负面影响。","他们的学业表现略低。","他们的情绪要难得多调节。","他们与同龄人的关系十分紧张。"],"ex":"20.What did the study find about children who 担忧。由此可知，成年人担忧的是技术变革可能 accessed social networking sites many times 破坏他们与孩子的关系。因此，答案为C)。 a day? Questions 22 to 25 are based on the passage you have just heard. It's easy to spend all day searching for inspiration. You can find incredible videos, articles and news stories about the success of others. 2022年9月四级第1套详解第5页共13页淘宝店铺：学海无涯教育","exd":""},{"no":21,"en":"What is adults' worry about technological change?","zh":"成年人对技术变革的 担忧是什么？","opts":["It may <b class=\"vhl-p\">pose a threat<\/b><span class=\"phm\">（构成威胁）<\/span> to their children’s safety.","It may <b class=\"vhl-w\">affect<\/b> society's <b class=\"vhl-w\">traditional<\/b> <b class=\"vhl-w\">values<\/b>.","It may hurt their relations with children.","It may change their children’s ethical <b class=\"vhl-w\">values<\/b>."],"ans":"C","oz":["这可能会对其子女的安全构成威胁。","这可能会影响社会的传统价值观。","这可能会损害他们与孩子之间的关系。","这可能会改变他们孩子的道德价值观。"],"ex":"21. What is adults’ worry about technological change? C）【精析】事实细节题。短文中提到，当技术变革开 始破坏传统关系，尤其是亲子关系时，成年人感到 担忧。由此可知，成年人担忧的是技术变革可能 破坏他们与孩子的关系。因此，答案为C)。","exd":""}]},{"no":8,"section":"Section C","label":"Passage 3","start":1296.44,"end":1476.98,"sents":[{"t":1296.44,"e":1300.69,"en":"It's <b class=\"vhl-w\">easy<\/b> to spend all day searching for <b class=\"vhl-w\">inspiration<\/b>.","zh":"花一整天寻找灵感是很容易的。"},{"t":1300.69,"e":1307.27,"en":"You can find <b class=\"vhl-w\">incredible<\/b> videos, articles and news stories about the success of others.","zh":"你可以找到令人难以置信的关于他人成功的视频、文章和新闻故事。"},{"t":1307.27,"e":1314.11,"en":"The problem is that <b class=\"vhl-w\">consuming<\/b> the success and ideas of others is <b class=\"vhl-w\">passive<\/b> <b class=\"vhl-w\">inspiration<\/b>.","zh":"问题在于消费他人的成功和想法是被动的灵感。"},{"t":1314.11,"e":1320.43,"en":"Every time you read an article or listen to an <b class=\"vhl-w\">interview<\/b>, you're practicing <b class=\"vhl-w\">passive<\/b> <b class=\"vhl-w\">inspiration<\/b>.","zh":"每次你读一篇文章或听一次采访，你都在体验被动灵感。"},{"t":1320.43,"e":1324.86,"en":"You might learn something, but you don't <b class=\"vhl-w\">actually<\/b> have to do anything.","zh":"你可能会 学到一些东西，但实际上你不需要做任何事情。"},{"t":1324.86,"e":1329.71,"en":"<b class=\"vhl-w\">Hearing<\/b> about other people's success isn't the same as creating your own.","zh":"听到别 人的成功并不等同于创造自己的成功。"},{"t":1329.71,"e":1344.68,"en":"Instead, it is through the <b class=\"vhl-w\">process<\/b> of <b class=\"vhl-w\">active<\/b> <b class=\"vhl-w\">inspiration<\/b> — the <b class=\"vhl-w\">act<\/b> of creating things, <b class=\"vhl-w\">applying<\/b> new ideas to our <b class=\"vhl-w\">goals<\/b>, and making mistakes—that we discover who we are and what is important to us.","zh":"相反，只有通过积极的灵感的过程——创造事物的行为，把新想法应用 到我们的目标上，犯错误——我们才会发现我们是谁，什么对我们来说是重要的。"},{"t":1344.68,"e":1351.82,"en":"<b class=\"vhl-w\">Furthermore<\/b>, <b class=\"vhl-w\">active<\/b> <b class=\"vhl-w\">inspiration<\/b> is what <b class=\"vhl-w\">results<\/b> in <b class=\"vhl-w\">long<\/b>-term <b class=\"vhl-w\">passion<\/b> and <b class=\"vhl-w\">enthusiasm<\/b>.","zh":"此外，积极的灵感会带来长期的激情和热情。"},{"t":1351.82,"e":1357.55,"en":"Watching someone else's success might <b class=\"vhl-w\">leave<\/b> you feeling <b class=\"vhl-w\">excited<\/b> for a few <b class=\"vhl-w\">minutes<\/b>.","zh":"看着别人的成功可能会让你兴奋几分钟。"},{"t":1357.55,"e":1366.49,"en":"However, taking <b class=\"vhl-w\">action<\/b> and <b class=\"vhl-w\">applying<\/b> a new idea to your life will <b class=\"vhl-w\">inspire<\/b> you more than anything someone else can say.","zh":"然而，采取行动并将一个新的想法应用到你的生活中，会 比别人所说的更能激励你。"},{"t":1366.49,"e":1371.28,"en":"<b class=\"vhl-w\">Learning<\/b> and listening can help you think about things in a different way.","zh":"学习和 倾听可以帮助你以不同的方式思考问题。"},{"t":1371.28,"e":1377.32,"en":"But creating, producing, and <b class=\"vhl-w\">experimenting<\/b> is what drives you <b class=\"vhl-w\">forward<\/b>.","zh":"但创造、 生产和实践是推动你前进的动力。"},{"t":1377.32,"e":1384.29,"en":"<b class=\"vhl-w\">Passive<\/b> <b class=\"vhl-w\">inspiration<\/b> can give you ideas, but <b class=\"vhl-w\">active<\/b> <b class=\"vhl-w\">inspiration<\/b> will give you <b class=\"vhl-w\">power<\/b>.","zh":"被 动的灵感可以给你想法，但积极的灵感会给你力量。"},{"t":1384.29,"e":1390.86,"en":"Too often we spend our lives <b class=\"vhl-w\">consuming<\/b> the world around us instead of creating it.","zh":"很多时候，我们一生都在消费而不是创造我们周围的世界。"},{"t":1390.86,"e":1395.43,"en":"And what <b class=\"vhl-w\">matters<\/b> is the <b class=\"vhl-w\">power<\/b> your <b class=\"vhl-w\">actions<\/b> have to <b class=\"vhl-w\">inspire<\/b> you.","zh":"重要的是你的行 动所拥有的力量赋予你灵感。"},{"t":1395.43,"e":1407.85,"en":"The best <b class=\"vhl-w\">inspiration<\/b> comes from the <b class=\"vhl-w\">application<\/b> of ideas, not the <b class=\"vhl-w\">consumption<\/b> of them.","zh":"最好的灵感来自于应用想法，而不是消费这些想法。"}],"questions":[{"no":22,"en":"What does the speaker say about inspiration from consuming others' ideas and success stories?","zh":"讲话者如何看待从他人的想法和成功故事中获得的灵感？","opts":["It is <b class=\"vhl-w\">motivating<\/b>.","It is <b class=\"vhl-w\">passive<\/b>.","It is <b class=\"vhl-w\">incredible<\/b>.","It is impracticable."],"ans":"B","oz":["这很有激励作用。","它是被动的。","这真是不可思议。","这在实际操作中是不可行的。"],"ex":"22.What does the speaker say about inspiration from换，表示“引起”。 consuming others’ ideas and success stories? B）【精析】事实细节题。短文开头提到，寻找灵感是 很容易的，你可以找到关于他人成功的令人难以置 信的视频、文章和新闻报道，但问题在于，消费他人 的成功和想法是被动的灵感。因此，答案为B)。","exd":""},{"no":23,"en":"What do we learn from the passage about active inspiration?","zh":"关于积极灵 感，我们从这篇短文中学到了什么？","opts":["It <b class=\"vhl-w\">results<\/b> in short-term <b class=\"vhl-w\">excitement<\/b>.","It helps us avoid making mistakes.","It <b class=\"vhl-w\">breeds<\/b> <b class=\"vhl-w\">long<\/b>-term <b class=\"vhl-w\">passion<\/b> and <b class=\"vhl-w\">enthusiasm<\/b>.","It is <b class=\"vhl-w\">bound<\/b> to help us achieve greater success."],"ans":"C","oz":["这会带来短期的兴奋感。","它能帮助我们避免犯错。","它能激发持久的热情与积极性。","这必将有助于我们取得更大的成功。"],"ex":"23. What do we learn from the passage about active inspiration? C）【精析】事实细节题。短文中提到，积极的灵感会 带来长期的激情和热情。因此，答案为C)。C)选 项中的breeds与原文中的results in属于同义替丨 Part ⅡI ReadingComprehension SectionA 【词性分析】 名词：E)fortune巨款；运气；I)opposite相反的人（事物)；J）profession行业，职业；K)purpose目的；用途； O）wrong坏事，恶行 动词：A）accommodate适应；C）acquiring获得；得到；D）bothered使(某人）烦恼；打扰；F)fulfilling实现； G)identify确认；发现；L）ranked具有…-等级（地位）；M）released公开发表，发布；O）wrong不公 正地对待，冤枉 形容词：D).bothered担心的；F)fulfilling令人满意的；I)opposite相反的；O）wrong错误的 副词：B)accordingly相应地；H）literally确实地；字面上；I）opposite 在对面；N）similarly类似地； O）wrong错误地 答案详解","exd":""},{"no":24,"en":"What does the passage say passive inspiration can do?","zh":"短文指出被动灵感 能做什么？","opts":["Drive us <b class=\"vhl-w\">forward<\/b>.","Bring us <b class=\"vhl-w\">power<\/b>.","<b class=\"vhl-w\">Spur<\/b> us to <b class=\"vhl-w\">action<\/b>.","Give us ideas."],"ans":"D","oz":["推动我们向前迈进。","给我们带来力量。","激励我们采取行动。","请给我们一些想法。"],"ex":"24. What does the passage say passive inspiration can do? D）【精析】事实细节题。短文中提到，被动的灵感可 以给你想法，但积极的灵感会给你力量。因此，答 案为D)。","exd":""},{"no":25,"en":"Where does the best inspiration come from according to the passage?","zh":"根 据短文所述，最好的灵感来自哪里？","opts":["At whatever grade level teachers find themselves， from <b class=\"vhl-w\">kindergarten<\/b> to the <b class=\"vhl-w\">final<\/b> <b class=\"vhl-w\">class<\/b> at medical or","So it was when a <b class=\"vhl-w\">recent<\/b> letter came from Kelli Harding, a student 21 years ago in my Peace Studies","Her year-<b class=\"vhl-w\">long<\/b> service included <b class=\"vhl-w\">comforting<\/b> <b class=\"vhl-w\">AIDs<\/b> patients at a free health <b class=\"vhl-w\">clinic<\/b> and <b class=\"vhl-w\">delivering<\/b> meals to","Kelli's letter,a <b class=\"vhl-w\">literate<\/b> <b class=\"vhl-w\">update<\/b> on both her personal and <b class=\"vhl-w\">professional<\/b> life, touched my heart, and"],"ans":"B","oz":["无论教师所处的年级水平如何——从幼儿园到医学或相关领域的最后一年课程——","最近，凯莉·哈丁寄来一封信时，情况也是如此；她在21年前曾是我和平研究课程的学生。","她在为期一年的服务期间，曾在一家免费健康诊所安慰艾滋病患者，并为他们送餐。","凯莉的信件对她个人生活和职业生活的叙述文笔优美、内容新颖，深深触动了我的心，而且……"],"ex":"25.Where does the best inspiration come from according to the passage? B）【精析】事实细节题。短文最后提到，最好的灵感 来自于应用想法，而不是消费这些想法。因此，答 案为B)。 为别人最在乎名声和_ ，但只有不到10% 的人把这些品质考虑到自己的成功中。and一般 连接意思相近的词或短语，备选项中，跟fame“名 声\"意思相近的只有fortune“巨款”。fame and in，因此本空应填入名词。 【语义判断】空格所在句意为：甚至他惊讶地发 现，年轻的受访者更关心生活要有。将 备选名词代人句中，只有purpose\"目的”使句意通 顺，故答案为K）purpose。 32.【考点】动词辨析题。 F）【语法判断】空格所在句的句子主干是values focusedmoreon...than...。than在这里用于引出","exd":""}]}]};
+
+const A = new Audio();
+A.src = D.audio;
+A.preload = 'metadata';
+
+const $ = s => document.querySelector(s);
+const pad = n => String(Math.floor(n)).padStart(2,'0');
+const tmm = s => Math.floor(s/60) + ':' + pad(s%60);
+
+/* 全局句表 */
+const ALL = [];
+D.passages.forEach((p, pi) => p.sents.forEach((s, si) => ALL.push({pi, si, t:s.t, e:s.e})));
+
+let curSeg = 1;
+let cur = 0;
+let loopOne = false;
+let rate = 1;
+let showZh = true;
+
+/* ---------- 模拟听完后才解锁精听原文 ---------- */
+const SETKEY = D.id.replace(/^cet4-/, '');
+const EXAM_DONE_KEY = 'cet4_exam_done_' + SETKEY;
+const ADMIN_UNLOCK_KEY = 'cet4_admin_unlocked';
+function examDone(){ try { return localStorage.getItem(EXAM_DONE_KEY) === '1' || localStorage.getItem(ADMIN_UNLOCK_KEY) === '1'; } catch(e){ return false; } }
+let unlocked = examDone();
+function applyLock(){
+  unlocked = examDone();
+  document.body.classList.toggle('locked', !unlocked);
+  const lk = document.getElementById('lockBox');
+  if (lk) lk.hidden = unlocked;
+  const sc = document.getElementById('sCount');
+  if (sc && !unlocked) sc.textContent = '完成模拟后解锁';
+  ['play','prev','next','loop'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = !unlocked; });
+  document.querySelectorAll('.rate').forEach(b => { b.disabled = !unlocked; });
+  if (!unlocked) { try { A.pause(); } catch(e){} }
+}
+function refreshLock(force){
+  const now = examDone();
+  if (now !== unlocked || force) {
+    unlocked = now;
+    applyLock();
+    if (now && typeof route === 'function') route();
+  }
+}
+window.addEventListener('pageshow', () => refreshLock(true));
+window.addEventListener('focus', () => refreshLock(false));
+
+
+/* ---------- 进度存取 ---------- */
+const KEY = 'cet4-listen-' + D.id;
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){ store = {}; }
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+function updateScore(){ document.getElementById('doneN').textContent = Object.keys(store).length; }
+
+/* ---------- 分段切换 ---------- */
+function renderTabs(){
+  const box = document.getElementById('tabs');
+  box.innerHTML = '';
+  D.passages.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (p.no === curSeg ? ' on' : '');
+    b.innerHTML = '<span class="n">' + String(p.no).padStart(2,'0') + '</span>' + p.label + '<span class="dot"></span>';
+    if (p.questions.some(q => store[q.no])) b.classList.add('has-answer');
+    b.addEventListener('click', () => { location.hash = '#p' + p.no; });
+    box.appendChild(b);
+  });
+  const act = box.querySelector('.tab.on');
+  if (act) box.scrollLeft = Math.max(0, act.offsetLeft - (box.clientWidth - act.clientWidth) / 2);
+}
+
+/* ---------- 段内容 ---------- */
+let segNo = 0;
+
+function buildSeg(no){
+  const p = D.passages[no - 1];
+  segNo = no;
+
+  const qn = p.questions.map(q=>q.no);
+  const qLabel = qn.length > 1 ? ('第 ' + qn[0] + '–' + qn[qn.length-1] + ' 题') : ('第 ' + qn[0] + ' 题');
+  document.getElementById('qMeta').textContent = p.section + ' · ' + tmm(Math.round(p.end-p.start)) + ' · ' + qLabel;
+  document.getElementById('sCount').textContent = examDone() ? (p.sents.length + ' 句 · ' + tmm(Math.round(p.end-p.start))) : '完成模拟后解锁';
+
+  /* 题目 */
+  const qs = document.getElementById('qs');
+  qs.innerHTML = '';
+  p.questions.forEach(q => {
+    const el = document.createElement('div');
+    el.className = 'q';
+    el.dataset.no = q.no;
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', '第 ' + q.no + ' 题');
+    el.innerHTML = '<p class="q-stem">' + q.no + '. ' + q.en + '</p>' +
+      '<p class="q-zh">' + q.zh + '</p>' +
+      q.opts.map((o,i) =>
+        '<div class="opt" role="radio" tabindex="0" aria-checked="false" data-k="' + 'ABCD'[i] + '"><span class="k">' + 'ABCD'[i] + '</span><span>' + o + (q.oz ? '<span class="oz">' + q.oz[i] + '</span>' : '') + '</span></div>'
+      ).join('') +
+      '<div class="q-foot"><button class="btn" data-check>对答案</button><span class="res"></span></div>' +
+      '<div class="q-ex"></div>';
+    qs.appendChild(el);
+
+    const pick = store[q.no];
+    if (pick) {
+      el.dataset.pick = pick;
+      const o = el.querySelector('.opt[data-k="' + pick + '"]');
+      if (o) o.classList.add('pick');
+    }
+
+    el.querySelectorAll('.opt').forEach(o => {
+      o.addEventListener('click', () => {
+        el.querySelectorAll('.opt').forEach(x => x.classList.remove('pick','right','wrong'));
+        o.classList.add('pick');
+        el.querySelector('.res').textContent = '';
+        el.querySelector('.q-ex').classList.remove('on');
+        el.dataset.pick = o.dataset.k;
+        store[q.no] = o.dataset.k;
+        el.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-checked', x === o ? 'true' : 'false'));
+        persist(); updateScore(); renderTabs();
+      });
+      o.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); o.click(); }
+      });
+    });
+    el.querySelector('[data-check]').addEventListener('click', () => {
+      const pk = el.dataset.pick;
+      if (!pk) { el.querySelector('.res').textContent = '先选一个'; return; }
+      el.querySelectorAll('.opt').forEach(x => {
+        x.classList.remove('right','wrong','pick');
+        if (q.ans && x.dataset.k === q.ans) x.classList.add('right');
+        else if (x.dataset.k === pk) x.classList.add('wrong');
+      });
+      const r = el.querySelector('.res');
+      r.textContent = pk === q.ans ? '✓ 正确' : ('✗ 正确答案 ' + q.ans);
+      r.className = 'res ' + (pk === q.ans ? 'ok' : 'no');
+      const eb = el.querySelector('.q-ex');
+      eb.innerHTML = '<p><span class="lab">解析</span>' + (q.ans ? '<b>答案为 ' + q.ans + '。</b>' : '<b>暂无答案</b>') + (q.ex || '') + ((q.ex) ? '' : '<span style="color:var(--faint)">（本题暂无文字解析）</span>') + '</p>' +
+        (q.exd ? '<p><span class="lab">干扰项排除</span>' + q.exd + '</p>' : '');
+      eb.classList.add('on');
+    });
+  });
+
+  /* 逐句 */
+  const sBox = document.getElementById('sents');
+  sBox.innerHTML = '';
+  if (p.label) {
+    const hd = document.createElement('div');
+    hd.className = 'p-title';
+    hd.textContent = p.label;
+    sBox.appendChild(hd);
+  }
+  p.sents.forEach((s, si) => {
+    const gi = ALL.findIndex(x => x.pi === no-1 && x.si === si);
+    const row = document.createElement('div');
+    row.className = 'sent';
+    row.dataset.i = gi;
+    let en = s.en, zh = s.zh || '';
+    if (si === 0) {
+      en = en.replace(/^(?:News\s*Report|Conversation|Passage)\s*(?:One|Two|Three|Four|[1-4])\s*[\.:：\-]?\s*/i, '');
+      zh = zh.replace(/^(?:新闻(?:报道)?|对话|短文|篇章)\s*[一二三四1234]?\s*[：:]\s*/, '');
+    }
+    row.innerHTML = '<div class="t">' + tmm(s.t) + '</div>' +
+      '<div><div class="en">' + en + '</div><div class="zh">' + zh + '</div></div>';
+    row.addEventListener('click', () => { cur = gi; seekTo(gi, true); });
+    sBox.appendChild(row);
+  });
+
+  /* 进度条标出本段 */
+  const zone = document.getElementById('segzone');
+  zone.style.left = (p.start / D.duration * 100) + '%';
+  zone.style.width = ((p.end - p.start) / D.duration * 100) + '%';
+
+  document.getElementById('pPrev').disabled = (no === 1);
+  document.getElementById('pNext').disabled = (no === D.passages.length);
+
+  cur = ALL.findIndex(x => x.pi === no-1);
+  A.pause();
+  try { A.currentTime = p.start; } catch(e){}
+  paint(false);
+  renderTabs();
+}
+
+/* ---------- 播放控制 ---------- */
+const I = {
+  play:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',
+  pause:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>'
+};
+const playBtn = document.getElementById('play');
+function setPlayLabel(playing){
+  playBtn.innerHTML = (playing ? I.pause : I.play) + '<span>' + (playing ? '暂停' : '播放') + '</span>';
+  playBtn.setAttribute('aria-label', playing ? '暂停' : '播放');
+}
+setPlayLabel(false);
+function toggle(){ if (!examDone()) { applyLock(); return; } A.paused ? A.play() : A.pause(); }
+playBtn.onclick = toggle;
+A.addEventListener('play', () => setPlayLabel(true));
+A.addEventListener('pause', () => setPlayLabel(false));
+
+function segRange(no){
+  let lo = -1, hi = -1;
+  ALL.forEach((x,k) => { if (x.pi === no-1) { if (lo < 0) lo = k; hi = k; } });
+  return [lo, hi];
+}
+function seekTo(i, play){
+  if (!examDone()) return;
+  const [lo, hi] = segRange(segNo);
+  i = Math.max(lo, Math.min(hi, i));
+  cur = i;
+  A.currentTime = ALL[i].t;
+  if (play) A.play();
+  paint(true);
+}
+document.getElementById('prev').onclick = () => seekTo(cur-1, !A.paused);
+document.getElementById('next').onclick = () => seekTo(cur+1, !A.paused);
+
+const loopBtn = document.getElementById('loop');
+loopBtn.onclick = () => { loopOne = !loopOne; loopBtn.classList.toggle('on', loopOne); };
+
+/* 原文开关：隐藏原文时，旁边的译文按钮一起收起 */
+let showText = true;
+function applyText(){
+  document.body.classList.toggle('hide-text', !showText);
+  const b = document.getElementById('textToggle');
+  b.textContent = showText ? '隐藏原文' : '显示原文';
+  b.classList.remove('on');
+  b.setAttribute('aria-pressed', showText ? 'true' : 'false');
+  document.getElementById('zhToggle2').hidden = !showText;
+  document.getElementById('textOff').hidden = showText;
+}
+document.getElementById('textToggle').onclick = () => { showText = !showText; applyText(); };
+
+/* 译文开关（两处按钮同步） */
+function applyZh(){
+  document.body.classList.toggle('hide-zh', !showZh);
+  const b2 = document.getElementById('zhToggle2');
+  b2.textContent = showZh ? '隐藏译文' : '显示译文';
+  b2.classList.toggle('on', !showZh);
+  b2.setAttribute('aria-pressed', showZh ? 'true' : 'false');
+}
+document.getElementById('zhToggle2').onclick = () => { showZh = !showZh; applyZh(); };
+
+let showQZh = true;
+function applyQZh(){
+  document.body.classList.toggle('hide-qzh', !showQZh);
+  const b = document.getElementById('qZhToggle');
+  b.textContent = showQZh ? '隐藏题目译文' : '显示题目译文';
+  b.classList.toggle('on', !showQZh);
+  b.setAttribute('aria-pressed', showQZh ? 'true' : 'false');
+}
+document.getElementById('qZhToggle').onclick = () => { showQZh = !showQZh; applyQZh(); };
+
+/* 四级单词 / 词组高亮开关（默认都关闭） */
+let showW = false, showP = false;
+function applyVocab(){
+  document.body.classList.toggle('show-w', showW);
+  document.body.classList.toggle('show-p', showP);
+  const bw = document.getElementById('wToggle'), bp = document.getElementById('pToggle');
+  bw.classList.toggle('on', showW); bw.setAttribute('aria-pressed', showW ? 'true' : 'false');
+  bp.classList.toggle('on', showP); bp.setAttribute('aria-pressed', showP ? 'true' : 'false');
+}
+document.getElementById('wToggle').onclick = () => { showW = !showW; applyVocab(); };
+document.getElementById('pToggle').onclick = () => { showP = !showP; applyVocab(); };
+applyVocab();
+
+document.querySelectorAll('.rate').forEach(b => {
+  b.addEventListener('click', () => {
+    rate = parseFloat(b.dataset.r);
+    A.playbackRate = rate;
+    document.querySelectorAll('.rate').forEach(x => x.classList.toggle('on', x === b));
+  });
+});
+
+document.getElementById('pPrev').onclick = () => { location.hash = '#p' + Math.max(1, segNo - 1); };
+document.getElementById('pNext').onclick = () => { location.hash = '#p' + Math.min(D.passages.length, segNo + 1); };
+
+/* ---------- 时间轴 ---------- */
+const bar = document.getElementById('bar');
+const fill = document.getElementById('fill');
+const knob = document.getElementById('knob');
+let dragging = false;
+function seekFromEvent(ev){
+  if (!examDone()) return;
+  const r = bar.getBoundingClientRect();
+  const x = Math.min(1, Math.max(0, ((ev.touches?ev.touches[0].clientX:ev.clientX) - r.left) / r.width));
+  A.currentTime = x * D.duration;
+  cur = curIndex(A.currentTime);
+  paint(false);
+}
+bar.addEventListener('pointerdown', e => { dragging = true; seekFromEvent(e); });
+window.addEventListener('pointermove', e => { if (dragging) seekFromEvent(e); });
+window.addEventListener('pointerup', () => { dragging = false; });
+
+/* ---------- 同步 ---------- */
+function curIndex(t){
+  let lo = 0, hi = ALL.length - 1, ans = 0;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (ALL[mid].t <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  return ans;
+}
+function paint(allowScroll){
+  document.querySelectorAll('.sent.on').forEach(r => r.classList.remove('on'));
+  const hit = document.querySelector('.sent[data-i="' + cur + '"]') || document.querySelector('.sent');
+  if (hit) {
+    hit.classList.add('on');
+    if (allowScroll) {
+      const rect = hit.getBoundingClientRect();
+      if (rect.top < 190 || rect.bottom > window.innerHeight - 40) {
+        hit.scrollIntoView({block:'center', behavior:'smooth'});
+      }
+    }
+  }
+}
+A.addEventListener('timeupdate', () => {
+  const t = A.currentTime;
+  const p = D.passages[segNo - 1];
+  fill.style.width = (t / D.duration * 100) + '%';
+  knob.style.left = (t / D.duration * 100) + '%';
+  document.getElementById('tCur').textContent = tmm(t);
+  const i = curIndex(t);
+  if (i !== cur && ALL[i] && ALL[i].pi === segNo - 1) { cur = i; paint(true); }
+  if (loopOne) {
+    const s = ALL[cur];
+    if (s && t > s.e + 0.25) A.currentTime = s.t;
+  } else if (p && t > p.end - 0.05) {
+    A.pause();
+    A.currentTime = p.end;
+  }
+});
+A.addEventListener('loadedmetadata', () => {
+  document.getElementById('tDur').textContent = tmm(A.duration || D.duration);
+});
+
+/* ---------- 路由 ---------- */
+function route(){
+  const m = location.hash.match(/^#p(\d+)$/);
+  const no = m ? Math.min(D.passages.length, Math.max(1, +m[1])) : 1;
+  if (!m) history.replaceState('', '', '#p' + no);
+  curSeg = no;
+  buildSeg(no);
+  window.scrollTo({top:0, behavior:'auto'});
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- 键盘 ---------- */
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); toggle(); }
+  if (e.code === 'ArrowLeft') seekTo(cur-1, !A.paused);
+  if (e.code === 'ArrowRight') seekTo(cur+1, !A.paused);
+});
+
+applyText();
+applyZh();
+applyQZh();
+applyLock();
+updateScore();
+route();
+</script>
+<script>
+(function(){
+  var sel = document.getElementById('setJump');
+  if (!sel) return;
+  sel.addEventListener('change', function(){
+    var mode = location.pathname.indexOf('exam.html') >= 0 ? 'exam.html' : 'listening.html';
+    if (mode === 'exam.html' && typeof phase !== 'undefined' && phase === 'playing') {
+      if (!confirm('正在模拟中，切换套题会结束当前模拟，确定切换吗？')) { sel.value = '2022-09-1'; return; }
+    }
+    location.href = '../' + encodeURIComponent(this.value) + '/' + mode;
+  });
+})();
+</script>
+</body>
+</html>

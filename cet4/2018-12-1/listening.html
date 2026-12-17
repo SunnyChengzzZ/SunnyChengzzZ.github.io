@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四级听力精听 · 2018.12 第1套</title>
+<style>
+:root{
+  --paper:#f8f5ee; --ink:#26221f; --muted:#6f675e; --faint:#9a9086;
+  --line:#ded5c6; --accent:#9e3a20; --ok:#3d6b4a;
+  --faint:#766c60;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important}}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:50px;
+}
+.wrap{max-width:1200px;margin:0 auto;padding:0 26px}
+a{color:inherit}
+
+/* ---------- 顶部 ---------- */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:24px 0 14px}
+.top h1{font-size:19px;font-weight:600;margin:0;letter-spacing:.01em}
+.top h1 .sub{display:block;font-size:26px;font-weight:600;color:var(--ink);margin:12px 0 0;letter-spacing:.02em;line-height:1.25}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;white-space:nowrap}
+.modes{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:9px;padding:2px;background:#fffdf8}
+.modes a{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 12px;border-radius:7px;font-size:12.5px;color:var(--muted);text-decoration:none}
+.modes a:hover{color:var(--ink)}
+.modes a.on{background:var(--ink);color:#fbf8f2}
+.score{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.score b{color:var(--ink);font-weight:600}
+.back{font-size:13px;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:3px;margin-top:4px}
+.back:hover{color:var(--accent)}
+
+/* ---------- 分段切换 ---------- */
+.tabs{position:relative;display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px;border-bottom:1px solid var(--line);scrollbar-width:none;scroll-behavior:smooth}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;
+  border:1px solid var(--line);background:transparent;color:var(--muted);
+  height:34px;padding:0 13px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;
+}
+.tab:hover{color:var(--ink);border-color:#c9bda9}
+.tab .n{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+.tab.on .n{color:rgba(251,248,242,.6)}
+.tab .dot{width:5px;height:5px;border-radius:50%;background:var(--ok);display:none}
+.tab.has-answer .dot{display:inline-block}
+.tab.on .dot{background:#9ed4ae}
+
+/* ---------- 播放器 ---------- */
+.player{position:sticky;top:0;z-index:20;background:var(--paper);padding:10px 0 11px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.bar{position:relative;height:24px;cursor:pointer;display:flex;align-items:center}
+.bar .track{position:absolute;left:0;right:0;height:3px;background:#e6ded0;border-radius:2px}
+.bar .segzone{position:absolute;top:6px;height:9px;background:rgba(158,58,32,.16);border-radius:2px}
+.bar .fill{position:absolute;left:0;height:3px;background:var(--accent);border-radius:2px}
+.bar .knob{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-left:-4px;opacity:0;transition:opacity .15s}
+.bar:hover .knob{opacity:1}
+.times{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:-3px}
+
+.ctrl{display:flex;align-items:center;gap:9px;margin-top:8px;flex-wrap:wrap}
+.btn{
+  border:1px solid var(--line);background:#fffdf8;color:var(--ink);
+  height:36px;border-radius:8px;padding:0 13px;font-size:13px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;
+}
+.btn svg{display:block;flex:0 0 auto}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+::selection{background:rgba(158,58,32,.18)}
+*{scrollbar-width:thin;scrollbar-color:#cbbfae transparent}
+.btn:hover{border-color:#c9bda9}
+.btn.icon{width:36px;padding:0;font-size:15px}
+#prev,#next{white-space:nowrap}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+#play{min-width:80px}
+.btn.on{background:rgba(158,58,32,.08);border-color:var(--accent);color:var(--accent)}
+.spacer{flex:1}
+
+.rates{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rates .lab{font-size:11.5px;color:var(--faint);margin-right:2px}
+.rate{
+  border:1px solid var(--line);background:transparent;color:var(--muted);
+  height:31px;padding:0 10px;border-radius:6px;font-size:12px;cursor:pointer;
+  font-variant-numeric:tabular-nums;font-family:inherit;
+}
+.rate:hover{border-color:#c9bda9;color:var(--ink)}
+.rate.on{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+
+/* ---------- 两栏 ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:38px;align-items:start;padding-bottom:30px}
+.col-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;padding-bottom:9px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.col-head h2{font-size:13px;font-weight:600;margin:0;color:var(--muted);letter-spacing:.05em}
+.col-head .m{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.col-head .spacer{flex:1}
+.btn.tiny{height:28px;font-size:11.5px;padding:0 9px;border-radius:6px}
+.opt .oz{display:block;font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px}
+body.hide-qzh .q-zh,body.hide-qzh .oz{display:none}
+
+/* ---------- 题目 ---------- */
+.qs{display:flex;flex-direction:column;gap:9px}
+.q{border:1px solid var(--line);border-radius:12px;background:#fffdf8;padding:14px 15px 12px}
+.q-stem{font-size:16.5px;line-height:1.45;margin:0 0 3px;font-weight:600}
+.q-zh{font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 9px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:7px;cursor:pointer;font-size:14.5px;line-height:1.45;border:1px solid transparent}
+.opt:hover{background:rgba(38,34,31,.035)}
+.opt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.opt.pick{border-color:#cdbfa9;background:rgba(38,34,31,.04)}
+.opt .k{color:var(--faint);font-weight:600;font-size:12px;padding-top:2px;min-width:11px}
+.opt.right{background:rgba(61,107,74,.07);border-color:rgba(61,107,74,.35)}
+.opt.right .k{color:var(--ok)}
+.opt.wrong{background:rgba(158,58,32,.06);border-color:rgba(158,58,32,.3)}
+.opt.wrong .k{color:var(--accent)}
+.q-foot{display:flex;align-items:center;gap:10px;margin-top:7px;font-size:12px;color:var(--muted)}
+.q-foot .res{margin-left:auto;font-variant-numeric:tabular-nums}
+.q-foot .res.ok{color:var(--ok)}
+.q-foot .res.no{color:var(--accent)}
+.q-foot .btn{height:29px;font-size:12px;padding:0 11px}
+.q-ex{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.65;color:var(--muted)}
+.q-ex.on{display:block}
+.q-ex p{margin:0 0 5px}
+.q-ex p:last-child{margin-bottom:0}
+.q-ex b{color:var(--ink);font-weight:600}
+.q-ex .lab{display:inline-block;font-size:11px;font-weight:600;color:var(--accent);border:1px solid rgba(158,58,32,.32);border-radius:5px;padding:0 5px;margin-right:6px;line-height:1.6;vertical-align:1px}
+
+
+/* ---------- 逐句 ---------- */
+.p-title{font-size:14px;font-weight:700;color:var(--ink);letter-spacing:.02em;margin:0 0 10px;padding:2px 4px 10px;border-bottom:1px solid var(--line)}
+.sent{display:grid;grid-template-columns:52px 1fr;gap:11px;padding:8px 10px;border-radius:8px;cursor:pointer}
+.sent:hover{background:rgba(38,34,31,.03)}
+.sent.on{background:rgba(158,58,32,.065);box-shadow:inset 0 0 0 1px rgba(158,58,32,.26)}
+.sent .t{font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums;padding-top:4px}
+.sent .en{font-family:Georgia,"Times New Roman","Songti SC",serif;font-size:15.5px;line-height:1.55;letter-spacing:.01em}
+.sent .zh{font-size:12.5px;line-height:1.6;color:var(--muted);margin-top:3px}
+body.hide-zh .sent .zh{display:none}
+b.vhl-w,b.vhl-p{font-weight:inherit;color:inherit}
+.phm{display:none}
+body.show-w b.vhl-w,body.show-p b.vhl-p{font-weight:700;color:#7a2a14}
+body.show-p .phm{display:inline;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:11.5px;font-weight:500;color:#8a4a32;margin-left:1px;letter-spacing:0}
+body.nozh #zhToggle2,body.nozh #qZhToggle,body.nozh .zh,body.nozh .q-zh,body.nozh .oz{display:none!important}
+body.hide-text #sents{display:none}
+.btn[hidden]{display:none!important}
+.text-off{padding:20px 4px;font-size:12.5px;color:var(--faint);line-height:1.6}
+/* 模拟完成后才解锁精听原文 */
+#toExamBtn.examlink{border-color:var(--accent);color:var(--accent);text-decoration:none;display:inline-flex;align-items:center}
+#toExamBtn.examlink:hover{background:var(--accent);color:#fff}
+.lock-box{display:flex;flex-direction:column;align-items:flex-start;gap:10px;background:var(--paper);border:1px dashed var(--line);border-radius:12px;padding:22px 20px;margin:4px 0 2px}
+.lock-box .lock-ico{width:38px;height:38px;border-radius:50%;background:#f1e7d8;color:var(--accent);display:flex;align-items:center;justify-content:center}
+.lock-box h3{margin:0;font-size:15px;color:var(--ink)}
+.lock-box p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.75}
+.lock-box .btn{height:34px;padding:0 16px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;border-color:var(--accent)}
+body.locked #sents,body.locked #textOff,body.locked .pager{display:none!important}
+body.locked #wToggle,body.locked #pToggle,body.locked #textToggle,body.locked #zhToggle2{display:none!important}
+body.locked .bar{cursor:not-allowed}
+body.locked .bar .fill,body.locked .bar .knob{opacity:.45}
+body.locked #play,body.locked #prev,body.locked #next,body.locked #loop,body.locked .rate{opacity:.4;cursor:not-allowed}
+
+
+.pager{display:flex;gap:10px;margin:24px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.pager .btn{flex:1;justify-content:center;height:36px}
+.pager .btn[disabled]{opacity:.35;cursor:default}
+
+/* ---------- 窄屏：单栏 ---------- */
+@media(max-width:980px){
+  .wrap{padding:0 18px}
+  .grid{gap:22px}
+  .sent .en{font-size:15px}
+  .q-stem{font-size:15.5px}
+}
+@media(max-width:740px){
+  .grid{grid-template-columns:1fr;gap:26px}
+}
+@media(max-width:560px){
+  .top{padding:18px 0 12px}
+  .top h1{font-size:16px}
+  .top h1 .sub{display:block;margin:6px 0 0;font-size:20px}
+  .score{font-size:11.5px}
+  .tab{height:31px;padding:0 10px;font-size:12.5px}
+  .btn{height:34px;padding:0 11px;font-size:12.5px}
+  .btn.icon{width:34px}
+  #play{min-width:66px;padding:0 12px}
+  .ctrl{gap:7px}
+  .rate{height:30px;padding:0 9px;font-size:11.5px}
+  .sent{grid-template-columns:44px 1fr;gap:8px}
+  .sent .en{font-size:15px}
+  .q{padding:12px 12px 10px}
+  .q-stem{font-size:15px}
+  .opt{font-size:14px;padding:7px 4px}
+}
+
+/* set-jump */
+.setnav{display:flex;align-items:center;gap:8px;margin-top:2px}
+.setjump{appearance:none;-webkit-appearance:none;height:29px;max-width:184px;padding:0 27px 0 10px;border:1px solid var(--line);border-radius:9px;background-color:#fffdf8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236f675e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;color:var(--muted);font:inherit;font-size:12.5px;line-height:1;cursor:pointer;text-overflow:ellipsis}
+.setjump:hover{color:var(--ink);border-color:#c9bda9}
+.setjump:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.setnav .back{margin-top:0}
+@media(max-width:640px){.top{flex-wrap:wrap}.side{align-items:flex-start}.setjump{max-width:170px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>四级听力精听<span class="sub">2018 年 12 月 · 第 1 套</span></h1>
+    <div class="side">
+      <div class="modes"><a href="./exam.html">模拟</a><a class="on" href="./listening.html">精听</a></div>
+      <div class="score"><b id="doneN">0</b> / 25 题</div>
+      <div class="setnav"><select id="setJump" class="setjump" aria-label="切换套题" title="切换套题"><optgroup label="2026 年"><option value="2026-06-1">2026 年 6 月 · 第 1 套</option><option value="2026-06-2">2026 年 6 月 · 第 2 套</option></optgroup><optgroup label="2025 年"><option value="2025-06-1">2025 年 6 月 · 第 1 套</option><option value="2025-06-2">2025 年 6 月 · 第 2 套</option><option value="2025-12-1">2025 年 12 月 · 第 1 套</option><option value="2025-12-2">2025 年 12 月 · 第 2 套</option></optgroup><optgroup label="2024 年"><option value="2024-06-1">2024 年 6 月 · 第 1 套</option><option value="2024-06-2">2024 年 6 月 · 第 2 套</option><option value="2024-12-1">2024 年 12 月 · 第 1 套</option><option value="2024-12-2">2024 年 12 月 · 第 2 套</option></optgroup><optgroup label="2023 年"><option value="2023-06-1">2023 年 6 月 · 第 1 套</option><option value="2023-06-2">2023 年 6 月 · 第 2 套</option><option value="2023-12-1">2023 年 12 月 · 第 1 套</option><option value="2023-12-2">2023 年 12 月 · 第 2 套</option></optgroup><optgroup label="2022 年"><option value="2022-06-1">2022 年 6 月 · 第 1 套</option><option value="2022-06-2">2022 年 6 月 · 第 2 套</option><option value="2022-09-1">2022 年 9 月 · 第 1 套</option><option value="2022-09-2">2022 年 9 月 · 第 2 套</option><option value="2022-12-1">2022 年 12 月 · 第 1 套</option><option value="2022-12-2">2022 年 12 月 · 第 2 套</option></optgroup><optgroup label="2021 年"><option value="2021-06-1">2021 年 6 月 · 第 1 套</option><option value="2021-06-2">2021 年 6 月 · 第 2 套</option><option value="2021-12-1">2021 年 12 月 · 第 1 套</option><option value="2021-12-2">2021 年 12 月 · 第 2 套</option></optgroup><optgroup label="2020 年"><option value="2020-07">2020 年 7 月 · 四级</option><option value="2020-09-1">2020 年 9 月 · 第 1 套</option><option value="2020-09-2">2020 年 9 月 · 第 2 套</option><option value="2020-12-1">2020 年 12 月 · 第 1 套</option><option value="2020-12-2">2020 年 12 月 · 第 2 套</option></optgroup><optgroup label="2019 年"><option value="2019-06-1">2019 年 6 月 · 第 1 套</option><option value="2019-06-2">2019 年 6 月 · 第 2 套</option><option value="2019-12-1">2019 年 12 月 · 第 1 套</option><option value="2019-12-2">2019 年 12 月 · 第 2 套</option></optgroup><optgroup label="2018 年"><option value="2018-06-1">2018 年 6 月 · 第 1 套</option><option value="2018-06-2">2018 年 6 月 · 第 2 套</option><option value="2018-12-1" selected>2018 年 12 月 · 第 1 套</option><option value="2018-12-2">2018 年 12 月 · 第 2 套</option></optgroup><optgroup label="2017 年"><option value="2017-06-1">2017 年 6 月 · 第 1 套</option><option value="2017-06-2">2017 年 6 月 · 第 2 套</option><option value="2017-12-1">2017 年 12 月 · 第 1 套</option><option value="2017-12-2">2017 年 12 月 · 第 2 套</option></optgroup></select><a class="back" href="../index.html"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>回到首页</span></a></div>
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <div class="player">
+    <div class="bar" id="bar">
+      <div class="track"></div>
+      <div class="segzone" id="segzone"></div>
+      <div class="fill" id="fill"></div>
+      <div class="knob" id="knob"></div>
+    </div>
+    <div class="times"><span id="tCur">00:00</span><span id="tDur">18:21</span></div>
+
+    <div class="ctrl">
+      <button class="btn" id="prev" title="上一句（←）">上一句</button>
+      <button class="btn primary" id="play" aria-label="播放"></button>
+      <button class="btn" id="next" title="下一句（→）">下一句</button>
+      <button class="btn" id="loop" title="单句循环">单句循环</button>
+      <div class="spacer"></div>
+      <div class="rates">
+        <span class="lab">倍速</span>
+        <button class="rate" data-r="0.75">0.75×</button>
+        <button class="rate on" data-r="1">1×</button>
+        <button class="rate" data-r="1.25">1.25×</button>
+        <button class="rate" data-r="1.5">1.5×</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="grid">
+    <section class="col-q">
+      <div class="col-head">
+        <h2>题目</h2>
+        <span class="m" id="qMeta"></span>
+        <span class="spacer"></span>
+        <button class="btn tiny" id="qZhToggle" title="显示 / 隐藏题干与选项的中文">隐藏题目译文</button>
+      </div>
+      <div class="qs" id="qs"></div>
+    </section>
+
+    <section class="col-s">
+      <div class="col-head">
+        <h2>听力原文</h2>
+        <a class="btn tiny examlink" id="toExamBtn" href="./exam.html" title="先去模拟听力">去模拟</a>
+        <span class="m" id="sCount"></span>
+        <span class="spacer"></span>
+        <button class="btn tiny" id="wToggle" title="显示 / 隐藏四级单词" aria-pressed="false">显示四级单词</button>
+        <button class="btn tiny" id="pToggle" title="显示 / 隐藏四级词组" aria-pressed="false">显示四级词组</button>
+        <button class="btn tiny" id="textToggle" title="显示 / 隐藏听力原文" aria-pressed="true">隐藏原文</button>
+        <button class="btn tiny" id="zhToggle2" title="显示 / 隐藏逐句中译" aria-pressed="true">隐藏译文</button>
+      </div>
+      <div id="sents"></div>
+      <div class="lock-box" id="lockBox" hidden>
+        <div class="lock-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div>
+        <h3>先完成本套模拟听力</h3>
+        <p>完整听完本套「模拟」里的听力音频后，才会解锁这里的听力原文、译文和精听播放。</p>
+        <a class="btn primary" href="./exam.html">去模拟听力</a>
+      </div>
+      <div class="text-off" id="textOff" hidden>原文已隐藏 · 点右上角“显示原文”查看</div>
+      <div class="pager">
+        <button class="btn" id="pPrev">← 上一段</button>
+        <button class="btn" id="pNext">下一段 →</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const D = {"id":"cet4-2018-12-1","title":"2018 年 12 月 · 第 1 套","short":"2018.12 第1套","duration":1414.45,"audio":"../audio/2018-12-1.mp3","passages":[{"no":1,"section":"Section A","label":"News Report 1","start":41.62,"end":165.81,"sents":[{"t":41.62,"e":55.02,"en":"A <b class=\"vhl-w\">device<\/b> that <b class=\"vhl-w\">weighs<\/b> less than 1 kg is part of a <b class=\"vhl-w\">mission<\/b> that will <b class=\"vhl-w\">allow<\/b> scientists to <b class=\"vhl-w\">Deliver<\/b> 4th <b class=\"vhl-w\">generation<\/b> or 4G <b class=\"vhl-w\">mobile<\/b> <b class=\"vhl-w\">coverage<\/b> to the moon in 2019.","zh":"一种重量低于1千克的设备是某项任务的一部分；该任务将使科学家能够在2019年为月球提供第四代（或4G）移动通信覆盖。"},{"t":55.02,"e":62.38,"en":"If successful, the tiny <b class=\"vhl-w\">device<\/b> will provide the Moon with its first <b class=\"vhl-w\">ever<\/b> <b class=\"vhl-w\">mobile<\/b> phone <b class=\"vhl-w\">Network<\/b>.","zh":"如果成功，这一微型设备将为月球提供其历史上首个移动电话网络。"},{"t":62.38,"e":69.66,"en":"The <b class=\"vhl-w\">Lunar<\/b> <b class=\"vhl-w\">Network<\/b> will <b class=\"vhl-w\">support<\/b> high <b class=\"vhl-w\">definition<\/b> <b class=\"vhl-w\">streaming<\/b> of video and <b class=\"vhl-w\">data<\/b> between the Moon And Earth.","zh":"月球网络将支持月球与地球之间高清视频及数据的流传输。"},{"t":69.66,"e":73.34,"en":"The <b class=\"vhl-w\">network<\/b> is part of <b class=\"vhl-w\">Mission<\/b> to the Moon.","zh":"该网络是“月球任务”计划的一部分。"},{"t":73.34,"e":79.9,"en":"This is a <b class=\"vhl-w\">project<\/b> with the <b class=\"vhl-w\">goal<\/b> of <b class=\"vhl-w\">landing<\/b> the first <b class=\"vhl-w\">privately<\/b> paid 4 <b class=\"vhl-w\">mission<\/b> to the Moon.","zh":"这是一个旨在实现首次由私人出资执行的、包含4次任务的月球探测任务的项目。"},{"t":79.9,"e":90.8,"en":"The 4G <b class=\"vhl-w\">mission<\/b> is <b class=\"vhl-w\">set<\/b> to <b class=\"vhl-w\">launch<\/b> from Cape Canaveral in the <b class=\"vhl-w\">United<\/b> <b class=\"vhl-w\">States<\/b> on a SpaceX Falcon 9 <b class=\"vhl-w\">rocket<\/b> in 2019.","zh":"“4G”任务计划于2019年在美国卡纳维拉尔角搭乘SpaceX猎鹰9号火箭发射。"},{"t":90.8,"e":98.5,"en":"<b class=\"vhl-w\">Mission<\/b> to the Moon <b class=\"vhl-w\">intends<\/b> to <b class=\"vhl-w\">establish<\/b> and test the first <b class=\"vhl-w\">elements<\/b> of a communications <b class=\"vhl-w\">Network<\/b> on the Moon.","zh":"“月球任务”计划在月球上建立并测试通信网络的首批组成部分。"},{"t":98.5,"e":108.22,"en":"The scientists working on the <b class=\"vhl-w\">project<\/b> <b class=\"vhl-w\">opted<\/b> to build a 4G <b class=\"vhl-p\">rather than<\/b><span class=\"phm\">（不是；而不是）<\/span> a 5th <b class=\"vhl-w\">generation<\/b> Or 5G <b class=\"vhl-w\">network<\/b>.","zh":"参与该项目的科学家们选择构建4G网络，而非第五代或5G网络。"},{"t":108.22,"e":114.6,"en":"This is because fifth <b class=\"vhl-w\">generation<\/b> <b class=\"vhl-w\">networks<\/b> are still in testing and <b class=\"vhl-w\">trial<\/b> <b class=\"vhl-w\">phases<\/b>.","zh":"这是因为第五代网络仍处于测试和试验阶段。"},{"t":114.6,"e":121.98,"en":"This <b class=\"vhl-w\">means<\/b> that a 5G <b class=\"vhl-w\">network<\/b> may <b class=\"vhl-p\">not yet<\/b><span class=\"phm\">（尚未；还没有）<\/span> be <b class=\"vhl-w\">stable<\/b> enough to <b class=\"vhl-p\">work on<\/b><span class=\"phm\">（从事；从事于）<\/span> the Moon's surface.","zh":"这意味着，5G网络可能尚未足够稳定，无法在月球表面投入使用。"},{"t":126.82,"e":145.52,"en":"Question 1. What are scientists <b class=\"vhl-w\">planning<\/b> to do?","zh":"问题1：科学家们计划做什么？"},{"t":145.52,"e":165.81,"en":"Question 2. Why did scientists choose to <b class=\"vhl-p\">set up<\/b><span class=\"phm\">（建立；设立）<\/span> a 4G <b class=\"vhl-w\">network<\/b> in their <b class=\"vhl-w\">mission<\/b>?","zh":"问题2：科学家为何在他们的任务中选择部署4G网络？"}],"questions":[{"no":1,"en":"What are scientists planning to do?","zh":"科学家们打算做什么？","opts":["Land a space <b class=\"vhl-w\">vehicle<\/b> on the moon in 2019.","<b class=\"vhl-w\">Design<\/b> a new <b class=\"vhl-w\">generation<\/b> of <b class=\"vhl-w\">mobile<\/b> phones.","<b class=\"vhl-p\">Set up<\/b><span class=\"phm\">（建立；设立）<\/span> a <b class=\"vhl-w\">mobile<\/b> phone <b class=\"vhl-w\">network<\/b> on the moon.","<b class=\"vhl-w\">Gather<\/b> <b class=\"vhl-w\">data<\/b> from the moon with a tiny <b class=\"vhl-w\">device<\/b>."],"ans":"C","oz":["于2019年将航天器着陆在月球上。","设计一款新一代智能手机。","在月球上建立移动电话网络。","使用微型设备从月球上采集数据。"],"ex":"1.What are scientists planning to do? C)。详解新闻开头提到，2019年，科学家们将在月球上布设第4代或者4G移动网络。如果成功的话， 月球将首次覆盖移动电话网络。由此可知，科学家们计划在月球上布设移动电话网络，答案为C)。","exd":""},{"no":2,"en":"Why did scientists choose to set up a 4G network in their mission?","zh":"科学家为何在此次任务中选择部署4G网络？","opts":["It is <b class=\"vhl-w\">stable<\/b>.","It is <b class=\"vhl-w\">durable<\/b>.","It is inexpensive.","It is <b class=\"vhl-w\">sophisticated<\/b>."],"ans":"A","oz":["它很稳定。","它很耐用。","它价格低廉。","它非常精致复杂。"],"ex":"2.Whydid scientistschoose to set up a4G networkin their mission? A)。详解新闻末尾提到，科学家们计划在月球上布设4G网络而不是第5代或是5G网络，因为第5代 网络系统目前仍处于测试阶段，如果布设在月球上可能会不够稳定。由此可推断，科学家们之所以选用 4G网络是因为其稳定性好，答案为A)。 Firefighters responded to afireWednesday night at an abandoned mall in Hayward.The fire was reported 2018.12/10（第1套） “很大”贡献，即图书馆有利于激发年轻人的创造力，答案为B)。","exd":""}]},{"no":2,"section":"Section A","label":"News Report 2","start":165.81,"end":280.76,"sents":[{"t":165.81,"e":173.83,"en":"Firefighters <b class=\"vhl-w\">responded<\/b> to a fire Wednesday night at an <b class=\"vhl-w\">abandoned<\/b> <b class=\"vhl-w\">mall<\/b> In Hayward.","zh":"消防员于周三晚间赶赴海沃德一处废弃购物中心处置火灾。"},{"t":173.83,"e":182.82,"en":"The fire was reported at 9.26 p.m. at an old <b class=\"vhl-w\">shopping<\/b> centre on <b class=\"vhl-w\">Mission<\/b> <b class=\"vhl-w\">Avenue<\/b> Near St Mary's <b class=\"vhl-w\">Church<\/b>.","zh":"据报道，这场火灾于晚上9时26分在米申大道、圣玛丽教堂附近的旧购物中心发生。"},{"t":182.82,"e":189.05,"en":"Six fire <b class=\"vhl-w\">engines<\/b>, two trucks and two <b class=\"vhl-w\">chiefs<\/b>, <b class=\"vhl-w\">responded<\/b> to the <b class=\"vhl-w\">scene<\/b>.","zh":"六辆消防车、两辆卡车和两名消防队长赶赴现场处置。"},{"t":189.05,"e":196.49,"en":"<b class=\"vhl-w\">Crews<\/b> had the fire <b class=\"vhl-p\">under control<\/b><span class=\"phm\">（被控制住；处于控制之下）<\/span> in about 45 <b class=\"vhl-w\">minutes<\/b> and <b class=\"vhl-w\">managed<\/b> to <b class=\"vhl-w\">contain<\/b> the fire To its point of <b class=\"vhl-w\">origin<\/b>.","zh":"消防人员在约45分钟内将火势控制住，并成功将火势限制在起火点范围内。"},{"t":196.49,"e":204.42,"en":"There were some people inside the building when the fire <b class=\"vhl-w\">broke<\/b> out, But there were no reports of any <b class=\"vhl-w\">injuries<\/b>.","zh":"火灾发生时，建筑物内有一些人员在场，但没有收到任何人受伤的报告。"},{"t":204.42,"e":211.58,"en":"Fire <b class=\"vhl-w\">investigators<\/b> have <b class=\"vhl-w\">responded<\/b> to the <b class=\"vhl-w\">scene<\/b>, But have <b class=\"vhl-p\">not yet<\/b><span class=\"phm\">（尚未；还没有）<\/span> <b class=\"vhl-w\">determined<\/b> the <b class=\"vhl-w\">cause<\/b> of the fire.","zh":"火灾调查人员已赶赴现场，但尚未确定火灾原因。"},{"t":211.58,"e":219.41,"en":"Firefighters will remain on the <b class=\"vhl-w\">scene<\/b> Until <b class=\"vhl-w\">later<\/b> this morning, to <b class=\"vhl-w\">ensure<\/b> that the fire doesn't <b class=\"vhl-p\">start up<\/b><span class=\"phm\">（创办；启动）<\/span> again.","zh":"消防员将留在现场，直至今天上午稍晚时分，以确保火势不会再次复燃。"},{"t":219.41,"e":223.74,"en":"The <b class=\"vhl-w\">shopping<\/b> Moll had not been <b class=\"vhl-p\">in use<\/b><span class=\"phm\">（在使用；在使用中）<\/span> since 2002.","zh":"这座购物商场自2002年以来一直未投入使用。"},{"t":223.74,"e":231.84,"en":"In 2014 City Hall developed a plan to <b class=\"vhl-p\">knock down<\/b><span class=\"phm\">（撞倒；击倒）<\/span> the Building and <b class=\"vhl-w\">replace<\/b> it with <b class=\"vhl-w\">affordable<\/b> <b class=\"vhl-w\">housing<\/b>.","zh":"2014年，市政厅制定了一项计划，拟拆除该建筑，并将其改建为经济适用住房。"},{"t":231.84,"e":237.15,"en":"However, the plan was <b class=\"vhl-w\">dropped<\/b> <b class=\"vhl-p\">due to<\/b><span class=\"phm\">（由于；因为）<\/span> <b class=\"vhl-p\">lack of Funds<\/b><span class=\"phm\">（没有；不够）<\/span>.","zh":"然而，由于资金不足，该计划被取消了。"},{"t":242.27,"e":261.42,"en":"Question 3. What does the news <b class=\"vhl-w\">item<\/b> say about the fire?","zh":"问题3：这条新闻报道如何描述这场火灾？"},{"t":261.42,"e":280.76,"en":"Question 4. What had City Hall planned to do?","zh":"问题4：市政厅原本计划做什么？"}],"questions":[{"no":3,"en":"What does the news item say about the fire?","zh":"这条新闻报道是如何描述这场火灾的？","opts":["It lasted more than six hours.","No <b class=\"vhl-w\">injuries<\/b> were yet reported.","Nobody was in the building when it <b class=\"vhl-w\">broke<\/b> out.","It had burned for 45 <b class=\"vhl-w\">minutes<\/b> by the time firefighters arrived."],"ans":"B","oz":["这场活动持续了六个多小时。","目前尚未报告任何受伤情况。","火灾发生时，大楼里没有人。","消防员抵达时，火势已经持续燃烧了45分钟。"],"ex":"3.What does thenews item say about the fire? B)。详解）新闻开头提到了火灾发生的时间、地点以及救援情况。消防员用了大约45分钟控制住火势， 火灾发生时楼内有人，但尚无人员伤亡的报道。因此答案为B)。","exd":""},{"no":4,"en":"What had City Hall planned to do?","zh":"市政厅原本计划采取什么措施？","opts":["<b class=\"vhl-w\">Recruit<\/b> and <b class=\"vhl-w\">train<\/b> more firefighters.","<b class=\"vhl-p\">Pull down<\/b><span class=\"phm\">（拆毁；拉下）<\/span> the <b class=\"vhl-w\">deserted<\/b> <b class=\"vhl-w\">shopping<\/b> <b class=\"vhl-w\">mall<\/b>.","Turn the <b class=\"vhl-w\">shopping<\/b> <b class=\"vhl-w\">mall<\/b> into an <b class=\"vhl-w\">amusement<\/b> <b class=\"vhl-w\">park<\/b>.","Find money to <b class=\"vhl-w\">renovate<\/b> the local neighborhood."],"ans":"B","oz":["招募并培训更多消防员。","拉动那座荒废的购物中心。","将购物中心改造成游乐园。","寻找资金用于翻修当地社区。"],"ex":"4.What had City Hall planned to do? B)。详解）新闻末尾提到，2014年，市政厅计划拆除这家商场，改建经济适用房，但因资金匮乏计划未能 实施。由此可知，市政厅的计划是拆除废弃的商场，答案为B）。 NewsReportThree (5）Potato chipsinJapan are being soldfor 6times theirnormal price.Thisis after the country's main manufacturerstoppedsalesduetoapotatoshortage.Stormsandfloodsinitsmainpotato-growingregion last year caused theworst harvest inmore than3decades.Local media reports suggest Calbee and its main rival spokesman said.Snack lovers are panic buying,and many supermarket shelves are bare.(6）Japanese laws limit theamountofimportedpotatoesthatcanbeusedinJapanese-madeproducts.Japansaysfearofdisease is its main reason to blockfresh imports.It still only allows potatoesfrom selected US states.This is only at warminghasraised thepossibilitythatdomesticproduce couldbe seriouslyaffectedbyrareweatherevents more often. Questions5 to7 are based on the news report you have just hea","exd":""}]},{"no":3,"section":"Section A","label":"News Report 3","start":280.76,"end":457.75,"sents":[{"t":280.76,"e":288.08,"en":"Potato <b class=\"vhl-w\">chips<\/b> in Japan are <b class=\"vhl-w\">being<\/b> sold for Six times their <b class=\"vhl-w\">normal<\/b> price.","zh":"在日本，薯片的售价是其正常价格的六倍。"},{"t":288.08,"e":294.92,"en":"This is after the country's <b class=\"vhl-w\">main<\/b> <b class=\"vhl-w\">manufacturer<\/b> stopped sales <b class=\"vhl-p\">Due to<\/b><span class=\"phm\">（由于；因为）<\/span> a potato <b class=\"vhl-w\">shortage<\/b>.","zh":"这是在该国主要生产商因马铃薯短缺而停止销售之后发生的。"},{"t":294.92,"e":304.6,"en":"Storms and <b class=\"vhl-w\">floods<\/b> in its <b class=\"vhl-w\">main<\/b> potato growing <b class=\"vhl-w\">region<\/b> last year <b class=\"vhl-w\">Caused<\/b> the worst <b class=\"vhl-w\">harvest<\/b> in more than three <b class=\"vhl-w\">decades<\/b>.","zh":"去年，其主要马铃薯种植区遭遇风暴和洪水，导致收获情况创下三十多年来最糟糕的纪录。"},{"t":304.6,"e":312.32,"en":"Local <b class=\"vhl-w\">media<\/b> reports suggest Calbee and its <b class=\"vhl-w\">main<\/b> <b class=\"vhl-w\">rival<\/b>, Koikiya, are <b class=\"vhl-w\">halting<\/b> almost 50 <b class=\"vhl-w\">Products<\/b>.","zh":"当地媒体报道称，Calbee及其主要竞争对手Koikiya正在暂停近50种产品。"},{"t":312.32,"e":318.0,"en":"�We don�t know when we�ll be able to restart,� a <b class=\"vhl-w\">company<\/b> <b class=\"vhl-w\">spokesman<\/b> said.","zh":"“我们不知道何时才能重新启动，”该公司发言人表示。"},{"t":318.0,"e":323.76,"en":"<b class=\"vhl-w\">Snack<\/b> <b class=\"vhl-w\">lovers<\/b> are <b class=\"vhl-w\">panic<\/b> buying, and many supermarket shelves are <b class=\"vhl-w\">bare<\/b>.","zh":"零食爱好者们正在恐慌性购买，许多超市货架上的商品已所剩无几。"},{"t":323.76,"e":337.28,"en":"Japanese <b class=\"vhl-w\">laws<\/b> <b class=\"vhl-w\">limit<\/b> the <b class=\"vhl-w\">amount<\/b> of <b class=\"vhl-w\">imported<\/b> potatoes that can be used in Japanese-made Japan says fear of <b class=\"vhl-w\">disease<\/b> is its <b class=\"vhl-w\">main<\/b> <b class=\"vhl-w\">reason<\/b> to <b class=\"vhl-w\">block<\/b> fresh <b class=\"vhl-w\">imports<\/b>.","zh":"日本法律对可用于在日本制造的产品中的进口土豆数量设有限制。日本方面表示，对疾病传播的担忧是其阻止新鲜土豆进口的主要原因。"},{"t":337.28,"e":342.64,"en":"It still only <b class=\"vhl-w\">allows<\/b> potatoes from <b class=\"vhl-w\">selected<\/b> U.S. <b class=\"vhl-w\">states<\/b>.","zh":"该规定仍仅允许来自美国部分选定州的马铃薯入境。"},{"t":342.64,"e":350.8,"en":"This is only at certain times and <b class=\"vhl-p\">on condition that<\/b><span class=\"phm\">（如果；条件是）<\/span> they are <b class=\"vhl-w\">processed<\/b> at factories <b class=\"vhl-w\">based<\/b> Near Japanese <b class=\"vhl-w\">ports<\/b>.","zh":"这种情况仅在特定时间且在以下条件下成立：这些产品须在靠近日本港口的工厂中进行加工。"},{"t":350.8,"e":361.0,"en":"But <b class=\"vhl-w\">global<\/b> warming has raised the <b class=\"vhl-w\">possibility<\/b> that <b class=\"vhl-w\">domestic<\/b> produce could be seriously <b class=\"vhl-w\">affected<\/b> By <b class=\"vhl-w\">rare<\/b> <b class=\"vhl-w\">weather<\/b> <b class=\"vhl-w\">events<\/b> more often.","zh":"然而，全球变暖增加了这样的可能性：国内农产品可能因罕见天气事件而受到更严重的严重影响，且此类事件发生的频率可能会更高。"},{"t":366.4,"e":385.11,"en":"Question 5. What problem is Japan <b class=\"vhl-w\">facing<\/b>?","zh":"问题5：日本面临什么问题？"},{"t":385.11,"e":405.18,"en":"Question 6. Why does Japan <b class=\"vhl-w\">limit<\/b> the <b class=\"vhl-w\">import<\/b> of potatoes?","zh":"问题6：日本为何限制马铃薯的进口？"},{"t":405.18,"e":424.95,"en":"Question 7. What might <b class=\"vhl-w\">affect<\/b> Japanese <b class=\"vhl-w\">domestic<\/b> produce?","zh":"问题7：什么因素可能会影响日本国内农产品？"},{"t":447.43,"e":451.59,"en":"A, B, C, and D.","zh":"A、B、C和D。"}],"questions":[{"no":5,"en":"What problem is Japan facing?","zh":"日本面临什么问题？","opts":["<b class=\"vhl-w\">Shrinking<\/b> potato <b class=\"vhl-w\">farming<\/b>.","<b class=\"vhl-w\">Heavy<\/b> <b class=\"vhl-p\">reliance on<\/b><span class=\"phm\">（依赖；信赖）<\/span> <b class=\"vhl-w\">import<\/b>.","<b class=\"vhl-w\">Widespread<\/b> <b class=\"vhl-w\">plant<\/b> <b class=\"vhl-w\">disease<\/b>.","Insufficient potato <b class=\"vhl-w\">supply<\/b>."],"ans":"D","oz":["马铃薯种植面积正在缩小。","对进口的依赖程度很高。","广泛发生的植物病害。","马铃薯供应不足。"],"ex":"5.What problem is Japan facing? D)。详解新闻开头提到，在日本，薯条的价格卖到了正常价格的六倍。这是主要生产厂家因土豆供给不 足而停止生产之后的现象。土豆主产地去年遭遇了暴风和洪涝灾害，产量降至三十多年来最低。由此 可知，日本现在面临的问题是土豆供给不足，答案为D)。","exd":""},{"no":6,"en":"Why does Japan limit the import of potatoes?","zh":"日本为何限制马铃薯的进口？","opts":["It <b class=\"vhl-w\">intends<\/b> to keep its <b class=\"vhl-w\">traditional<\/b> <b class=\"vhl-w\">diet<\/b>.","It wants to <b class=\"vhl-w\">expand<\/b> its own <b class=\"vhl-w\">farming<\/b>.","It is afraid of the spread of <b class=\"vhl-w\">disease<\/b>.","It is <b class=\"vhl-w\">worried<\/b> about <b class=\"vhl-w\">unfair<\/b> competition."],"ans":"C","oz":["它打算保持其传统的饮食习惯。","它希望扩大自身的农业生产。","它担心疾病会传播。","它担心会存在不公平竞争。"],"ex":"6.Why does Japan limit the import of potatoes? C)。详解)新闻中提到，日本法律限制进口土豆，主要原因是担心进口土豆会导致疾病的传播。因此答案 为C)。","exd":""},{"no":7,"en":"What might affect Japanese domestic produce?","zh":"什么因素可能会影响日本的国内农产品？","opts":["<b class=\"vhl-w\">Global<\/b> warming.","<b class=\"vhl-w\">Ever<\/b>-rising prices.","Government <b class=\"vhl-w\">regulation<\/b>.",". Then <b class=\"vhl-w\">mark<\/b> the <b class=\"vhl-w\">corresponding<\/b> letter on Answer <b class=\"vhl-w\">Sheet<\/b> 1 - 1 -"],"ans":"A","oz":["全球变暖。","价格持续上涨。","政府监管。",""],"ex":"7.WhatmightaffectJapanese domesticproduce? A)。详解新闻末尾提到，全球变暖增加了国内农产品频繁遭受罕见天气严重影响的可能性。因此答案 为A)。 SectionB Conversation One M:(8) Mr.Brown's lectures are so boring. 2018.12/11（第1套） bkq W:Yes,he isnot avery exciting speaker.But the subject is interesting. M:During veryoneofhislectreItrytolistenIreallyybut atrabout tenminutemymindbein 2towander and Ilose.concentration.But Isee that you seem tobe OK.Howdo you stayfocused througl the entire hour? W:Well,(9-1) what I do is keep my pen moving. M:What do you mean? W:It's a method of active concentrationI read about.(9-2）One of the most effective ways to concentrate is to write things down. But it has to be done by hand, not typing on a keyboard.You see,writing by hand forces you to actually engage with what you are learming in a more physical way. M:Do you review your notes afterwards then? down what Mr. Brown says，I can follow his line of thinking","exd":""}]},{"no":4,"section":"Section B","label":"Conversation 1","start":461.19,"end":654.02,"sents":[{"t":461.19,"e":464.03,"en":"Mr. Brown's <b class=\"vhl-w\">lectures<\/b> are so <b class=\"vhl-w\">boring<\/b>!","zh":"布朗先生的讲座真无聊！"},{"t":464.03,"e":469.95,"en":"Yes, he is not a very <b class=\"vhl-w\">exciting<\/b> <b class=\"vhl-w\">speaker<\/b>, but the <b class=\"vhl-w\">subject<\/b> is interesting.","zh":"是的，他的演讲并不特别引人入胜，但主题本身很有趣。"},{"t":469.95,"e":472.79,"en":"During every one of his <b class=\"vhl-w\">lectures<\/b> I try to listen.","zh":"在他的每一场讲座中，我都会尽力倾听。"},{"t":472.79,"e":474.51,"en":"I really try.","zh":"我真的在努力。"},{"t":474.51,"e":480.43,"en":"But after about ten <b class=\"vhl-w\">minutes<\/b> my mind begins to <b class=\"vhl-w\">wander<\/b> and I lose <b class=\"vhl-w\">concentration<\/b>.","zh":"但大约十分钟后，我的思绪开始游离，注意力也随之分散了。"},{"t":480.43,"e":482.83,"en":"But I see that you seem to be OK.","zh":"不过，我看到你似乎一切正常。"},{"t":482.83,"e":485.43,"en":"How do you stay <b class=\"vhl-w\">focused<\/b> through the <b class=\"vhl-w\">entire<\/b> hour?","zh":"在整个一小时内，您是如何保持专注的？"},{"t":485.43,"e":488.87,"en":"<b class=\"vhl-w\">Well<\/b>, what I do is keep my pen <b class=\"vhl-w\">moving<\/b>.","zh":"好吧，我所做的就是让笔不停地运转。"},{"t":488.87,"e":489.87,"en":"What do you <b class=\"vhl-w\">mean<\/b>?","zh":"您是什么意思？"},{"t":489.87,"e":493.95,"en":"It's a method of <b class=\"vhl-w\">active<\/b> <b class=\"vhl-w\">concentration<\/b> I read about.","zh":"这是一种我读到的主动集中注意力的方法。"},{"t":493.95,"e":499.09,"en":"One of the most <b class=\"vhl-w\">effective<\/b> ways to <b class=\"vhl-w\">concentrate<\/b> is to write things down.","zh":"集中注意力最有效的方法之一，就是把事情写下来。"},{"t":499.09,"e":503.47,"en":"But it has to be done <b class=\"vhl-p\">by hand<\/b><span class=\"phm\">（用手）<\/span>, not <b class=\"vhl-w\">typing<\/b> on a keyboard.","zh":"但这项工作必须手工完成，不能通过键盘输入来完成。"},{"t":503.47,"e":511.19,"en":"You see, <b class=\"vhl-w\">writing<\/b> <b class=\"vhl-p\">by hand<\/b><span class=\"phm\">（用手）<\/span> <b class=\"vhl-w\">forces<\/b> you to <b class=\"vhl-w\">actually<\/b> <b class=\"vhl-p\">engage with<\/b><span class=\"phm\">（建立友好关系；结合）<\/span> what you're <b class=\"vhl-w\">learning<\/b> in a more <b class=\"vhl-w\">Physical<\/b> way.","zh":"你看，手写写作会迫使你以更加身体化的形式真正参与到所学内容之中。"},{"t":511.19,"e":514.15,"en":"Do you <b class=\"vhl-w\">review<\/b> your notes <b class=\"vhl-w\">afterwards<\/b> then?","zh":"那么，你之后会回顾你的笔记吗？"},{"t":514.15,"e":516.83,"en":"<b class=\"vhl-w\">Sometimes<\/b>, but that's not important.","zh":"有时会这样，但那并不重要。"},{"t":516.83,"e":527.27,"en":"My notes may or may not be useful, but the point is That by <b class=\"vhl-w\">writing<\/b> down what Mr. Brown says, I can follow his line of <b class=\"vhl-w\">thinking<\/b> more <b class=\"vhl-w\">easily<\/b>.","zh":"我的笔记或许有用，也可能没有用，但关键在于：通过记录布朗先生所说的话，我能更轻松地跟随他的思路。"},{"t":527.27,"e":530.75,"en":"In fact, <b class=\"vhl-w\">sometimes<\/b> I <b class=\"vhl-w\">draw<\/b> a little too.","zh":"事实上，有时我画得确实有点过头了。"},{"t":530.75,"e":532.2,"en":"You <b class=\"vhl-w\">draw<\/b> in <b class=\"vhl-w\">class<\/b>?","zh":"你在课堂上画画吗？"},{"t":532.2,"e":534.87,"en":"And that helps you <b class=\"vhl-w\">pay<\/b> attention?","zh":"这能帮助你集中注意力吗？"},{"t":534.87,"e":537.71,"en":"Yes, honestly, it works for me.","zh":"是的，老实说，对我确实有效。"},{"t":537.71,"e":541.92,"en":"I just <b class=\"vhl-w\">draw<\/b> little lines and <b class=\"vhl-w\">nonsense<\/b>, really.","zh":"我其实就是随便画些小线和一些胡乱的东西罢了。"},{"t":541.92,"e":544.68,"en":"It was Also <b class=\"vhl-p\">in that<\/b><span class=\"phm\">（因为；由于）<\/span> article I read.","zh":"我也在那篇文章中读到了这一点。"},{"t":544.68,"e":550.69,"en":"It can keep the mind <b class=\"vhl-w\">active<\/b>, <b class=\"vhl-w\">prevent<\/b> getting <b class=\"vhl-w\">bored<\/b>, and help To <b class=\"vhl-w\">concentrate<\/b>.","zh":"它能保持思维活跃，防止产生无聊感，并有助于集中注意力。"},{"t":550.69,"e":556.08,"en":"Again, the point is to listen hard while keeping the pen <b class=\"vhl-w\">moving<\/b>.","zh":"再次强调，重点在于认真倾听，同时始终保持笔在纸上书写。"},{"t":556.08,"e":560.99,"en":"If I'm At home and I need to study, what I do is read out loud.","zh":"如果我在家且需要学习，我会大声朗读。"},{"t":560.99,"e":564.76,"en":"It has a similar <b class=\"vhl-w\">effect<\/b> to <b class=\"vhl-w\">Writing<\/b> <b class=\"vhl-p\">by hand<\/b><span class=\"phm\">（用手）<\/span>.","zh":"其效果与手写写作相似。"},{"t":564.76,"e":569.95,"en":"It helps memorise information in a <b class=\"vhl-w\">physical<\/b> way.","zh":"它能以一种具象的方式帮助记忆信息。"},{"t":575.67,"e":595.78,"en":"Question 8. What does the man think of Mr. Brown's <b class=\"vhl-w\">lectures<\/b>?","zh":"问题8：这位男士如何看待布朗先生的讲座？"},{"t":595.78,"e":615.58,"en":"Question 9. What does the woman do during Mr. Brown's <b class=\"vhl-w\">lectures<\/b>?","zh":"问题9：布朗先生讲课期间，这位女士在做什么？"},{"t":615.58,"e":634.58,"en":"Question 10. Why does the woman <b class=\"vhl-w\">draw<\/b> in <b class=\"vhl-w\">class<\/b>?","zh":"问题10：为什么这位女性在课堂上画画？"},{"t":634.58,"e":654.02,"en":"Question 11. What does the woman say about <b class=\"vhl-w\">reading<\/b> out loud?","zh":"问题11：这位女士对大声朗读有何看法？"}],"questions":[{"no":8,"en":"What does the man think of Mr. Brown's lectures?","zh":"这位男士如何看待布朗先生的讲座？","opts":["<b class=\"vhl-w\">Informative<\/b>.","<b class=\"vhl-w\">Inspiring<\/b>.","<b class=\"vhl-w\">Dull<\/b>.","<b class=\"vhl-w\">Shallow<\/b>."],"ans":"D","oz":["信息丰富。","鼓舞人心。","黯淡。","浅的."],"ex":"8.What does the man think of Mr.Brown's lectures? C)。详解对话开头，男士说Brown先生的讲座非常枯燥。C)项中的dull与录音中的boring属同义替 换，由此确定C)为答案。 9.What does the woman do during Mr.Brown's lectures? D)。详解男士问女士在听如此枯燥的讲座时是如何集中注意力的，女士说自已的做法是“让笔动起 来”。之后女士又提到，集中注意力的一个有效方法就是写下来，但必须是手写而不是用键盘打字。由 此可知，女士在听布朗先生的讲座时是边听边记笔记的，答案为D)。 10.Why does the woman draw in class? A)。详解对话中女士提到，除了记笔记外，她还会画一些无关的信息，这有助于保持大脑活跃，避免无 聊，还可以帮助集中注意力。因此答案为A)。 11.What does the woman say about reading out loud? B)。详解对话末尾女士提到，在家需要学习的时候，她会大声读出来，大声朗读与手写笔记有相同的效 果，它能有助于记住所学的东西。因此答案为B)。 Conversation Two M: And where is this? W:These photos are from the Taj Mahal in India.（12）We went there about ten years ago forour","exd":""},{"no":9,"en":"What does the woman do during Mr. Brown's lectures?","zh":"这位女士在布朗先生讲课期间做什么？","opts":["She <b class=\"vhl-w\">types<\/b> on a keyboard.","She does <b class=\"vhl-w\">recording<\/b>.","She takes photos.","She takes notes."],"ans":"D","oz":["她正在键盘上打字。","她从事录音工作。","她拍照。","她正在做笔记。"],"ex":"9.What does the woman do during Mr.Brown's lectures? D)。详解男士问女士在听如此枯燥的讲座时是如何集中注意力的，女士说自已的做法是“让笔动起 来”。之后女士又提到，集中注意力的一个有效方法就是写下来，但必须是手写而不是用键盘打字。由 此可知，女士在听布朗先生的讲座时是边听边记笔记的，答案为D)。","exd":""},{"no":10,"en":"Why does the woman draw in class?","zh":"这位女性为什么会在课堂上画画？","opts":["It keeps her mind <b class=\"vhl-w\">active<\/b>.","It makes her stay awake.","It <b class=\"vhl-w\">enables<\/b> her to think hard.","It helps her <b class=\"vhl-p\">kill time<\/b><span class=\"phm\">（消磨时间）<\/span>."],"ans":"A","oz":["这能保持她的思维活跃。","这让她保持清醒。","这让她能够深入思考。","这能帮她消磨时间。"],"ex":"10.Why does the woman draw in class? A)。详解对话中女士提到，除了记笔记外，她还会画一些无关的信息，这有助于保持大脑活跃，避免无 聊，还可以帮助集中注意力。因此答案为A)。","exd":""},{"no":11,"en":"What does the woman say about reading out loud?","zh":"这位女性谈到大声朗读时说了些什么？","opts":["It <b class=\"vhl-w\">enables<\/b> her to <b class=\"vhl-w\">improve<\/b> her pronunciation.","It helps her better remember what she learns.","It turns out to be an <b class=\"vhl-w\">enjoyable<\/b> way of <b class=\"vhl-w\">learning<\/b>.","It <b class=\"vhl-w\">proves<\/b> to be far more <b class=\"vhl-w\">effective<\/b> than <b class=\"vhl-w\">writing<\/b>."],"ans":"B","oz":["这有助于她改善发音。","这有助于她更好地记住所学内容。","事实证明，这是一种令人愉悦的学习方式。","事实证明，这种方法比写作要有效得多。"],"ex":"11.What does the woman say about reading out loud? B)。详解对话末尾女士提到，在家需要学习的时候，她会大声读出来，大声朗读与手写笔记有相同的效 果，它能有助于记住所学的东西。因此答案为B)。 Conversation Two M: And where is this? W:These photos are from the Taj Mahal in India.（12）We went there about ten years ago forour honeymoon. M:Was it romantic? W:Yeah, the Taj Mahal was a very romantic place. The guide told us there is a famous love story behind this building that all Indians learn in school.(13）Ithink it was during the 1600s and the princess at that time died while giving birth to her14th child.The emperor loved the princess so much andwas so sad when she died that he ordered the palace to be built in her honor. M: Wow,that sounds very romantic.It looks amazing. W:Yes,itsgorgeous.It's alsolargerinreal life thanit looksinthe photos.Thebuilding isvery tall and there are gardens and a wall around it all. It's allbuilt in this white stone. (14)） And som","exd":""}]},{"no":5,"section":"Section B","label":"Conversation 2","start":656.64,"end":846.62,"sents":[{"t":656.64,"e":658.3,"en":"And where's this?","zh":"而这东西在哪里？"},{"t":658.3,"e":662.36,"en":"These photos are from the Taj Mahal in India.","zh":"这些照片拍摄于印度的泰姬陵。"},{"t":662.36,"e":665.88,"en":"We went there about ten years ago for our <b class=\"vhl-w\">honeymoon<\/b>.","zh":"大约十年前，我们去那里度蜜月了。"},{"t":665.88,"e":666.88,"en":"Was it <b class=\"vhl-w\">romantic<\/b>?","zh":"那浪漫吗？"},{"t":666.88,"e":670.88,"en":"<b class=\"vhl-w\">Yeah<\/b>, the Taj Mahal was a very <b class=\"vhl-w\">romantic<\/b> <b class=\"vhl-w\">place<\/b>.","zh":"是的，泰姬玛哈陵确实是一个非常浪漫的地方。"},{"t":670.88,"e":677.8,"en":"The guide told us there is a famous love story behind this building that all Indians learn In school.","zh":"导游告诉我们，这座建筑背后有一个著名的爱情故事，所有印度人都在学校里学习这个故事。"},{"t":677.8,"e":686.4,"en":"I think it was during the 1600s, and the <b class=\"vhl-w\">princess<\/b> at the time died while giving birth to her Fourteenth child.","zh":"我认为那应该是在17世纪，当时的公主在分娩她的第十四个孩子时去世了。"},{"t":686.4,"e":694.4,"en":"The <b class=\"vhl-w\">emperor<\/b> loved the <b class=\"vhl-w\">princess<\/b> so much, and was so sad when she died that he ordered the Palace to be built in her honour.","zh":"皇帝非常爱这位公主；她在去世时，他悲痛欲绝，于是下令建造宫殿以纪念她。"},{"t":694.4,"e":695.4,"en":"Wow!","zh":"嗟乎！"},{"t":695.4,"e":697.84,"en":"That <b class=\"vhl-w\">sounds<\/b> very <b class=\"vhl-w\">romantic<\/b>.","zh":"这听起来非常浪漫。"},{"t":697.84,"e":698.84,"en":"It looks <b class=\"vhl-w\">amazing<\/b>!","zh":"看起来太棒了！"},{"t":698.84,"e":701.04,"en":"Yes, it's <b class=\"vhl-w\">gorgeous<\/b>.","zh":"是的，它美极了。"},{"t":701.04,"e":705.12,"en":"It's also larger in real life than it looks in the photos.","zh":"在现实生活中，它的尺寸也比照片中显示的要大。"},{"t":705.12,"e":710.56,"en":"The building is very tall, and there are gardens and a wall around it all.","zh":"这座建筑非常高，周围环绕着花园和一道围墙。"},{"t":710.56,"e":717.18,"en":"It's all built in this white stone, and some walls of the building are <b class=\"vhl-w\">decorated<\/b> with With <b class=\"vhl-w\">jewels<\/b>.","zh":"这一切都由这种白色石材建成，建筑的某些墙壁还镶嵌着珠宝装饰。"},{"t":717.18,"e":720.08,"en":"It must have been very <b class=\"vhl-w\">crowded<\/b> when you were there.","zh":"你当时在那里时，一定非常拥挤吧。"},{"t":720.08,"e":726.28,"en":"Yes, it's a very famous tourist <b class=\"vhl-w\">destination<\/b>, so there are thousands of visitors every day.","zh":"是的，这是一处非常著名的旅游目的地，因此每天都有数千名游客前来参观。"},{"t":726.28,"e":728.28,"en":"Was the rest of India <b class=\"vhl-w\">crowded<\/b>?","zh":"印度其他地区是否也拥挤不堪？"},{"t":728.28,"e":731.48,"en":"Yes, very <b class=\"vhl-w\">crowded<\/b> in many cities.","zh":"是的，许多城市都非常拥挤。"},{"t":731.48,"e":738.0,"en":"It was <b class=\"vhl-w\">sometimes<\/b> so <b class=\"vhl-w\">crowded<\/b> that it was difficult to walk along the streets, especially through Busy <b class=\"vhl-w\">markets<\/b>.","zh":"有时人潮拥挤得令人难以在街道上行走，尤其是在繁忙的市场里。"},{"t":738.0,"e":741.28,"en":"And there are so many cars.","zh":"而且，车实在太多了。"},{"t":741.28,"e":742.92,"en":"Traffic was terrible.","zh":"交通状况非常糟糕。"},{"t":742.92,"e":748.2,"en":"But the people are friendly, the culture is <b class=\"vhl-w\">amazing<\/b>, and we had a great time.","zh":"不过，当地人们很友善，文化也令人惊叹，我们度过了一段非常愉快的时光。"},{"t":748.2,"e":749.82,"en":"What about the food?","zh":"食物怎么样？"},{"t":749.82,"e":751.32,"en":"Indian food is great.","zh":"印度美食非常美味。"},{"t":751.32,"e":757.8,"en":"There are lots of different dishes to try, and every <b class=\"vhl-w\">region<\/b> has its own special food.","zh":"有许多不同的菜肴值得尝试，而且每个地区都有其独特的美食。"},{"t":763.72,"e":782.56,"en":"Question 12. For what <b class=\"vhl-w\">purpose<\/b> did the woman go to India?","zh":"问题12：这名女性前往印度的目的是什么？"},{"t":782.56,"e":801.39,"en":"Question 13. Why was the Taj Mahal built?","zh":"第13题：泰姬玛哈陵为何建造？"},{"t":801.39,"e":820.59,"en":"Question 14. What does the woman say about the Taj Mahal?","zh":"问题14：这位女士对泰姬玛哈陵说了些什么？"},{"t":820.59,"e":839.86,"en":"Question 15. What is the woman's <b class=\"vhl-w\">impression<\/b> of Indian cities?","zh":"问题15：这位女士对印度城市有何印象？"}],"questions":[{"no":12,"en":"For what purpose did the woman go to India?","zh":"这位女性去印度是为了什么目的？","opts":["To spend her <b class=\"vhl-w\">honeymoon<\/b>.","To try <b class=\"vhl-w\">authentic<\/b> Indian food.","To take photos of the Taj Mahal.","To <b class=\"vhl-w\">trace<\/b> the <b class=\"vhl-w\">origin<\/b> of a love story."],"ans":"A","oz":["度过她的蜜月旅行。","尝试正宗的印度美食。","拍摄泰姬玛哈陵的照片。","探寻一段爱情故事的起源。"],"ex":"12.For what purpose did the woman go toIndia? A)。详解对话开头，女士说这些图片是在印度的泰姬陵拍的，她和丈夫十年前曾去那里度蜜月。由此 可知，女士去印度的目的是度密月，答案为A)。","exd":""},{"no":13,"en":"Why was the Taj Mahal built?","zh":"泰姬陵为何建造？","opts":["<b class=\"vhl-p\">In memory of<\/b><span class=\"phm\">（纪念；为纪念）<\/span> a <b class=\"vhl-w\">princess<\/b>.","<b class=\"vhl-p\">In honor of<\/b><span class=\"phm\">（为庆祝；为纪念）<\/span> a great <b class=\"vhl-w\">emperor<\/b>.","To <b class=\"vhl-w\">mark<\/b> the <b class=\"vhl-w\">death<\/b> of an <b class=\"vhl-w\">emperor<\/b> of the 1600s.","To celebrate the birth of a <b class=\"vhl-w\">princess<\/b>’s 14th child."],"ans":"A","oz":["谨以此文纪念一位公主。","以纪念一位伟大的皇帝。","以纪念17世纪的一位皇帝逝世。","为庆祝一位公主第14个孩子的诞生而举行的庆典。"],"ex":"13.Why was the Taj Mahal built? A)。详解对话中，女士说泰姬陵有一个浪漫的故事：国王深爱的王妃在生第14个孩子时不幸去世，国 王极度伤心，为纪念自己的王妃下令建造泰姬陵。因此答案为A)。","exd":""},{"no":14,"en":"What does the woman say about the Taj Mahal?","zh":"这位女士是如何评价泰姬陵的？","opts":["It looks older than expected.","It is built of wood and <b class=\"vhl-w\">bricks<\/b>.","It stores lots of <b class=\"vhl-w\">priceless<\/b> <b class=\"vhl-w\">antiques<\/b>.","It has walls <b class=\"vhl-w\">decorated<\/b> with <b class=\"vhl-w\">jewels<\/b>."],"ans":"D","oz":["它看起来比预期的要旧。","它由木材和砖块建成。","那里收藏了许多无价的古董。","它的墙壁上装饰着珠宝。"],"ex":"14.What does the woman say about the TajMahal? D)。详解对话中女士提到泰姬陵的细节内容：很高很华丽，有花园和高墙环绕，整体都用白色大理石建 成，有些墙壁有珠宝装饰。因此答案为D)。","exd":""},{"no":15,"en":"What is the woman's impression of Indian cities?","zh":"这位女性对印度城市有何印象？","opts":["Their streets are <b class=\"vhl-w\">narrow<\/b>.","They are <b class=\"vhl-w\">mostly<\/b> <b class=\"vhl-w\">crowded<\/b>.","Each one has a <b class=\"vhl-w\">unique<\/b> <b class=\"vhl-w\">character<\/b>.",". Then <b class=\"vhl-w\">mark<\/b> the <b class=\"vhl-w\">corresponding<\/b> letter on Answer"],"ans":"B","oz":["他们的街道很窄。","它们大多很拥挤。","每一个都拥有独特的个性。",""],"ex":"15.Whatis the woman's impression ofIndian cities? B)。详解对话末尾，男士询问女士印度的其他地方是否拥堵，女士给出肯定的回答，说很多城市都很拥 堵。由此可知，女士对印度城市的印象是拥堵，答案为B)。 SectionC Passage One A Pew Research Center survey of more than 1,000 Americans conducted in April, 2016，finds that (16）For instance，around three quarters say that public libraries provide them with the resources they need. And 66% say the closing of their local public library would have a major impact on their community although notably, just 33% say this would have a major impact on them personally or on their family.A majority of Americans feelibraries are doing a good job of providing a safe place for people to hang out or spend time as 12 months,amodest increase from the 44%who said that in late 2015. Questions 16 to 18 are based on the passage you have just heard. 馆有关，可能涉及图书馆的功能和使用情况等。","exd":""}]},{"no":6,"section":"Section C","label":"Passage 1","start":873.26,"end":1055.06,"sents":[{"t":873.26,"e":892.14,"en":"A Pew Research Center survey of more than 1,000 Americans <b class=\"vhl-w\">conducted<\/b> in April 2016 finds That Americans continue to <b class=\"vhl-w\">express<\/b> <b class=\"vhl-w\">largely<\/b> <b class=\"vhl-w\">positive<\/b> <b class=\"vhl-w\">views<\/b> about the <b class=\"vhl-w\">current<\/b> <b class=\"vhl-w\">state<\/b> of Their local public libraries.","zh":"皮尤研究中心于2016年4月对1000多名美国人开展的一项调查发现，美国人对当地公共图书馆的当前状况仍普遍持积极看法。"},{"t":892.14,"e":899.03,"en":"<b class=\"vhl-p\">For instance<\/b><span class=\"phm\">（例如；举例说）<\/span>, around three quarters say that public libraries provide them with the <b class=\"vhl-w\">resources<\/b> They need.","zh":"例如，约四分之三的人表示，公共图书馆为他们提供了所需的资源。"},{"t":899.03,"e":915.8,"en":"And 66% say the <b class=\"vhl-w\">closing<\/b> of their local public library would have a <b class=\"vhl-w\">major<\/b> <b class=\"vhl-w\">impact<\/b> On their <b class=\"vhl-w\">community<\/b>, although notably, just 33% say this would have a <b class=\"vhl-w\">major<\/b> <b class=\"vhl-w\">impact<\/b> on Them <b class=\"vhl-w\">personally<\/b> or on their family.","zh":"此外，66%的人表示，当地公共图书馆的关闭将对其所在社区产生重大影响；不过值得注意的是，仅有33%的人认为这将对其个人或其家庭产生重大影响。"},{"t":915.8,"e":933.46,"en":"<b class=\"vhl-p\">A majority of<\/b><span class=\"phm\">（大部分；大多数的）<\/span> Americans feel libraries are doing a good job of providing a safe <b class=\"vhl-w\">place<\/b> for people to hang out or spend time, as <b class=\"vhl-w\">well<\/b> as <b class=\"vhl-w\">opening<\/b> up <b class=\"vhl-w\">educational<\/b> <b class=\"vhl-w\">opportunities<\/b> for people of all ages.","zh":"大多数美国人认为，图书馆在提供一个安全的场所让人们休闲或度过时光方面做得很好，并且也为各个年龄段的人提供了教育机会。"},{"t":933.46,"e":945.78,"en":"And <b class=\"vhl-w\">roughly<\/b> half think their libraries <b class=\"vhl-w\">contribute<\/b> a lot to their <b class=\"vhl-w\">communities<\/b> <b class=\"vhl-p\">in terms of helping spark<\/b><span class=\"phm\">（用……来表示；从……的角度）<\/span> creativity among young people and providing a trusted <b class=\"vhl-w\">place<\/b> for people to learn about new <b class=\"vhl-w\">technologies<\/b>.","zh":"此外，大约一半的人认为，他们的图书馆在助力激发年轻人的创造力、为人们提供一个可以信赖的场所以了解新技术等方面，为所在社区作出了很大贡献。"},{"t":945.78,"e":958.84,"en":"As in past Pew Research Centre surveys of library use, the April 2016 survey also <b class=\"vhl-w\">measured<\/b> Americans <b class=\"vhl-w\">usage<\/b> of and <b class=\"vhl-w\">engagement<\/b> with libraries.","zh":"与皮尤研究中心此前开展的关于图书馆使用情况的调查一样，2016年4月的这项调查也衡量了美国民众使用图书馆的情况及其与图书馆的互动程度。"},{"t":958.84,"e":973.94,"en":"<b class=\"vhl-w\">Overall<\/b>, 53% of Americans, ages 16 and older, have had some <b class=\"vhl-w\">interaction<\/b> with a public library In the past year, either through an in-person visit or using a library website.","zh":"总体而言，过去一年中，53%的美国16岁及以上人群曾以某种方式与公共图书馆有过互动，无论是亲自到馆访问，还是使用图书馆网站。"},{"t":973.94,"e":987.02,"en":"Some 48% of <b class=\"vhl-w\">adults<\/b> <b class=\"vhl-w\">specifically<\/b> visited a library in the past 12 months, a <b class=\"vhl-w\">modest<\/b> <b class=\"vhl-w\">increase<\/b> From the 44% who said that in <b class=\"vhl-w\">late<\/b> 2015.","zh":"在过去12个月里，约48%的成年人曾专门前往图书馆，这一比例较2015年年末报告的44%有所小幅上升。"},{"t":993.02,"e":1014.04,"en":"Question 16. What do most Americans say about local public libraries?","zh":"问题16：大多数美国人如何看待当地的公共图书馆？"},{"t":1014.04,"e":1019.04,"en":"Question 17. How can local public libraries <b class=\"vhl-w\">benefit<\/b> young people?","zh":"问题17：地方公共图书馆如何能惠及年轻人？"},{"t":1019.04,"e":1055.06,"en":"Question 18. What does the 2016 survey show about <b class=\"vhl-w\">adult<\/b> library <b class=\"vhl-w\">users<\/b>?","zh":"问题18：2016年的调查显示，关于成年图书馆使用者的情况是怎样的？"}],"questions":[{"no":16,"en":"What do most Americans say about local public libraries?","zh":"大多数美国人如何看待当地的公共图书馆？","opts":["They help spread the <b class=\"vhl-w\">latest<\/b> <b class=\"vhl-w\">technology<\/b>.","They greatly <b class=\"vhl-w\">enrich<\/b> people’s <b class=\"vhl-w\">leisure<\/b> life.","They <b class=\"vhl-p\">provide residents with<\/b><span class=\"phm\">（供给；给）<\/span> the <b class=\"vhl-w\">resources<\/b> needed.","They <b class=\"vhl-w\">allow<\/b> free <b class=\"vhl-p\">access to digital books<\/b><span class=\"phm\">（使用/接触……的机会）<\/span> and videos."],"ans":"C","oz":["它们有助于推广最新技术。","它们极大地丰富了人们的休闲生活。","它们为居民提供了所需的资源。","它们允许用户免费访问数字图书和视频。"],"ex":"16.What do most Americans say about local public libraries? 答案为C)。","exd":""},{"no":17,"en":"How can local public libraries benefit young people?","zh":"地方公共图书馆如何能够惠及年轻人？","opts":["By helping them find jobs.","By <b class=\"vhl-w\">inspiring<\/b> their creativity.","By keeping them off the streets.","By providing a <b class=\"vhl-w\">place<\/b> of <b class=\"vhl-w\">relaxation<\/b>."],"ans":"B","oz":["通过帮助他们找到工作。","通过激发他们的创造力。","通过让他们远离街头。","通过提供一个可供放松的场所。"],"ex":"17. How can local public libraries benefit young people? “很大”贡献，即图书馆有利于激发年轻人的创造力，答案为B)。","exd":""},{"no":18,"en":"What does the 2016 survey show about adult library users?","zh":"2016年的调查结果显示了关于成年图书馆使用者的哪些信息？","opts":["Their <b class=\"vhl-w\">interaction<\/b> with <b class=\"vhl-w\">teenagers<\/b> <b class=\"vhl-w\">proved<\/b> <b class=\"vhl-w\">fruitful<\/b>.","They used libraries less often than <b class=\"vhl-w\">teenagers<\/b>.","They <b class=\"vhl-w\">tended<\/b> to visit libraries <b class=\"vhl-w\">regularly<\/b>.","Their number <b class=\"vhl-w\">increased<\/b> <b class=\"vhl-w\">modestly<\/b>."],"ans":"D","oz":["他们与青少年的互动取得了丰硕成果。","他们使用图书馆的频率低于青少年。","他们倾向于定期前往图书馆。","他们的数量略有增加。"],"ex":"18.What does the 2016 survey show about adult library users? D）。详解)短文最后提到，调查显示，大约48%的成年人在过去的12个月中曾专门去过图书馆，这一比 例比2015年底的44%略有上升。因此答案为D)。 (19)A Savannah cat is a cross breed between the domestic cat and a medium-sized wild African cat calledtherval.heunusualcrossbecameopularamongbreedersatthendfth90sandin200h InternationalCatAssociationaccepteditasanewregistered breed.TheSavannahsare tallandslimandcan weigh upto9.1kilograms,making themone of thelargest breeds f catsthat people canown.Theyhavea spotted coat similartothat ofmany typesofwild catsand their earsareverylarge.(20）Theyarealso commonlycompared to dogs intheirloyalty，and canbe trained towalk ona lead and tofetch.Anoften- noted characteristic of the Savannah is its jumping ability. They are known to jump on top of doors and high cabinets.Some can leap about 2.5meters high from a standing position. Cats are typically known for being v","exd":""}]},{"no":7,"section":"Section C","label":"Passage 2","start":1055.06,"end":1220.84,"sents":[{"t":1055.06,"e":1066.92,"en":"A savanna cat is a crossbreed between a <b class=\"vhl-w\">domestic<\/b> cat and a <b class=\"vhl-w\">medium<\/b>-sized wild African cat called the serval.","zh":"萨瓦纳猫是家猫与一种被称为薮猫的中型非洲野生猫的杂交品种。"},{"t":1066.92,"e":1079.62,"en":"The <b class=\"vhl-w\">unusual<\/b> cross became popular among breeders at the end of the 1990s, And in 2001 the International Cat <b class=\"vhl-w\">Association<\/b> accepted it as a new <b class=\"vhl-w\">registered<\/b> <b class=\"vhl-w\">breed<\/b>.","zh":"这种独特的杂交猫在20世纪90年代末在繁育者中广受欢迎；2001年，国际猫协会将其认定为一个新的注册品种。"},{"t":1080.62,"e":1091.62,"en":"The savannas are tall and <b class=\"vhl-w\">slim<\/b> and can <b class=\"vhl-w\">weigh<\/b> <b class=\"vhl-p\">up to<\/b><span class=\"phm\">（直到；多达）<\/span> 9.1 kilograms, Making them one of the largest <b class=\"vhl-w\">breeds<\/b> of cats that people can own.","zh":"萨万纳猫体型高挑，体重最高可达9.1千克，因此它们是人们可以饲养的最大的猫品种之一。"},{"t":1091.62,"e":1099.62,"en":"They have a <b class=\"vhl-w\">spotted<\/b> <b class=\"vhl-w\">coat<\/b> similar to that of many <b class=\"vhl-w\">types<\/b> of wild cats, And their ears are very large.","zh":"它们的皮毛上有斑点，与许多种类的野猫相似；而且它们的耳朵非常大。"},{"t":1099.62,"e":1106.62,"en":"They are also commonly <b class=\"vhl-w\">compared<\/b> to dogs in their <b class=\"vhl-w\">loyalty<\/b>, and can be <b class=\"vhl-w\">trained<\/b> to walk on a <b class=\"vhl-w\">lead<\/b> and to <b class=\"vhl-w\">fetch<\/b>.","zh":"它们在忠诚度方面也常被拿来与狗相比较，并且可以经过训练，学会牵绳行走和捡球。"},{"t":1107.62,"e":1112.62,"en":"An often noted <b class=\"vhl-w\">characteristic<\/b> of the savanna is its <b class=\"vhl-w\">jumping<\/b> ability.","zh":"萨瓦纳的一种常被提及的特征是其跳跃能力。"},{"t":1112.62,"e":1116.62,"en":"They are known to <b class=\"vhl-w\">jump<\/b> <b class=\"vhl-p\">on top of<\/b><span class=\"phm\">（在……之上；除此之外）<\/span> doors and high <b class=\"vhl-w\">cabinets<\/b>.","zh":"众所周知，它们会跳到门上以及高处的橱柜顶部。"},{"t":1116.62,"e":1121.62,"en":"Some can <b class=\"vhl-w\">leap<\/b> about 2.5 <b class=\"vhl-w\">meters<\/b> high from a standing <b class=\"vhl-w\">position<\/b>.","zh":"其中一些动物从站立姿势起可跃至约2.5米的高度。"},{"t":1122.62,"e":1127.62,"en":"Cats are <b class=\"vhl-w\">typically<\/b> known for <b class=\"vhl-w\">being<\/b> very <b class=\"vhl-w\">inquisitive<\/b>, and so are the savannas.","zh":"猫通常以好奇心很强而著称，萨瓦纳猫也是如此。"},{"t":1127.62,"e":1133.38,"en":"They often learn how to open doors and <b class=\"vhl-w\">cupboards<\/b>.","zh":"他们常常学习如何打开门和橱柜。"},{"t":1133.38,"e":1140.22,"en":"Many savanna cats do not fear water and will <b class=\"vhl-w\">play<\/b> with or even <b class=\"vhl-w\">dive<\/b> into water.","zh":"许多萨瓦纳猫并不惧怕水，会与水玩耍，甚至会跳入水中。"},{"t":1140.22,"e":1144.1,"en":"Some <b class=\"vhl-w\">owners<\/b> even shower with their savanna cats.","zh":"有些猫主人甚至会和他们的萨瓦纳猫一起洗澡。"},{"t":1144.1,"e":1157.02,"en":"<b class=\"vhl-w\">Presenting<\/b> a water bowl to a savanna may also <b class=\"vhl-w\">prove<\/b> a <b class=\"vhl-w\">challenge<\/b>, as some will <b class=\"vhl-w\">promptly<\/b> begin To <b class=\"vhl-w\">bat<\/b> all the water out of the bowl until it is empty using their front <b class=\"vhl-w\">paws<\/b>.","zh":"向草原犬鼠提供水碗也可能颇具挑战性，因为其中一些动物会立即开始用前爪将碗中的所有水拍打出来，直到水全部洒尽。"},{"t":1162.76,"e":1181.67,"en":"Question 19 What do we learn about the savanna cat?","zh":"问题19：我们从文中了解到关于萨凡纳猫的哪些信息？"},{"t":1181.67,"e":1201.08,"en":"Question 20 What is <b class=\"vhl-w\">characteristic<\/b> of savanna cats?","zh":"问题20：萨瓦纳猫的特征是什么？"},{"t":1201.08,"e":1220.84,"en":"Question 21 What do some people do with their savanna Cats?","zh":"问题21：有些人如何对待他们饲养的稀树草原猫？"}],"questions":[{"no":19,"en":"What do we learn about the savanna cat?","zh":"我们能从萨瓦纳猫身上了解到些什么？","opts":["It is the cleverest cat in the world.","It is the largest cat in Africa.","It is an <b class=\"vhl-w\">unusual<\/b> cross <b class=\"vhl-w\">breed<\/b>.","It is a large-sized wild cat."],"ans":"C","oz":["它是世界上最聪明的猫。","它是非洲最大的猫。","这是一种不寻常的杂交品种。","这是一种体型较大的野生猫科动物。"],"ex":"19.What dowe learn about the Savannah cat? C)。详解短文开头提到，萨凡纳猫是家猫和中等体型的非洲野猫的杂交品种，这种不同寻常的杂交品 种猫在90年代末受到饲养者的欢迎。因此答案为C)。","exd":""},{"no":20,"en":"What is characteristic of savanna cats?","zh":"萨瓦纳猫有哪些特征？","opts":["They are as <b class=\"vhl-w\">loyal<\/b> as dogs.","They have <b class=\"vhl-w\">unusually<\/b> <b class=\"vhl-w\">long<\/b> tails.","They are <b class=\"vhl-w\">fond<\/b> of sleeping in <b class=\"vhl-w\">cabinets<\/b>.","They know how to please their <b class=\"vhl-w\">owners<\/b>."],"ans":"A","oz":["它们的忠诚程度不亚于狗。","它们的尾巴异常长。","它们喜欢睡在柜子里。","它们知道如何取悦主人。"],"ex":"20.What is characteristic of Savannah cats? A)。详解短文中提到了一些萨凡纳猫的特点，其中在忠诚方面，萨凡纳猫常常被拿来和狗进行比较。 也就是说，萨凡纳猫像狗一样忠诚，答案为A)。","exd":""},{"no":21,"en":"What do some people do with their savanna cats?","zh":"有些人是如何对待他们的萨凡纳猫的？","opts":["They <b class=\"vhl-w\">shake<\/b> their front <b class=\"vhl-w\">paws<\/b>.","They teach them to <b class=\"vhl-w\">dive<\/b>.","They shower with them.","They shout at them."],"ans":"C","oz":["它们摇动前爪。","他们教他们潜水。","他们和它们一起洗澡。","他们对着他们大喊大叫。"],"ex":"21.What do some people do with their Savannah cats? C)。详解短文末尾提到，一些萨凡纳猫并不怕水，有些饲养者甚至和它们一起淋浴。因此答案为C)。 （22）Whenchildren startschoolfortheveryfirst time，parentsoftenfeelasenseofexcitement coupled interactingwithnwfriendsharngtaingtsandsetingntwroune.（2）utfcoushisis child'smostinfluential teachers.Duringthistime athome,yourchildwouldhaveleamedmore thanatany far fromfinished. Questions 22 to 25 are based on the passage you have just heard. 样等。 派到杂货店，与任何报名参加这项服务的患者以及碰巧在周围的遇到问题的其他任何购物者会面。 C)纳多注意到斯科特的购物车里放了几盒现成的干酪酱通心粉，于是建议她换成全谷物通心粉和真奶酪。 （42）“所以这是要我自己做吗？”她问道，一想到这可能需要多长时间，而只是为了让孩子们拒绝，她的热情就消 失了。“我不确定他们会吃。他们就是不吃。” D）纳多说糖和加工食品是导致儿童糖尿病发病率上升的主要因素。（36）“在美国，我们超过50%的食品 都是加工食品，”纳多告诉她。“我们只有5%的食物是以植物为基础的。我认为我们应该努力改变这一点。”斯 科特同意为孩子们尝试做更多的果汁，并制作真正的干酪普通心粉。医生得了一分，糖尿病零分。 E）纳多是加州各地正在发生的一场小变革的一部分。（44）食物即药物运动已经存在了几十年，但随着医 生和医疗机构不再仅仅依靠药物，而是将食物作为治疗的正式部分，这项运动正在取得进展。通过开出调整营 至逆转疾病。纳多说：“毫无疑问，人们可以通过食物选择，在扭转糖尿病、扭转高血压，甚至预防癌症方面取","exd":""}]},{"no":8,"section":"Section C","label":"Passage 3","start":1220.84,"end":1414.45,"sents":[{"t":1220.84,"e":1232.2,"en":"When children start school for the very first Time, <b class=\"vhl-w\">parents<\/b> often feel a <b class=\"vhl-w\">sense<\/b> of <b class=\"vhl-w\">excitement<\/b>, <b class=\"vhl-w\">coupled<\/b> with a touch of <b class=\"vhl-w\">sadness<\/b> at the end Of an <b class=\"vhl-w\">era<\/b>.","zh":"当孩子第一次入学时，父母往往会感到兴奋，同时也会因一个时代的终结而略带一丝伤感。"},{"t":1232.2,"e":1244.0,"en":"This is the start of a new <b class=\"vhl-w\">adventure<\/b> for children, <b class=\"vhl-w\">playing<\/b> and <b class=\"vhl-w\">interacting<\/b> with New friends, <b class=\"vhl-w\">sharing<\/b>, taking turns, and <b class=\"vhl-w\">settling<\/b> into a new <b class=\"vhl-w\">routine<\/b>.","zh":"这对孩子们来说是一段新的冒险之旅的开端：他们将与新朋友一起玩耍、互动，分享物品，轮流参与，并逐渐适应新的日常作息。"},{"t":1244.0,"e":1251.7,"en":"But of course this is Not the start of your child's education, which in fact began at birth.","zh":"但当然，这并不是您的孩子教育的起点；事实上，孩子的教育从出生那一刻起就已经开始了。"},{"t":1251.7,"e":1256.94,"en":"Back then you You would have been your child's most <b class=\"vhl-w\">influential<\/b> teachers.","zh":"那时，您将是对孩子影响最大的老师。"},{"t":1256.94,"e":1264.12,"en":"During this time at home, your child would have <b class=\"vhl-w\">learned<\/b> more than at any other period In their life.","zh":"在这段居家期间，您的孩子学到的知识和技能将超过他们人生中的任何其他时期。"},{"t":1264.12,"e":1273.94,"en":"During your child's first year in school, much time will be spent in <b class=\"vhl-w\">learning<\/b> to read, And they need to know that this is fun and <b class=\"vhl-w\">worthwhile<\/b>.","zh":"在您的孩子入学的第一年里，将有大量时间用于学习阅读。他们需要明白，这项学习既有趣，也富有价值。"},{"t":1273.94,"e":1286.74,"en":"Your child will <b class=\"vhl-w\">naturally<\/b> copy you, so it is important that you are seen <b class=\"vhl-w\">reading<\/b> and Enjoying <b class=\"vhl-w\">books<\/b>, newspapers and magazines, <b class=\"vhl-p\">rather than<\/b><span class=\"phm\">（不是；而不是）<\/span> just <b class=\"vhl-w\">absorbed<\/b> in <b class=\"vhl-w\">screens<\/b>.","zh":"您的孩子会自然而然地模仿您，因此非常重要的是，您要让孩子看到您在阅读并享受书籍、报纸和杂志，而不要只是沉浸在屏幕前。"},{"t":1286.74,"e":1293.87,"en":"<b class=\"vhl-w\">Ultimately<\/b>, an excellent education should be a <b class=\"vhl-w\">close<\/b> <b class=\"vhl-w\">partnership<\/b> between <b class=\"vhl-w\">parents<\/b> and Teachers.","zh":"归根结底，优质的教育应当建立在家长与教师之间的紧密合作基础之上。"},{"t":1293.87,"e":1304.75,"en":"A child's year <b class=\"vhl-w\">splits<\/b> <b class=\"vhl-w\">fairly<\/b> <b class=\"vhl-w\">neatly<\/b> into thirds, a third at school, a third asleep, And a third awake at home or on holiday.","zh":"一个孩子的年份大致可以清晰地分为三等分：三分之一在学校度过，三分之一在睡眠中度过，其余三分之一则在家中或度假期间清醒地度过。"},{"t":1304.75,"e":1311.13,"en":"<b class=\"vhl-p\">Irrespective of<\/b><span class=\"phm\">（不管；不考虑）<\/span> the <b class=\"vhl-w\">quality<\/b> of a school, a child's home Life is of key <b class=\"vhl-w\">importance<\/b>.","zh":"无论学校的质量如何，孩子的家庭生活都至关重要。"},{"t":1311.13,"e":1315.84,"en":"It is the <b class=\"vhl-w\">determining<\/b> <b class=\"vhl-w\">factor<\/b> of their <b class=\"vhl-w\">academic<\/b> success.","zh":"这是决定他们学业成功的关键因素。"},{"t":1315.84,"e":1322.86,"en":"Your child May have started on a new journey, but your work is <b class=\"vhl-p\">far from finished<\/b><span class=\"phm\">（远非……；离……很远）<\/span>.\"","zh":"您的孩子或许已踏上了一段新的旅程，但您的工作还远未结束。”"},{"t":1328.66,"e":1348.65,"en":"Question 22. How do <b class=\"vhl-w\">parents<\/b> feel when their children start going to school?","zh":"问题22：当孩子开始上学时，父母会有什么感受？"},{"t":1348.65,"e":1368.65,"en":"Question 23. What does the passage say about children's education?","zh":"问题23：这段文字如何论述儿童教育？"},{"t":1368.65,"e":1389.2,"en":"Question 24. What should <b class=\"vhl-w\">parents<\/b> do for the success of their children's education?","zh":"问题24：父母应如何做才能确保孩子教育的成功？"},{"t":1389.2,"e":1410.96,"en":"Question 25. What does the passage say is the key <b class=\"vhl-w\">factor<\/b> of children's <b class=\"vhl-w\">academic<\/b> success?","zh":"问题25：文章认为，儿童学业成功的关键因素是什么？"}],"questions":[{"no":22,"en":"How do parents feel when their children start going to school?","zh":"当孩子开始上学时，父母会有什么感受？","opts":["<b class=\"vhl-w\">Anxious<\/b> and <b class=\"vhl-w\">depressed<\/b>.","<b class=\"vhl-w\">Contented<\/b> and <b class=\"vhl-w\">relieved<\/b>.","<b class=\"vhl-w\">Excited<\/b> but <b class=\"vhl-w\">somewhat<\/b> sad.","Proud but a bit nervous."],"ans":"C","oz":["焦虑且抑郁。","心满意足，且感到宽慰。","既兴奋，又有些悲伤。","感到自豪，但也有些紧张。"],"ex":"22.How do parentsfeelwhen their children start going to school? 路民的 C)。详解短文开头提到，孩子第一次上学时，父母的心情是既兴奋又带有一丝伤感的。因此答案为C)。","exd":""},{"no":23,"en":"What does the passage say about children's education?","zh":"这段文字是如何论述儿童教育的？","opts":["It is becoming <b class=\"vhl-w\">parents<\/b>’ biggest <b class=\"vhl-w\">concern<\/b>.","It is <b class=\"vhl-w\">gaining<\/b> <b class=\"vhl-w\">increasing<\/b> public attention.","It is depends on their <b class=\"vhl-w\">parents<\/b> for success.","It starts the <b class=\"vhl-w\">moment<\/b> they are born."],"ans":"D","oz":["这正逐渐成为家长最关切的问题。","它正日益引起公众的关注。","他们的成功取决于他们的父母。","这一切从他们出生的那一刻便开始了。"],"ex":"23.What does the passage say about children's education? D)。详解短文提到，孩子上学是一次新的探险，但并不是教育的开端，因为孩子的教育是从出生就开始 的。因此答案为D)。","exd":""},{"no":24,"en":"What should parents do for the success of their children's education?","zh":"父母应如何为孩子的教育成功做出贡献？","opts":["<b class=\"vhl-w\">Set<\/b> a good example for them to follow.","Read <b class=\"vhl-w\">books<\/b> and magazines to them.","Help them to learn by themselves.","Choose the <b class=\"vhl-w\">right<\/b> school for them."],"ans":"A","oz":["为他们树立良好的榜样。","给他们读书籍和杂志。","帮助他们学会自主学习。","为他们选择合适的学校。"],"ex":"24.What should parents do for the success of their children's education? A)。详解短文中提到，孩子经常很自然地模仿父母，所以重要的是孩子们要看到父母在阅读与享受书 籍、报纸和杂志，而不是沉浸在屏幕中。由此可推断，孩子教育成功的关键是父母要树立好榜样，答案 为A)。 B)。详解短文结尾处提到，不管学校的质量如何，孩子的家庭生活是至关重要的，是他们学业成功的决 定性因素。因此答案为B）。 PartIlReadingComprehension SectionA （全文翻译） 每年数百万人过早地死于空气污染。在福利支出方面，空气污染每年给全球经济带来的损失高于5万亿美 元，而对发展中国家的（26）损害最为严重。 该数据包含了大量（27）与空气污染相关的成本损失。仅一年的收入损失就高达2，250亿美元。 该报告涵盖了室内和室外的空气污染。在过去几十年中，（28）来源于诸如家庭供暖和烹饪等的室内污染 仍在(29）持续中，尽管在这方面已经有所改进。室外污柒的程度随着工业和交通的快速发展而急速恶化。 健康指标与评估研究所所长克里斯·默里将其（30）描述为“应刻不容缓地采取行动”。他说：“导致人们过 早死亡的一个风险因素就是我们吸入的空气，而这是个人几乎无法（31）控制的。” 发展中国家受空气污染影响最为严重，在一些地区，劳动力收入损失几乎（32）相当于国内生产总值的1%。 但这一问题并不(34）仅仅局限在发展中世界。在美国，成千上万的人由于相关疾病而过早死亡。在许多","exd":""},{"no":25,"en":"What does the passage say is the key factor of children's academic success?","zh":"这段文字认为，儿童学业成功的关键因素是什么？","opts":["Their <b class=\"vhl-w\">intelligence<\/b>.","Their home life.","The <b class=\"vhl-w\">effort<\/b> they put in <b class=\"vhl-w\">learning<\/b>.","The <b class=\"vhl-w\">quality<\/b> of their school."],"ans":"","oz":["他们的智慧。","他们的家庭生活。","他们为学习所付出的努力。","他们学校的质量。"],"ex":"","exd":""}]}]};
+
+const A = new Audio();
+A.src = D.audio;
+A.preload = 'metadata';
+
+const $ = s => document.querySelector(s);
+const pad = n => String(Math.floor(n)).padStart(2,'0');
+const tmm = s => Math.floor(s/60) + ':' + pad(s%60);
+
+/* 全局句表 */
+const ALL = [];
+D.passages.forEach((p, pi) => p.sents.forEach((s, si) => ALL.push({pi, si, t:s.t, e:s.e})));
+
+let curSeg = 1;
+let cur = 0;
+let loopOne = false;
+let rate = 1;
+let showZh = true;
+
+/* ---------- 模拟听完后才解锁精听原文 ---------- */
+const SETKEY = D.id.replace(/^cet4-/, '');
+const EXAM_DONE_KEY = 'cet4_exam_done_' + SETKEY;
+const ADMIN_UNLOCK_KEY = 'cet4_admin_unlocked';
+function examDone(){ try { return localStorage.getItem(EXAM_DONE_KEY) === '1' || localStorage.getItem(ADMIN_UNLOCK_KEY) === '1'; } catch(e){ return false; } }
+let unlocked = examDone();
+function applyLock(){
+  unlocked = examDone();
+  document.body.classList.toggle('locked', !unlocked);
+  const lk = document.getElementById('lockBox');
+  if (lk) lk.hidden = unlocked;
+  const sc = document.getElementById('sCount');
+  if (sc && !unlocked) sc.textContent = '完成模拟后解锁';
+  ['play','prev','next','loop'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = !unlocked; });
+  document.querySelectorAll('.rate').forEach(b => { b.disabled = !unlocked; });
+  if (!unlocked) { try { A.pause(); } catch(e){} }
+}
+function refreshLock(force){
+  const now = examDone();
+  if (now !== unlocked || force) {
+    unlocked = now;
+    applyLock();
+    if (now && typeof route === 'function') route();
+  }
+}
+window.addEventListener('pageshow', () => refreshLock(true));
+window.addEventListener('focus', () => refreshLock(false));
+
+
+/* ---------- 进度存取 ---------- */
+const KEY = 'cet4-listen-' + D.id;
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){ store = {}; }
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+function updateScore(){ document.getElementById('doneN').textContent = Object.keys(store).length; }
+
+/* ---------- 分段切换 ---------- */
+function renderTabs(){
+  const box = document.getElementById('tabs');
+  box.innerHTML = '';
+  D.passages.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (p.no === curSeg ? ' on' : '');
+    b.innerHTML = '<span class="n">' + String(p.no).padStart(2,'0') + '</span>' + p.label + '<span class="dot"></span>';
+    if (p.questions.some(q => store[q.no])) b.classList.add('has-answer');
+    b.addEventListener('click', () => { location.hash = '#p' + p.no; });
+    box.appendChild(b);
+  });
+  const act = box.querySelector('.tab.on');
+  if (act) box.scrollLeft = Math.max(0, act.offsetLeft - (box.clientWidth - act.clientWidth) / 2);
+}
+
+/* ---------- 段内容 ---------- */
+let segNo = 0;
+
+function buildSeg(no){
+  const p = D.passages[no - 1];
+  segNo = no;
+
+  const qn = p.questions.map(q=>q.no);
+  const qLabel = qn.length > 1 ? ('第 ' + qn[0] + '–' + qn[qn.length-1] + ' 题') : ('第 ' + qn[0] + ' 题');
+  document.getElementById('qMeta').textContent = p.section + ' · ' + tmm(Math.round(p.end-p.start)) + ' · ' + qLabel;
+  document.getElementById('sCount').textContent = examDone() ? (p.sents.length + ' 句 · ' + tmm(Math.round(p.end-p.start))) : '完成模拟后解锁';
+
+  /* 题目 */
+  const qs = document.getElementById('qs');
+  qs.innerHTML = '';
+  p.questions.forEach(q => {
+    const el = document.createElement('div');
+    el.className = 'q';
+    el.dataset.no = q.no;
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', '第 ' + q.no + ' 题');
+    el.innerHTML = '<p class="q-stem">' + q.no + '. ' + q.en + '</p>' +
+      '<p class="q-zh">' + q.zh + '</p>' +
+      q.opts.map((o,i) =>
+        '<div class="opt" role="radio" tabindex="0" aria-checked="false" data-k="' + 'ABCD'[i] + '"><span class="k">' + 'ABCD'[i] + '</span><span>' + o + (q.oz ? '<span class="oz">' + q.oz[i] + '</span>' : '') + '</span></div>'
+      ).join('') +
+      '<div class="q-foot"><button class="btn" data-check>对答案</button><span class="res"></span></div>' +
+      '<div class="q-ex"></div>';
+    qs.appendChild(el);
+
+    const pick = store[q.no];
+    if (pick) {
+      el.dataset.pick = pick;
+      const o = el.querySelector('.opt[data-k="' + pick + '"]');
+      if (o) o.classList.add('pick');
+    }
+
+    el.querySelectorAll('.opt').forEach(o => {
+      o.addEventListener('click', () => {
+        el.querySelectorAll('.opt').forEach(x => x.classList.remove('pick','right','wrong'));
+        o.classList.add('pick');
+        el.querySelector('.res').textContent = '';
+        el.querySelector('.q-ex').classList.remove('on');
+        el.dataset.pick = o.dataset.k;
+        store[q.no] = o.dataset.k;
+        el.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-checked', x === o ? 'true' : 'false'));
+        persist(); updateScore(); renderTabs();
+      });
+      o.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); o.click(); }
+      });
+    });
+    el.querySelector('[data-check]').addEventListener('click', () => {
+      const pk = el.dataset.pick;
+      if (!pk) { el.querySelector('.res').textContent = '先选一个'; return; }
+      el.querySelectorAll('.opt').forEach(x => {
+        x.classList.remove('right','wrong','pick');
+        if (q.ans && x.dataset.k === q.ans) x.classList.add('right');
+        else if (x.dataset.k === pk) x.classList.add('wrong');
+      });
+      const r = el.querySelector('.res');
+      r.textContent = pk === q.ans ? '✓ 正确' : ('✗ 正确答案 ' + q.ans);
+      r.className = 'res ' + (pk === q.ans ? 'ok' : 'no');
+      const eb = el.querySelector('.q-ex');
+      eb.innerHTML = '<p><span class="lab">解析</span>' + (q.ans ? '<b>答案为 ' + q.ans + '。</b>' : '<b>暂无答案</b>') + (q.ex || '') + ((q.ex) ? '' : '<span style="color:var(--faint)">（本题暂无文字解析）</span>') + '</p>' +
+        (q.exd ? '<p><span class="lab">干扰项排除</span>' + q.exd + '</p>' : '');
+      eb.classList.add('on');
+    });
+  });
+
+  /* 逐句 */
+  const sBox = document.getElementById('sents');
+  sBox.innerHTML = '';
+  if (p.label) {
+    const hd = document.createElement('div');
+    hd.className = 'p-title';
+    hd.textContent = p.label;
+    sBox.appendChild(hd);
+  }
+  p.sents.forEach((s, si) => {
+    const gi = ALL.findIndex(x => x.pi === no-1 && x.si === si);
+    const row = document.createElement('div');
+    row.className = 'sent';
+    row.dataset.i = gi;
+    let en = s.en, zh = s.zh || '';
+    if (si === 0) {
+      en = en.replace(/^(?:News\s*Report|Conversation|Passage)\s*(?:One|Two|Three|Four|[1-4])\s*[\.:：\-]?\s*/i, '');
+      zh = zh.replace(/^(?:新闻(?:报道)?|对话|短文|篇章)\s*[一二三四1234]?\s*[：:]\s*/, '');
+    }
+    row.innerHTML = '<div class="t">' + tmm(s.t) + '</div>' +
+      '<div><div class="en">' + en + '</div><div class="zh">' + zh + '</div></div>';
+    row.addEventListener('click', () => { cur = gi; seekTo(gi, true); });
+    sBox.appendChild(row);
+  });
+
+  /* 进度条标出本段 */
+  const zone = document.getElementById('segzone');
+  zone.style.left = (p.start / D.duration * 100) + '%';
+  zone.style.width = ((p.end - p.start) / D.duration * 100) + '%';
+
+  document.getElementById('pPrev').disabled = (no === 1);
+  document.getElementById('pNext').disabled = (no === D.passages.length);
+
+  cur = ALL.findIndex(x => x.pi === no-1);
+  A.pause();
+  try { A.currentTime = p.start; } catch(e){}
+  paint(false);
+  renderTabs();
+}
+
+/* ---------- 播放控制 ---------- */
+const I = {
+  play:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',
+  pause:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>'
+};
+const playBtn = document.getElementById('play');
+function setPlayLabel(playing){
+  playBtn.innerHTML = (playing ? I.pause : I.play) + '<span>' + (playing ? '暂停' : '播放') + '</span>';
+  playBtn.setAttribute('aria-label', playing ? '暂停' : '播放');
+}
+setPlayLabel(false);
+function toggle(){ if (!examDone()) { applyLock(); return; } A.paused ? A.play() : A.pause(); }
+playBtn.onclick = toggle;
+A.addEventListener('play', () => setPlayLabel(true));
+A.addEventListener('pause', () => setPlayLabel(false));
+
+function segRange(no){
+  let lo = -1, hi = -1;
+  ALL.forEach((x,k) => { if (x.pi === no-1) { if (lo < 0) lo = k; hi = k; } });
+  return [lo, hi];
+}
+function seekTo(i, play){
+  if (!examDone()) return;
+  const [lo, hi] = segRange(segNo);
+  i = Math.max(lo, Math.min(hi, i));
+  cur = i;
+  A.currentTime = ALL[i].t;
+  if (play) A.play();
+  paint(true);
+}
+document.getElementById('prev').onclick = () => seekTo(cur-1, !A.paused);
+document.getElementById('next').onclick = () => seekTo(cur+1, !A.paused);
+
+const loopBtn = document.getElementById('loop');
+loopBtn.onclick = () => { loopOne = !loopOne; loopBtn.classList.toggle('on', loopOne); };
+
+/* 原文开关：隐藏原文时，旁边的译文按钮一起收起 */
+let showText = true;
+function applyText(){
+  document.body.classList.toggle('hide-text', !showText);
+  const b = document.getElementById('textToggle');
+  b.textContent = showText ? '隐藏原文' : '显示原文';
+  b.classList.remove('on');
+  b.setAttribute('aria-pressed', showText ? 'true' : 'false');
+  document.getElementById('zhToggle2').hidden = !showText;
+  document.getElementById('textOff').hidden = showText;
+}
+document.getElementById('textToggle').onclick = () => { showText = !showText; applyText(); };
+
+/* 译文开关（两处按钮同步） */
+function applyZh(){
+  document.body.classList.toggle('hide-zh', !showZh);
+  const b2 = document.getElementById('zhToggle2');
+  b2.textContent = showZh ? '隐藏译文' : '显示译文';
+  b2.classList.toggle('on', !showZh);
+  b2.setAttribute('aria-pressed', showZh ? 'true' : 'false');
+}
+document.getElementById('zhToggle2').onclick = () => { showZh = !showZh; applyZh(); };
+
+let showQZh = true;
+function applyQZh(){
+  document.body.classList.toggle('hide-qzh', !showQZh);
+  const b = document.getElementById('qZhToggle');
+  b.textContent = showQZh ? '隐藏题目译文' : '显示题目译文';
+  b.classList.toggle('on', !showQZh);
+  b.setAttribute('aria-pressed', showQZh ? 'true' : 'false');
+}
+document.getElementById('qZhToggle').onclick = () => { showQZh = !showQZh; applyQZh(); };
+
+/* 四级单词 / 词组高亮开关（默认都关闭） */
+let showW = false, showP = false;
+function applyVocab(){
+  document.body.classList.toggle('show-w', showW);
+  document.body.classList.toggle('show-p', showP);
+  const bw = document.getElementById('wToggle'), bp = document.getElementById('pToggle');
+  bw.classList.toggle('on', showW); bw.setAttribute('aria-pressed', showW ? 'true' : 'false');
+  bp.classList.toggle('on', showP); bp.setAttribute('aria-pressed', showP ? 'true' : 'false');
+}
+document.getElementById('wToggle').onclick = () => { showW = !showW; applyVocab(); };
+document.getElementById('pToggle').onclick = () => { showP = !showP; applyVocab(); };
+applyVocab();
+
+document.querySelectorAll('.rate').forEach(b => {
+  b.addEventListener('click', () => {
+    rate = parseFloat(b.dataset.r);
+    A.playbackRate = rate;
+    document.querySelectorAll('.rate').forEach(x => x.classList.toggle('on', x === b));
+  });
+});
+
+document.getElementById('pPrev').onclick = () => { location.hash = '#p' + Math.max(1, segNo - 1); };
+document.getElementById('pNext').onclick = () => { location.hash = '#p' + Math.min(D.passages.length, segNo + 1); };
+
+/* ---------- 时间轴 ---------- */
+const bar = document.getElementById('bar');
+const fill = document.getElementById('fill');
+const knob = document.getElementById('knob');
+let dragging = false;
+function seekFromEvent(ev){
+  if (!examDone()) return;
+  const r = bar.getBoundingClientRect();
+  const x = Math.min(1, Math.max(0, ((ev.touches?ev.touches[0].clientX:ev.clientX) - r.left) / r.width));
+  A.currentTime = x * D.duration;
+  cur = curIndex(A.currentTime);
+  paint(false);
+}
+bar.addEventListener('pointerdown', e => { dragging = true; seekFromEvent(e); });
+window.addEventListener('pointermove', e => { if (dragging) seekFromEvent(e); });
+window.addEventListener('pointerup', () => { dragging = false; });
+
+/* ---------- 同步 ---------- */
+function curIndex(t){
+  let lo = 0, hi = ALL.length - 1, ans = 0;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (ALL[mid].t <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  return ans;
+}
+function paint(allowScroll){
+  document.querySelectorAll('.sent.on').forEach(r => r.classList.remove('on'));
+  const hit = document.querySelector('.sent[data-i="' + cur + '"]') || document.querySelector('.sent');
+  if (hit) {
+    hit.classList.add('on');
+    if (allowScroll) {
+      const rect = hit.getBoundingClientRect();
+      if (rect.top < 190 || rect.bottom > window.innerHeight - 40) {
+        hit.scrollIntoView({block:'center', behavior:'smooth'});
+      }
+    }
+  }
+}
+A.addEventListener('timeupdate', () => {
+  const t = A.currentTime;
+  const p = D.passages[segNo - 1];
+  fill.style.width = (t / D.duration * 100) + '%';
+  knob.style.left = (t / D.duration * 100) + '%';
+  document.getElementById('tCur').textContent = tmm(t);
+  const i = curIndex(t);
+  if (i !== cur && ALL[i] && ALL[i].pi === segNo - 1) { cur = i; paint(true); }
+  if (loopOne) {
+    const s = ALL[cur];
+    if (s && t > s.e + 0.25) A.currentTime = s.t;
+  } else if (p && t > p.end - 0.05) {
+    A.pause();
+    A.currentTime = p.end;
+  }
+});
+A.addEventListener('loadedmetadata', () => {
+  document.getElementById('tDur').textContent = tmm(A.duration || D.duration);
+});
+
+/* ---------- 路由 ---------- */
+function route(){
+  const m = location.hash.match(/^#p(\d+)$/);
+  const no = m ? Math.min(D.passages.length, Math.max(1, +m[1])) : 1;
+  if (!m) history.replaceState('', '', '#p' + no);
+  curSeg = no;
+  buildSeg(no);
+  window.scrollTo({top:0, behavior:'auto'});
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- 键盘 ---------- */
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); toggle(); }
+  if (e.code === 'ArrowLeft') seekTo(cur-1, !A.paused);
+  if (e.code === 'ArrowRight') seekTo(cur+1, !A.paused);
+});
+
+applyText();
+applyZh();
+applyQZh();
+applyLock();
+updateScore();
+route();
+</script>
+<script>
+(function(){
+  var sel = document.getElementById('setJump');
+  if (!sel) return;
+  sel.addEventListener('change', function(){
+    var mode = location.pathname.indexOf('exam.html') >= 0 ? 'exam.html' : 'listening.html';
+    if (mode === 'exam.html' && typeof phase !== 'undefined' && phase === 'playing') {
+      if (!confirm('正在模拟中，切换套题会结束当前模拟，确定切换吗？')) { sel.value = '2018-12-1'; return; }
+    }
+    location.href = '../' + encodeURIComponent(this.value) + '/' + mode;
+  });
+})();
+</script>
+</body>
+</html>

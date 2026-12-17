@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四级听力模拟 · 2025.12 第1套</title>
+<style>
+:root{
+  --paper:#f8f5ee; --ink:#26221f; --muted:#6f675e; --faint:#766c60;
+  --line:#ded5c6; --accent:#9e3a20; --ok:#3d6b4a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important}}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased; padding-bottom:96px;
+}
+.wrap{max-width:840px;margin:0 auto;padding:0 22px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+::selection{background:rgba(158,58,32,.18)}
+*{scrollbar-width:thin;scrollbar-color:#cbbfae transparent}
+
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:22px 0 12px}
+.top h1{font-size:19px;font-weight:600;margin:0;letter-spacing:.01em}
+.top h1 .sub{display:block;font-size:26px;font-weight:600;color:var(--ink);margin:9px 0 0;letter-spacing:.02em;line-height:1.25}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;white-space:nowrap}
+.score{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.score b{color:var(--ink);font-weight:600}
+.back{font-size:13px;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:3px}
+.back:hover{color:var(--accent)}
+
+.modes{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:9px;padding:2px;background:#fffdf8}
+.modes a{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 12px;border-radius:7px;font-size:12.5px;color:var(--muted);text-decoration:none}
+.modes a:hover{color:var(--ink)}
+.modes a.on{background:var(--ink);color:#fbf8f2}
+
+.player{position:sticky;top:0;z-index:20;background:var(--paper);padding:9px 0 10px;border-bottom:1px solid var(--line)}
+.bar{position:relative;height:22px;cursor:default;display:flex;align-items:center}
+.bar .track{position:absolute;left:0;right:0;height:3px;background:#e6ded0;border-radius:2px}
+.bar .fill{position:absolute;left:0;height:3px;background:var(--accent);border-radius:2px}
+.bar .knob{display:none}
+.times{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:-2px}
+.ctrl{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.btn{
+  border:1px solid var(--line);background:#fffdf8;color:var(--ink);
+  height:36px;border-radius:8px;padding:0 14px;font-size:13px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;
+}
+.btn svg{display:block;flex:0 0 auto}
+.btn:hover{border-color:#c9bda9}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+#play{min-width:92px;white-space:nowrap;flex:0 0 auto}
+.btn.danger{color:var(--accent);border-color:rgba(158,58,32,.5);background:#fffdf8;white-space:nowrap;flex:0 0 auto}
+.btn.danger:hover{border-color:var(--accent);background:rgba(158,58,32,.07)}
+.btn.danger[hidden]{display:none}
+.hint{font-size:11.5px;color:var(--faint);margin-left:2px;line-height:1.45}
+.btn[disabled]{cursor:default;opacity:.72}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fbf8f2;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.live-dot{animation:none}}
+.locknote{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--faint);margin:7px 0 0}
+.locknote svg{display:block;flex:0 0 auto}
+
+/* ---------- 弹窗 ---------- */
+.mask{position:fixed;inset:0;z-index:60;background:rgba(38,34,31,.42);display:flex;align-items:center;justify-content:center;padding:18px}
+.mask[hidden]{display:none}
+.modal{width:100%;max-width:440px;background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:20px 20px 16px;box-shadow:0 18px 40px rgba(38,34,31,.18)}
+.modal h3{margin:0 0 12px;font-size:16px;font-weight:600}
+.modal ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.modal li{display:flex;gap:9px;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.modal li .mk{flex:0 0 auto;color:var(--accent);font-weight:600;min-width:14px}
+.modal li.warn .mk{color:var(--accent)}
+.modal p{margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
+.modal p.bye{margin-top:12px;font-size:14px;color:var(--accent);font-weight:600}
+.m-acts{display:flex;gap:9px;justify-content:flex-end;margin-top:18px}
+.m-acts .btn{height:38px;padding:0 16px}
+
+/* ---------- 轻提示 ---------- */
+.toast{position:fixed;left:50%;bottom:78px;z-index:70;transform:translate(-50%,8px);opacity:0;pointer-events:none;
+  background:var(--ink);color:#fbf8f2;font-size:12.5px;line-height:1.4;padding:9px 14px;border-radius:9px;
+  max-width:calc(100vw - 32px);text-align:center;transition:opacity .18s,transform .18s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.sec{display:flex;align-items:baseline;gap:10px;margin:26px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.sec h2{margin:0;font-size:12.5px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
+.sec span{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.cue{font-family:Georgia,"Times New Roman","Songti SC",serif;font-size:12.5px;font-style:italic;color:var(--muted);margin:16px 0 8px;line-height:1.5}
+
+.qs{display:flex;flex-direction:column;gap:9px}
+.q{border:1px solid var(--line);border-radius:12px;background:#fffdf8;padding:13px 15px 11px}
+.q-stem{display:flex;gap:8px;font-size:14.5px;line-height:1.5;margin:0 0 7px;font-weight:500}
+.q-stem .n{color:var(--faint);font-weight:600;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:13.5px;line-height:1.45;border:1px solid transparent}
+.opt:hover{background:rgba(38,34,31,.035)}
+.opt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.opt.pick{border-color:#cdbfa9;background:rgba(38,34,31,.045)}
+.opt .k{color:var(--faint);font-weight:600;font-size:12px;padding-top:2px;min-width:11px}
+.opt.right{background:rgba(61,107,74,.07);border-color:rgba(61,107,74,.35)}
+.opt.right .k{color:var(--ok)}
+.opt.wrong{background:rgba(158,58,32,.06);border-color:rgba(158,58,32,.3)}
+.opt.wrong .k{color:var(--accent)}
+.q-foot{display:none;margin-top:6px;font-size:12px;color:var(--muted)}
+.q-foot.on{display:block}
+.q-foot b{color:var(--ink)}
+.q-ex{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.65;color:var(--muted)}
+.q-ex.on{display:block}
+.q-ex p{margin:0 0 5px}
+.q-ex p:last-child{margin-bottom:0}
+.q-ex b{color:var(--ink);font-weight:600}
+.q-ex .lab{display:inline-block;font-size:11px;font-weight:600;color:var(--accent);border:1px solid rgba(158,58,32,.32);border-radius:5px;padding:0 5px;margin-right:6px;line-height:1.6;vertical-align:1px}
+
+
+.submitbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:rgba(248,245,238,.96);backdrop-filter:blur(6px);
+  border-top:1px solid var(--line);padding:10px 0;
+}
+.submitbar .inner{max-width:840px;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.result{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.result b{color:var(--ink);font-size:15px}
+.result .good{color:var(--ok)}
+.result .bad{color:var(--accent)}
+@media(max-width:560px){
+  .wrap{padding:0 16px}
+  .top h1{font-size:16px}
+  .top h1 .sub{display:block;margin:6px 0 0;font-size:20px}
+  .btn{height:34px;padding:0 12px;font-size:12.5px}
+  #play{min-width:84px;padding:0 10px}
+  .q{padding:12px 12px 10px}
+  .q-stem{font-size:14px}
+  .opt{font-size:13px;padding:6px 4px}
+  .submitbar .inner{padding:0 16px;gap:10px}
+}
+
+/* set-jump */
+.setnav{display:flex;align-items:center;gap:8px;margin-top:2px}
+.setjump{appearance:none;-webkit-appearance:none;height:29px;max-width:184px;padding:0 27px 0 10px;border:1px solid var(--line);border-radius:9px;background-color:#fffdf8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236f675e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;color:var(--muted);font:inherit;font-size:12.5px;line-height:1;cursor:pointer;text-overflow:ellipsis}
+.setjump:hover{color:var(--ink);border-color:#c9bda9}
+.setjump:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.setnav .back{margin-top:0}
+@media(max-width:640px){.top{flex-wrap:wrap}.side{align-items:flex-start}.setjump{max-width:170px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>四级听力模拟<span class="sub">2025 年 12 月 · 第 1 套</span></h1>
+    <div class="side">
+      <div class="modes"><a class="on" href="./exam.html">模拟</a><a href="./listening.html">精听</a></div>
+      <div class="score"><b id="doneN">0</b> / 25 题</div>
+      <div class="setnav"><select id="setJump" class="setjump" aria-label="切换套题" title="切换套题"><optgroup label="2026 年"><option value="2026-06-1">2026 年 6 月 · 第 1 套</option><option value="2026-06-2">2026 年 6 月 · 第 2 套</option></optgroup><optgroup label="2025 年"><option value="2025-06-1">2025 年 6 月 · 第 1 套</option><option value="2025-06-2">2025 年 6 月 · 第 2 套</option><option value="2025-12-1" selected>2025 年 12 月 · 第 1 套</option><option value="2025-12-2">2025 年 12 月 · 第 2 套</option></optgroup><optgroup label="2024 年"><option value="2024-06-1">2024 年 6 月 · 第 1 套</option><option value="2024-06-2">2024 年 6 月 · 第 2 套</option><option value="2024-12-1">2024 年 12 月 · 第 1 套</option><option value="2024-12-2">2024 年 12 月 · 第 2 套</option></optgroup><optgroup label="2023 年"><option value="2023-06-1">2023 年 6 月 · 第 1 套</option><option value="2023-06-2">2023 年 6 月 · 第 2 套</option><option value="2023-12-1">2023 年 12 月 · 第 1 套</option><option value="2023-12-2">2023 年 12 月 · 第 2 套</option></optgroup><optgroup label="2022 年"><option value="2022-06-1">2022 年 6 月 · 第 1 套</option><option value="2022-06-2">2022 年 6 月 · 第 2 套</option><option value="2022-09-1">2022 年 9 月 · 第 1 套</option><option value="2022-09-2">2022 年 9 月 · 第 2 套</option><option value="2022-12-1">2022 年 12 月 · 第 1 套</option><option value="2022-12-2">2022 年 12 月 · 第 2 套</option></optgroup><optgroup label="2021 年"><option value="2021-06-1">2021 年 6 月 · 第 1 套</option><option value="2021-06-2">2021 年 6 月 · 第 2 套</option><option value="2021-12-1">2021 年 12 月 · 第 1 套</option><option value="2021-12-2">2021 年 12 月 · 第 2 套</option></optgroup><optgroup label="2020 年"><option value="2020-07">2020 年 7 月 · 四级</option><option value="2020-09-1">2020 年 9 月 · 第 1 套</option><option value="2020-09-2">2020 年 9 月 · 第 2 套</option><option value="2020-12-1">2020 年 12 月 · 第 1 套</option><option value="2020-12-2">2020 年 12 月 · 第 2 套</option></optgroup><optgroup label="2019 年"><option value="2019-06-1">2019 年 6 月 · 第 1 套</option><option value="2019-06-2">2019 年 6 月 · 第 2 套</option><option value="2019-12-1">2019 年 12 月 · 第 1 套</option><option value="2019-12-2">2019 年 12 月 · 第 2 套</option></optgroup><optgroup label="2018 年"><option value="2018-06-1">2018 年 6 月 · 第 1 套</option><option value="2018-06-2">2018 年 6 月 · 第 2 套</option><option value="2018-12-1">2018 年 12 月 · 第 1 套</option><option value="2018-12-2">2018 年 12 月 · 第 2 套</option></optgroup><optgroup label="2017 年"><option value="2017-06-1">2017 年 6 月 · 第 1 套</option><option value="2017-06-2">2017 年 6 月 · 第 2 套</option><option value="2017-12-1">2017 年 12 月 · 第 1 套</option><option value="2017-12-2">2017 年 12 月 · 第 2 套</option></optgroup></select><a class="back" href="../index.html"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>回到首页</span></a></div>
+    </div>
+  </div>
+
+  <div class="player">
+    <div class="bar" id="bar">
+      <div class="track"></div>
+      <div class="fill" id="fill"></div>
+      <div class="knob" id="knob"></div>
+    </div>
+    <div class="times"><span id="tCur">00:00</span><span id="tDur">18:21</span></div>
+    <div class="ctrl">
+      <button class="btn primary" id="play" aria-label="开始听力"></button>
+      <button class="btn danger" id="abort" hidden>终止听力</button>
+      <span class="hint" id="hint"></span>
+    </div>
+    <div class="locknote"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span>进度条已锁定：不能拖动、不能快进或回拉</span></div>
+  </div>
+
+  <main id="paper"></main>
+</div>
+
+<div class="mask" id="mask" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h3 id="mTitle"></h3>
+    <div id="mBody"></div>
+    <div class="m-acts">
+      <button class="btn" id="mCancel">取消</button>
+      <button class="btn primary" id="mOk">确认</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="submitbar">
+  <div class="inner">
+    <button class="btn primary" id="grade">交卷 · 看答案</button>
+    <button class="btn" id="reset">从头重做</button>
+    <div class="result" id="result"></div>
+  </div>
+</div>
+
+<script>
+const E = {"key":"2025-12-1","title":"2025 年 12 月 · 第 1 套","short":"2025.12 第1套","audio":"../audio/2025-12-1.mp3","duration":1259.05,"qs":[{"no":1,"en":"Where was the black cat found?","opts":["At the gate of a grade school in Kent.","Under the engine cover of a man's car.","Inside the car of David King's neighbour.","Outside the office of a charity foundation."],"ans":"B","sec":"A","cue":"Questions 1 and 2 are based on the news report you have just heard.","p":1,"ex":"1.Wherewastheblackcatfound?那只黑猫是在哪里被发现的？ A)在肯特郡一所小学门口。 B）在一名男子的汽车引擎盖下。 解→新闻开头部分明确指出，这只黑猫被发现蜷缩在大卫·金的汽车引擎盖下。因此，选项B是正确答案。其 余三个选项均是根据新闻细节捏造的干扰信息，可排除。 2四级2025.12第一套 ·答案详解·","exd":""},{"no":2,"en":"What do we learn about the cat at the end of the news report?","opts":["It got reunited with its owner.","It was injured during the rescue.","It was placed in the care of a UK charity.","It became a pet of Mr. King's grandson."],"ans":"A","sec":"A","cue":"Questions 1 and 2 are based on the news report you have just heard.","p":1,"ex":"2.What do we learn about the cat at the end of the news report? 从新闻报道的结尾，我们了解到关于这只猫的什么信息？ C)它被托付给一家英国慈善机构照顾。 A)它与主人团聚了。 B)它在救援过程中受伤了。 D)它成了金先生孙子的宠物。 解新闻最后明确指出，经过英国慈善机构“猫咪保护”组织的救援后，这只4岁的猫后来与它的主人—金 析 先生的邻居一团聚了。因此，选项A是正确答案。其余三项新闻中并未提及，故排除。 NewsReportTwo ·听力原文· [3] In less than a month, the Special Olympic Spring Games will make a return to Fayetteville.The games are coming back for the first time in 5 years. The event will take place at Methodist University. Event organizer Benjamin Kowalczyk says he's excited that athletes will get a chance to come back and demonstrate their abilities. Organizers expect about 100 athletes will come out to compete in Fayetteville. They will have a variety of events to choose from including running, throwing and jumping. There will also be a fun tent for children. [4] Kowalczyk said it's rewarding to see athletes with special needs triumph inthe games. For a","exd":""},{"no":3,"en":"What will Fayetteville witness in less than a month?","opts":["The reunion of this year's Olympic gold medalists.","The opening of the Special Olympics Spring Games.","The first important political event in the next five years.","The 100th anniversary celebration of Methodist University."],"ans":"B","sec":"A","cue":"Questions 3 and 4 are based on the news report you have just heard.","p":2,"ex":"3.What willFayetteville witness in less than a month?费耶特维尔将在不到一个月后迎来什么？ A)今年奥运会金牌得主的团聚。 C)未来五年首个重要的政治事件。 D)卫理公会大学的百年校庆。 B)特殊奥林匹克春季运动会的开幕。 解新闻开头明确指出，不到一个月后，特殊奥林匹克春季运动会将重返费耶特维尔。因此，选项B是正确答 析 案。其余三项新闻中并未提及，故排除。","exd":""},{"no":4,"en":"What did Benjamin Koalzik say is rewarding to see?","opts":["Volunteers visit the Games' website to sign up.","Children play in a fun tent and enjoy themselves fully.","Organizers devote their time and energy to the Games.","Athletes with special needs triumph in the Games."],"ans":"D","sec":"A","cue":"Questions 3 and 4 are based on the news report you have just heard.","p":2,"ex":"4.What did BenjaminKowalczyk say isrewarding to see?本杰明·科瓦尔奇克称看到什么是很有意义的？ C)组织者为运动会投入时间和精力。 A)志愿者访问运动会网站进行报名。 B)儿童在趣味帐篷中玩要并尽情享受。 D)有特殊需求的运动员在运动会中取得胜利。 解新闻中间部分明确提到，科瓦尔奇克称，看到有特殊需求的运动员在赛事中获胜是一件很有意义的事。 因此，选项D是正确答案。选项A是主办方对志愿者的倡议，但不是科瓦尔奇克直接表达有“意义”的内 容，故排除A。新闻中指出，赛事现场还将为儿童设立趣味帐篷，这是赛事的配套安排，并非科瓦尔奇克 所称的有意义的事情，故排除B。选项C虽为常识，但科瓦尔奇克并未明确提及，也排除。 NewsReportThree ·听力原文· [5]A German supermarket has been ordered to destroy its chocolate rabbits after it lost a court battle with the Swiss chocolate manufacturer. The Swiss firm had argued its gold-wrapped chocolate rabbit deserved copyright protection from a similar product sold by the budget supermarket. sided with the supermarket. It ordered that all the imitation rabbits be destroyed, [6] but suggested the chocolate needn’t be wasted.It could be melted for use in other products.[7]It said even though there are some differences between the two products, th","exd":""},{"no":5,"en":"What has the German supermarket been ordered to do?","opts":["Compensate for the Swiss manufacturer's loss.","Change the wrapping of its commodities.","Destroy its imitation chocolate rabbits.","Defend itself in the country's commercial court."],"ans":"C","sec":"A","cue":"Questions 5 to 7 are based on the news report you have just heard.","p":3,"ex":"5.What has theGerman supermarket been ordered to do?德国超市被勒令做什么？ A)赔偿瑞士制造商的损失。 B)改变其商品的包装。 解新闻开头明确指出，一家德国超市被勒令销毁其生产的巧克力兔子。因此，选项C是正确答案。选项D中 析 的“该国商事法庭”是新闻中细节，而非法院的要求。其余两个选项在新闻中均未提及，可排除。","exd":""},{"no":6,"en":"What did Switzerland's highest court suggest about the chocolate in question?","opts":["It could be reused in other products.","It could be resold cheaper to avoid waste.","It could be reshaped into animals other than rabbits.","It could be rewrapped and sold by the budget supermarket."],"ans":"A","sec":"A","cue":"Questions 5 to 7 are based on the news report you have just heard.","p":3,"ex":"6.What did Switzerland’'s highest court suggest about the chocolate in question? 瑞士最高法院对于涉事巧克力提出了什么建议？ A)它可被回收用于其他产品。 B)它可被更便宜地转售以避免浪费。 解新闻中间部分明确提到，法院下令销毁所有仿制兔子，但建议巧克力不必被浪费，可以融化后用于生产其 折 他产品。这与选项A的意思一致，故A为正确答案。其他三个选项在新闻中均未提及，可排除。","exd":""},{"no":7,"en":"Why did Switzerland's highest court overturn the commercial court's ruling?","opts":["To be fair to the German supermarkets.","To protect chocolate retailers5 interests.","To prevent consumers5 possible confusion.","To boost the growth of the chocolate industry."],"ans":"C","sec":"A","cue":"Questions 5 to 7 are based on the news report you have just heard.","p":3,"ex":"7.Why did Switzerland’s highest court overturn the commercial court's ruling? 瑞士最高法院为何推翻商事法院的裁决？ A)为了对德国超市公平。 B)为了保护巧克力零售商的利益。 解新闻中间部分首先指出瑞士最高法院的裁决，之后并给出裁决依据：法院表示，尽管两种产品存在一些 析 差异，但仍可能会让消费者混淆。因此，选项C是正确答案。其他三个选项在新闻中均未提及，可排除。 Section Conversation One ·听力原文· M: [8] Can you please hand me that book over there? It has instructions for making a winter bean salad. My sister's boyfriend is coming over for dinner. He's vegetarian, so I need to make a lot of vegetable dishes. W: He only eats vegetables? No meat? [9] That doesn’t sound like a very balanced diet. How can he get enough protein? What does he do to strengthen his muscles and all that? M: Apparently that's no problem. He's explained this to me when we first met. He eats a variety of different vegetables and nuts, especially those with high amounts of protein. W: It sounds a bit difficult, but he’s done his research, I suppose. What’s his","exd":""},{"no":8,"en":"What does the man request the woman to do?","opts":["Pass a book to him.","Make a vegetable dish.","Return the handbook to him.","Meet his sister's boyfriend."],"ans":"C","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"8.What does theman request the woman to do?男士请求女士做什么？ A)把一本书递给他。 B)做一道素菜。 4四级2025.12（第8 I was hoping the television program would cover that topic more than it did. M:Yeah.That segment was too brief, especially as so many people have that problem. She said twenty percent of people are afraid to fly. W: [15] Actually, it was a quarter of people.So the problem really is widespread and deserves attention. ·答案详解· C)关于克服时差的部分。 A)关于飞机上不能进食的部分。 B)关于过去航空旅行的部分。 解对话开头，女士询问男士是否观看了昨晚关于航空旅行的电视节目，男士表示节目中关于克服时差的那部 析 分挺有意思的，所以答案是C项。A项中的“飞机上不能进食”和D项中的“不要在飞机上睡觉”是专家针 对克服时差提出的建议，并非男士认为有趣的部分，故均排除；B项中的“过去的航空旅行”在对话中未 提及，故排除。","exd":""},{"no":9,"en":"What does the woman say about eating vegetables only?","opts":["It doesn't sound practical for her.","It would do harm to one's muscles.","It would reduce one's protein intake.","It doesn't seem to be a balanced diet."],"ans":"","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"","exd":""},{"no":10,"en":"Why does the boyfriend of the man's sister choose to be a vegetarian?","opts":["To improve his health.","To protect animal rights.","To stick to his religious belief.","To follow a trendy lifestyle."],"ans":"B","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"10.Why does the boyfriend of the man's sister choose to be a vegetarian? 男士姐姐的男朋友为什么选择成为素食者？ A)为了改善他的健康。 C)为了坚守他的宗教信仰。 B)为了保护动物权益。 D)为了追随时髦的生活方式。 解对话中，男士解释了姐姐男朋友成为素食者的原因：他是一名动物保护活动人士，后续补充的“同情动 物，反对虐待海豚”均是保护动物的具体表现，核心动机是保护动物权益，所以答案是B项。A项的健康 原因、C项的宗教信仰和D项的时髦的生活方式，均与对话中提到的动物保护动机不符，故均排除。","exd":""},{"no":11,"en":"On what point does the man agree with the woman at the end of the conversation?","opts":["The torture and distress dolphins suffer in parks.","The urgency of joining an animal rights group.","The gloomy environments animals are kept in.","The necessity of having zoos and eating meat."],"ans":"D","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"11. On what point does the man agree with the woman at the end of the conversation? 在对话结尾，男士在哪个观点上和女士达成了一致？ A)海豚在公园里遭受的折磨与痛苦。 C)动物被饲养的昏暗环境。 D)设立动物园和吃肉的必要性。 B)加人动物权益组织的紧迫性。 解在对话结尾，女士表示虽然她能在某种程度上理解男士姐姐男朋友的说法，但她认为动物园和动物主题公 析 园的存在有其必要性（让人们了解动物及其生存环境），且表示自己“永远无法放弃看棒球比赛时的美 味热狗”，男士回应自己同意女士的看法，可见两人认同“设立动物园和吃肉的必要性”，因此答案是D 项。A项是男士姐姐男朋友的观点，并非两人的共识，故排除；B项内容在对话中并未提及，故排除；只 有女士说并非所有的动物园和动物主题公园都有最理想的条件，这并非两人的一致看法，故排除C项。 ConversationTwo ·听力原文· W:Did you see that television program on air travel last night? M:Yes.[12]The part about overcoming jet lag was interesting.I was surprised that the expert recommended not eating for the entire journey and avoiding sleeping on the plane. W:Iwas too.As Iread an article on the subject in the past that suggested the opposite, it claimed that it was important M:[13]Well,the expert on the show did cite research supporting her recommendations.So I guess I'll give it a tr","exd":""},{"no":12,"en":"What part of the TV program does the man say was interesting?","opts":["The part about not eating on board the plane.","The part about air travel in the past.","The part about getting over jetlag.","The part about avoiding sleeping on the plane."],"ans":"","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"","exd":""},{"no":13,"en":"What does the man say he will do next time he flies a long distance?","opts":["Try following the advice given by the expert on the show.","Concentrate on reading articles recommended by experts.","Have meals as usual to stay away from hunger.","Take a nap to adjust to a new time zone."],"ans":"A","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"13.What does theman sayhe will do next time heflies a long distance？男士说他下次长途飞行时会做什么？ A)尝试遵循节目里专家给出的建议。 B)专注阅读专家推荐的文章。 解在对话中，男士提到节目中的专家引用了相关研究来支持她的建议，因此他想在下次长途飞行时尝试遵循 析 这些建议，所以答案是A项。B项中的“专注阅读专家推荐的文章”为干扰信息，对话中仅提及女士曾读 过相反观点的文章，与男士无关，故排除；C项中的“像往常一样吃饭以免挨饿”和D项中的“小睡一会 儿来适应新时区”是女士之前读过的一篇文章中的相反观点，并非男士打算遵循的建议，故均排除。","exd":""},{"no":14,"en":"Why does the woman think she is lucky?","opts":["She has been well treated when traveling.","She does not have to worry about jetlag.","She can spend a lot of time vacationing.","She does not have any problem flying."],"ans":"B","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"14.Why does the woman think sheis lucky?女士为什么认为自己很幸运？ A)她旅行时得到了很好的待遇。 C)她能花很多时间度假。 B)她不用为倒时差发愁。 解在对话中，女士提到专家说人过了四十岁，时差反应往往会变得更严重，所以她觉得自己挺幸运的，因为 析 她现在还能很好地适应不同的时区，即她不用为倒时差发愁，所以答案是B项。A项和C项的内容在对话中 未提及，故均排除；D项与女士在对话中提到的“害怕坐飞机”矛盾，故也排除。 女士为什么认为害怕坐飞机这个问题值得关注？ A)它影响了25%的人。 C)它对女性旅客的影响更严重。 B)它长期被许多专家忽视。 解在对话末尾，男士提到专家说20%的人害怕飞行，女士纠正其实是四分之一的人，即25%，并强调这个问 析 题很普遍，值得重视，所以答案是A项。B、C、D三项在对话中无相关表述，故均排除。 Section Passage One ·听力原文· [16]The most common question I'm asked always centers around how to get started inuser experience design, to which my response is always that nothing can substitute real-world experience. Building the skills required of a user experience designer takes time, patience and commitment. Higher education is a great way to equip yourself with some core skills,but it will not prepare you for actual challenges you'llface with clients’work.In other words,being proficient with a design too","exd":""},{"no":15,"en":"Why does the woman think the problem of being afraid to fly deserves attention?","opts":["It affects twenty-five percent of people.","It has long been ignored by many experts.","It impacts female travelers more seriously.","It has caused heavy losses to many airlines."],"ans":"","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"","exd":""},{"no":16,"en":"What does the speaker think is the best way to get started in user experience design?","opts":["Learning from skilled designers.","Joining a 6-month training camp.","Obtaining real-world experience.","Anticipating actual challenges."],"ans":"C","sec":"C","cue":"Questions 16 to 18 are based on the passage you have just heard.","p":6,"ex":"16.What does the speaker think is the best way to get started in user experience design? 说话者认为入门用户体验设计的最佳方式是什么？ A)向资深设计师学习。 C)获取实战经验。 B)参加为期6个月的训练营。 D)预判实际挑战。 解文章开头提到，说话者最常被问到的问题是如何人门用户体验设计，而他的回应是“没有什么能替代实战 析 经验”。选项C与文章表述一致，因此为正确答案。A项原文未提及，B项与原文“远非6个月训练营能学 到核心能力”相，D项“预判实际挑战”并非人门方式，故均排除。","exd":""},{"no":17,"en":"What does the speaker say being effective requires?","opts":["Core skills.","Higher education.","Obtaining real-world experience.","Anticipating actual challenges."],"ans":"D","sec":"C","cue":"Questions 16 to 18 are based on the passage you have just heard.","p":6,"ex":"17.What does the speaker saybeing effective requires?说话者表示，要想高效工作需要具备什么？ A)核心技能。 C)能力。 B)高等教育。 D)适应性。 解文章中间提到，要想高效工作，就需要具备适应性一这是你在学校里学不到的东西。选项D与文章内容 析 一致，因此为正确答案。选项A“核心技能”可以通过高等教育获取，但文章并未提及它是高效工作所需 的关键；B项“高等教育”是获取核心技能的途径，而非高效工作的必备条件；C项“能力”表述过于宽 泛，未明确具体所指，故均排除。","exd":""},{"no":18,"en":"What can people do as long as they know their end goal and strive for it?","opts":["Face challenges.","Start anywhere.","Pursue roles in teams.","Follow their own path."],"ans":"B","sec":"C","cue":"Questions 16 to 18 are based on the passage you have just heard.","p":6,"ex":"18.What can people do as long as they know their end goal and strive for it? 只要明确自己的最终目标并为之努力，人们可以做什么？ A)面对挑战。 C)寻求团队中的岗位。 D)走自己的路。 B)从任何地方起步。 解文章结尾提到，只要你明确自己的最终目标，并致力于在过程中积极寻求学习和成长的机会，你从任何地 析 方起步都无妨。题干中“为之努力”与原文“致力于积极寻求学习和成长的机会”为同义替换。选项B与 文章内容一致，因此为正确答案。选项A“面对挑战”是成长过程中会伴随的情况；C项“寻求团队中的 岗位”是说话者个人的成长路径，并非普遍结论；D项“走自已的路”原文并未提及，说话者只是提到他 不认为自己的道路是唯一的，故均排除。 Passage Two ·听力原文· [19] When planning for this year, our principal asked what needed to change to engage students more in their learning. I responded in a whisper “flexible seating\", thinking about our then-current classroom. It had rows of desks with blue chairs and nameplates reminding each student where they should be sitting. This began a journey to transform our practice and challenge the ways of learning for a group of Year 6 students learning environment.It isa shift in practice frombeing teacher-focused to student-focused learning.[2","exd":""},{"no":19,"en":"Why did the school principal ask what needed to change?","opts":["To allow students more freedom in their academic work.","To enable teachers to interact more with their students.","To engage students more in their learning.","To respond actively to students' requests."],"ans":"","sec":"C","cue":"Questions 19 to 21 are based on the passage you have just heard.","p":7,"ex":"","exd":""},{"no":20,"en":"What has flexible seating meant at the speaker's school?","opts":["Rearranging most traditional chairs and desks.","Adopting a variety of different seating options.","Shifting from traditional teaching to task-based learning.","Using new furniture to create a comfortable environment."],"ans":"D","sec":"C","cue":"Questions 19 to 21 are based on the passage you have just heard.","p":7,"ex":"20.What has flexible seating meant at the speaker's school?在说话者所在的学校，灵活座位意味着什么？ C)他们以不礼貌的方式回复了校长的邮件。 A)他们开学第一天迟到了。 D)他们没有穿学校新政策要求的鞋子。 B)他们没有被告知学校更新后的规定。 解文章开头提到，周二，数十名英国学生在开学第一天就因鞋子问题被遣返回家，随后进一步说明“原因是 析 学校校服政策发生变更”以及新政策要求学生“穿着款式得体的黑色鞋子”。选项D与文章内容一致，因 此为正确答案。其他三项均与原文不符，A项“迟到”原文未提及，B项与原文“校长已于6月通过邮件告 知家长”相，C项“不礼貌回复邮件”未提及，故均排除。","exd":""},{"no":21,"en":"What has flexible seating brought about at the speaker's school?","opts":["A change to teachers5 opinion of their students.","A harmonious relationship among its students.","A strengthened effect of its discipline.","A win for all people involved."],"ans":"D","sec":"C","cue":"Questions 19 to 21 are based on the passage you have just heard.","p":7,"ex":"21.What has flexible seating brought about at the speaker's school? 在说话者所在的学校，灵活座位带来了哪些变化？ A)教师对学生看法的改变。 B)学生之间和谐的关系。 解文章最后总结道，这对所有相关人员而言，都是一项两全其美之举。选项D与文章内容一致，因此为正确 析 答案。A项与B项在原文中无对应信息，C项“纪律效果的增强”与原文“降低了纪律处分的次数”不符， 因为降低违纪处分可能出于两种原因，一是违纪现象少了，二是学校的纪律要求放宽了，故均排除。 Passage Three ·听力原文· [22] Dozens of British students arriving for their first day of school on Tuesday were sent home over their shoes. About 30 students were turned away from Tavern High School in Norfolk, England. Headteacher Dr. Roger Harris confirmed that this was due to a change in the school’s uniform policy.Harris, who became headteacher this year, said he notified parents of the updated rules in an email in June. 23]The price of school uniforms can spark panic among families struggling with a high cost of living. Nearly all British schools have uniforms. They cost parents an average of f337 per year for each secondary schoo","exd":""},{"no":22,"en":"Why were dozens of British students sent home on Tuesday?","opts":["They arrived late for their first day of school.","They weren't informed of the schooFs updated rules.","They answered their headteacher's email in an impolite way.","They didn't wear the shoes required by the schooFs new policy."],"ans":"A","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"22.Why were dozens ofBritish students sent home on Tuesday?周二，数十名英国学生为什么被造返回家？ 8四级2025.12第一8 答案解析J。由题干关键信息businesswoman、business dropped sharply、parking space gave way to a bike lane、mostofhercustomers came bycar定位到J段。J段前三句提到，一位女理发师表示，当市政府取消附 近停车位以修建自行车道后，店里的生意至少下滑了40%。她的大部分顾客喜欢开车前来。题干是对这几 句的概括，其中Abusinesswoman对应原文中提到的Cindy Hughes,ahairdresser；business dropped sharply与原文 中的businessfelbyat least40 percent;when parking space gave waytoabikelane与原文中的whenthecity removed nearby parking to putinabike lane同义，give wayto意为“让位于，被…..取代”，remove意为“移除”；most ofher customers came by car与原文中的The majority ofher customers drive同义，故答案为J。 44.题干译文斯基尔曼大道的当地商家辩称，当停车位被自行车道取代时，他们的生意将会被毁掉。 答案解析A。由题干关键信息Local business owners、Skillman Ave、their businesses would be ruined和parking spots werereplaced bybikelanes定位到A段。A段提到，美国纽约皇后区宣布将在斯基尔曼大道的一段路 上增设自行车道一并且移除116个停车位当地的商家非常愤怒。他们辩称，移除这些停车位会 毁了斯基尔曼大道沿线的商店和餐馆。题干是对这几句内容的概括，其中L","exd":""},{"no":23,"en":"What can the price of school uniforms spark among families in financial difficulty?","opts":["Panic.","Anger.","Disputes.","Riots."],"ans":"C","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"23.What can the price of school uniforms.spark among families in financial difficulty? 校服的价格会让经济困难的家庭产生什么情绪？ A)恐慌。 C)争执。 B)愤怒。 D)骚乱。 解文章中明确指出，校服的价格可能会让那些在高生活成本中艰难度日的家庭感到恐慌，题干中“经济困难 析 案。其他三项原文均未提及，故排除。 24.Whatdidtheheadteacherthinkoftheschool'snewuniformrules？校长如何看待学校的新校服规定？ C)它们改善了学生的行为和表现。 A)它们让学校在该地区独一无二。 D)它们加强了学校的纪律和秩序。 B)它们提升了学校的正面形象。 解文章提到，哈里斯认为，加强校服相关规定能改善学生的表现和行为。选项C与文章内容一致，因此为正 析","exd":""},{"no":24,"en":"What did the head teacher think of the school's new uniform rules?","opts":["They rendered the school unique in the district.","They enhanced the positive image of the school.","They improved student behavior and performance.","They strengthened the school's discipline and order."],"ans":"C","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"24.Whatdidtheheadteacherthinkoftheschool'snewuniformrules？校长如何看待学校的新校服规定？ C)它们改善了学生的行为和表现。 A)它们让学校在该地区独一无二。 D)它们加强了学校的纪律和秩序。 B)它们提升了学校的正面形象。 解文章提到，哈里斯认为，加强校服相关规定能改善学生的表现和行为。选项C与文章内容一致，因此为正 析 确答案。其他三项原文均未提及，故排除。","exd":""},{"no":25,"en":"What did Lucinda May have to do to buy her child the correct pair of shoes?","opts":["Tighten her monthly budget.","Turn to her parents for help.","Borrow £65 from her friend.","Postpone paying her other bills."],"ans":"B","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"25.What did Lucinda May have to do to buy her child the correct pair of shoes? 露辛达·梅为了给孩子买一双符合要求的鞋子不得不做什么？ C)向朋友借65英镑。 A)紧缩她的月度预算。 D)推迟支付其他账单。 B)向她的父母求助。 解文章末尾提到，露辛达·梅说为了给孩子买一双符合要求的鞋子，她不得不向自己的父母索要了65英镑。 析 选项B与文章内容相符，因此为正确答案。其他三项均与原文不符，A项、D项原文未提及，C项“向朋友 借钱”与原文“向父母求助”相，故均排除。 ReadingComprehension PartIm Section ·概览· makingus miserable”的文章。文章围绕“选择悼论”展开，指出人们常认为选择越多越易做出最优决 策，但实际上过多选择会让人陷入困惑、遂避决策，即便做出选择也更易不满和后悔。文章核心观点为 “并非选择越多越好”，揭示了过多选项对人们决策体验与心理状态的负面影响。 ·全文翻译·","exd":""}]};
+const KEY = 'cet4-exam-' + E.title;
+const LET = 'ABCD';
+const SETKEY = E.key || (location.pathname.split('/').filter(Boolean).slice(-2)[0] || '');
+const EXAM_DONE_KEY = SETKEY ? ('cet4_exam_done_' + decodeURIComponent(SETKEY)) : '';
+function markExamDone(){ try { if (EXAM_DONE_KEY) localStorage.setItem(EXAM_DONE_KEY, '1'); } catch(e){} }
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { store = {}; }
+let graded = false;
+
+/* ---------- 播放器（锁定：确认后开始，不可暂停 / 拖动 / 快进） ---------- */
+const A = new Audio(E.audio);
+A.preload = 'metadata';
+let phase = 'idle';       // idle 未开始 | playing 播放中 | ended 已播完
+let lastT = 0;
+
+const playBtn = document.getElementById('play');
+const abortBtn = document.getElementById('abort');
+const hint = document.getElementById('hint');
+const bar = document.getElementById('bar');
+const I = { play:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>' };
+
+function setBtn(){
+  if (phase === 'idle') {
+    playBtn.disabled = false;
+    playBtn.innerHTML = I.play + '<span>开始听力</span>';
+    playBtn.setAttribute('aria-label', '开始听力');
+  } else if (phase === 'playing') {
+    playBtn.disabled = true;
+    playBtn.innerHTML = '<span class="live-dot"></span><span>播放中</span>';
+    playBtn.setAttribute('aria-label', '播放中，不可暂停');
+  } else {
+    playBtn.disabled = true;
+    playBtn.innerHTML = '<span>已播完</span>';
+    playBtn.setAttribute('aria-label', '听力已播完');
+  }
+  abortBtn.hidden = (phase !== 'playing');
+}
+setBtn();
+hint.textContent = '点击“开始听力”：确认后整段连播，不能暂停；完整听完后解锁本套精听原文';
+
+const fill = document.getElementById('fill');
+const tCur = document.getElementById('tCur'), tDur = document.getElementById('tDur');
+function fmt(s){ s = Math.max(0, s|0); return (s/60|0) + ':' + String(s%60).padStart(2,'0'); }
+function draw(){
+  const d = A.duration || E.duration || 0;
+  const p = d ? A.currentTime / d : 0;
+  fill.style.width = (p*100).toFixed(2) + '%';
+  tCur.textContent = fmt(A.currentTime);
+  if (d) tDur.textContent = fmt(d);
+}
+A.addEventListener('timeupdate', () => {
+  if (phase === 'playing') {
+    // 任何形式的拖动 / 跳转都会被拉回原位
+    if (A.currentTime - lastT > 1.5 || A.currentTime < lastT - 0.05) {
+      try { A.currentTime = lastT; } catch(e) {}
+    } else {
+      lastT = A.currentTime;
+    }
+  }
+  draw();
+});
+A.addEventListener('loadedmetadata', draw);
+A.addEventListener('ended', () => {
+  phase = 'ended';
+  markExamDone();
+  setBtn();
+  hint.textContent = '听力已播完 · 已解锁本套精听原文，可去“精听”或交卷看答案';
+  draw();
+});
+// 被系统 / 媒体键暂停时自动续播（模拟“停不了”）
+A.addEventListener('pause', () => {
+  if (phase === 'playing' && !A.ended) {
+    const p = A.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+});
+
+bar.addEventListener('click', () => {
+  if (phase === 'idle') toast('请先点击“开始听力”');
+  else if (phase === 'playing') toast('听力播放中：不能拖动进度条，也不能回拉或快进');
+  else toast('已经播完了，想再听请点“从头重做”');
+});
+
+/* ---------- 弹窗 / 轻提示 ---------- */
+const mask = document.getElementById('mask');
+const mTitle = document.getElementById('mTitle'), mBody = document.getElementById('mBody');
+const mOk = document.getElementById('mOk'), mCancel = document.getElementById('mCancel');
+let onOk = null, lastFocus = null;
+function openModal(opt){
+  lastFocus = document.activeElement;
+  mTitle.textContent = opt.title;
+  mBody.innerHTML = opt.body;
+  mCancel.textContent = opt.cancel || '取消';
+  mOk.textContent = opt.ok;
+  onOk = opt.onOk;
+  mask.hidden = false;
+  mCancel.focus();
+}
+function closeModal(){
+  mask.hidden = true;
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+mCancel.onclick = closeModal;
+mOk.onclick = () => { const f = onOk; closeModal(); if (f) f(); };
+mask.addEventListener('click', ev => { if (ev.target === mask) closeModal(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !mask.hidden) closeModal(); });
+
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2400);
+}
+
+/* ---------- 开始 / 从头重做 ---------- */
+function beginPlay(){
+  lastT = 0;
+  phase = 'playing';
+  try { A.currentTime = 0; } catch(e) {}
+  setBtn();
+  hint.textContent = '整段连播中 · 不可暂停、不可拖动、不可快进或回拉';
+  draw();
+  const p = A.play();
+  if (p && p.catch) p.catch(() => { phase = 'idle'; setBtn(); toast('浏览器拦住了自动播放，请再点一次“开始听力”'); });
+}
+
+playBtn.onclick = () => {
+  if (phase !== 'idle') return;
+  openModal({
+    title: '开始听力前，请确认',
+    body: '<ul>' +
+      '<li><span class="mk">1</span><span>我在安静的环境里，耳机已戴好、音量已调合适。</span></li>' +
+      '<li class="warn"><span class="mk">2</span><span>点击确认后<b>立刻开始播放</b>，中途<b>不能暂停</b>。</span></li>' +
+      '<li class="warn"><span class="mk">3</span><span>进度条已锁定：<b>不能拖动，也不能快进或回拉</b>。</span></li>' +
+      '<li><span class="mk">4</span><span>中途反悔了，可以点旁边出现的“终止听力”立刻停下——会清空本次作答，回到未开始的状态。</span></li>' +
+      '<li class="warn"><span class="mk">5</span><span>只有完整听到音频结束才会解锁本套“精听”的原文；中途终止或退出不会解锁。</span></li>' +
+      '</ul>',
+    cancel: '还没准备好',
+    ok: '我确认，开始播放',
+    onOk: beginPlay
+  });
+};
+
+/* ---------- 终止听力 ---------- */
+abortBtn.onclick = () => {
+  if (phase !== 'playing') return;
+  openModal({
+    title: '要终止本次听力吗？',
+    body: '<p>终止后会<b>立刻停止播放</b>，进度回到 0:00，<b>本次已选的答案也会清空</b>。</p>' +
+          '<p>想再听，需要重新点“开始听力”并再确认一次。</p>' +
+          '<p class="bye">下次记得准备好哦～</p>',
+    cancel: '继续听',
+    ok: '确认终止',
+    onOk: terminateListening
+  });
+};
+
+function terminateListening(){
+  phase = 'idle';
+  try { A.pause(); A.currentTime = 0; } catch(e) {}
+  lastT = 0;
+  draw();
+  clearAnswers();
+  setBtn();
+  hint.textContent = '点击“开始听力”：确认后整段连播，不能暂停；完整听完后解锁本套精听原文';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast('已终止 · 下次记得准备好哦～');
+}
+
+window.addEventListener('beforeunload', ev => {
+  if (phase === 'playing') { ev.preventDefault(); ev.returnValue = ''; }
+});
+/* ---------- 题目 ---------- */
+const paper = document.getElementById('paper');
+const bySec = { A: [], B: [], C: [] };
+E.qs.forEach(q => bySec[q.sec].push(q));
+const SECNAME = { A: 'Section A　新闻', B: 'Section B　长对话', C: 'Section C　短文' };
+
+Object.keys(bySec).forEach(s => {
+  const list = bySec[s];
+  if (!list.length) return;
+  const h = document.createElement('div');
+  h.className = 'sec';
+  h.innerHTML = '<h2>' + SECNAME[s] + '</h2><span>第 ' + list[0].no + '–' + list[list.length-1].no + ' 题</span>';
+  paper.appendChild(h);
+  let lastP = null;
+  list.forEach(q => {
+    if (q.p !== lastP) {
+      const c = document.createElement('div');
+      c.className = 'cue';
+      c.textContent = q.cue;
+      paper.appendChild(c);
+      lastP = q.p;
+    }
+    const el = document.createElement('div');
+    el.className = 'q';
+    el.dataset.no = q.no;
+    el.setAttribute('role','group');
+    el.setAttribute('aria-label','第 ' + q.no + ' 题');
+    el.innerHTML = '<p class="q-stem"><span class="n">' + q.no + '.</span><span>' + q.en + '</span></p>' +
+      q.opts.map((o,i) => '<div class="opt" role="radio" tabindex="0" aria-checked="false" data-k="' + LET[i] + '"><span class="k">' + LET[i] + '</span><span>' + o + '</span></div>').join('') +
+      '<div class="q-foot"></div>' +
+      '<div class="q-ex"></div>';
+    el.querySelectorAll('.opt').forEach(o => {
+      o.onclick = () => {
+        if (graded) return;
+        store[q.no] = o.dataset.k;
+        persist();
+        el.querySelectorAll('.opt').forEach(x => {
+          x.classList.toggle('pick', x === o);
+          x.setAttribute('aria-checked', x === o ? 'true' : 'false');
+        });
+        updateDone();
+      };
+      o.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); o.click(); } });
+    });
+    paper.appendChild(el);
+  });
+});
+
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+function updateDone(){
+  document.getElementById('doneN').textContent = Object.keys(store).filter(n => store[n]).length;
+}
+function restore(){
+  E.qs.forEach(q => {
+    const k = store[q.no];
+    if (!k) return;
+    const el = paper.querySelector('.q[data-no="' + q.no + '"]');
+    el.querySelectorAll('.opt').forEach(o => {
+      const on = o.dataset.k === k;
+      o.classList.toggle('pick', on);
+      o.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  });
+  updateDone();
+}
+restore();
+
+/* ---------- 交卷 ---------- */
+const gradeBtn = document.getElementById('grade'), resetBtn = document.getElementById('reset');
+const result = document.getElementById('result');
+
+gradeBtn.onclick = () => {
+  graded = true;
+  let right = 0, answered = 0;
+  E.qs.forEach(q => {
+    const el = paper.querySelector('.q[data-no="' + q.no + '"]');
+    const pick = store[q.no];
+    if (pick) answered++;
+    if (q.ans && pick === q.ans) right++;
+    el.querySelectorAll('.opt').forEach(o => {
+      o.classList.remove('pick');
+      if (q.ans && o.dataset.k === q.ans) o.classList.add('right');
+      else if (pick && o.dataset.k === pick) o.classList.add('wrong');
+    });
+    const f = el.querySelector('.q-foot');
+    f.className = 'q-foot on';
+    f.innerHTML = pick
+      ? (q.ans ? (pick === q.ans ? '<span style="color:var(--ok)">✔ 答对</span>' : '<span style="color:var(--accent)">✘ 你选了 ' + pick + '</span>') + '　正确答案 <b>' + q.ans + '</b>' : '<span style="color:var(--faint)">本题暂无答案</span>')
+      : (q.ans ? '<span style="color:var(--faint)">未作答</span>　正确答案 <b>' + q.ans + '</b>' : '<span style="color:var(--faint)">本题暂无答案</span>');
+    const xb = el.querySelector('.q-ex');
+    xb.innerHTML = '<p><span class="lab">解析</span>' + (q.ans ? '<b>答案为 ' + q.ans + '。</b>' : '<b>暂无答案</b>') + (q.ex || '') + ((q.ex) ? '' : '<span style="color:var(--faint)">（本题暂无文字解析）</span>') + '</p>' +
+      (q.exd ? '<p><span class="lab">干扰项排除</span>' + q.exd + '</p>' : '');
+    xb.classList.add('on');
+  });
+  const pct = Math.round(right / E.qs.length * 100);
+  result.innerHTML = '答对 <b class="' + (pct >= 60 ? 'good' : 'bad') + '">' + right + ' / ' + E.qs.length + '</b>　正确率 ' + pct + '%　已答 ' + answered + ' 题';
+  gradeBtn.disabled = true;
+  gradeBtn.style.opacity = .45;
+};
+
+function clearAnswers(){
+  store = {}; persist(); graded = false;
+  paper.querySelectorAll('.opt').forEach(o => { o.className = 'opt'; o.setAttribute('aria-checked','false'); });
+  paper.querySelectorAll('.q-foot').forEach(f => { f.className = 'q-foot'; f.innerHTML = ''; });
+  paper.querySelectorAll('.q-ex').forEach(x => { x.className = 'q-ex'; x.innerHTML = ''; });
+  result.innerHTML = '';
+  gradeBtn.disabled = false;
+  gradeBtn.style.opacity = 1;
+  updateDone();
+}
+
+resetBtn.onclick = () => {
+  if (phase === 'idle') {
+    clearAnswers();
+    A.currentTime = 0; draw();
+    toast('已清空作答');
+    return;
+  }
+  openModal({
+    title: '从头重做？',
+    body: '<p>会清空你已选的全部答案，并让听力<b>从第 1 秒重新开始播放</b>。重新开始后同样不能暂停、不能拖动进度条。</p>',
+    cancel: '算了',
+    ok: '清空并从头开始',
+    onOk: () => {
+      clearAnswers();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      beginPlay();
+    }
+  });
+};
+draw();
+</script>
+<script>
+(function(){
+  var sel = document.getElementById('setJump');
+  if (!sel) return;
+  sel.addEventListener('change', function(){
+    var mode = location.pathname.indexOf('exam.html') >= 0 ? 'exam.html' : 'listening.html';
+    if (mode === 'exam.html' && typeof phase !== 'undefined' && phase === 'playing') {
+      if (!confirm('正在模拟中，切换套题会结束当前模拟，确定切换吗？')) { sel.value = '2025-12-1'; return; }
+    }
+    location.href = '../' + encodeURIComponent(this.value) + '/' + mode;
+  });
+})();
+</script>
+</body>
+</html>

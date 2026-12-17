@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四级听力精听 · 2023.06 第2套</title>
+<style>
+:root{
+  --paper:#f8f5ee; --ink:#26221f; --muted:#6f675e; --faint:#9a9086;
+  --line:#ded5c6; --accent:#9e3a20; --ok:#3d6b4a;
+  --faint:#766c60;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important}}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:50px;
+}
+.wrap{max-width:1200px;margin:0 auto;padding:0 26px}
+a{color:inherit}
+
+/* ---------- 顶部 ---------- */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:24px 0 14px}
+.top h1{font-size:19px;font-weight:600;margin:0;letter-spacing:.01em}
+.top h1 .sub{display:block;font-size:26px;font-weight:600;color:var(--ink);margin:12px 0 0;letter-spacing:.02em;line-height:1.25}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;white-space:nowrap}
+.modes{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:9px;padding:2px;background:#fffdf8}
+.modes a{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 12px;border-radius:7px;font-size:12.5px;color:var(--muted);text-decoration:none}
+.modes a:hover{color:var(--ink)}
+.modes a.on{background:var(--ink);color:#fbf8f2}
+.score{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.score b{color:var(--ink);font-weight:600}
+.back{font-size:13px;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:3px;margin-top:4px}
+.back:hover{color:var(--accent)}
+
+/* ---------- 分段切换 ---------- */
+.tabs{position:relative;display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px;border-bottom:1px solid var(--line);scrollbar-width:none;scroll-behavior:smooth}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;
+  border:1px solid var(--line);background:transparent;color:var(--muted);
+  height:34px;padding:0 13px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;
+}
+.tab:hover{color:var(--ink);border-color:#c9bda9}
+.tab .n{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+.tab.on .n{color:rgba(251,248,242,.6)}
+.tab .dot{width:5px;height:5px;border-radius:50%;background:var(--ok);display:none}
+.tab.has-answer .dot{display:inline-block}
+.tab.on .dot{background:#9ed4ae}
+
+/* ---------- 播放器 ---------- */
+.player{position:sticky;top:0;z-index:20;background:var(--paper);padding:10px 0 11px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.bar{position:relative;height:24px;cursor:pointer;display:flex;align-items:center}
+.bar .track{position:absolute;left:0;right:0;height:3px;background:#e6ded0;border-radius:2px}
+.bar .segzone{position:absolute;top:6px;height:9px;background:rgba(158,58,32,.16);border-radius:2px}
+.bar .fill{position:absolute;left:0;height:3px;background:var(--accent);border-radius:2px}
+.bar .knob{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-left:-4px;opacity:0;transition:opacity .15s}
+.bar:hover .knob{opacity:1}
+.times{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:-3px}
+
+.ctrl{display:flex;align-items:center;gap:9px;margin-top:8px;flex-wrap:wrap}
+.btn{
+  border:1px solid var(--line);background:#fffdf8;color:var(--ink);
+  height:36px;border-radius:8px;padding:0 13px;font-size:13px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;
+}
+.btn svg{display:block;flex:0 0 auto}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+::selection{background:rgba(158,58,32,.18)}
+*{scrollbar-width:thin;scrollbar-color:#cbbfae transparent}
+.btn:hover{border-color:#c9bda9}
+.btn.icon{width:36px;padding:0;font-size:15px}
+#prev,#next{white-space:nowrap}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+#play{min-width:80px}
+.btn.on{background:rgba(158,58,32,.08);border-color:var(--accent);color:var(--accent)}
+.spacer{flex:1}
+
+.rates{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rates .lab{font-size:11.5px;color:var(--faint);margin-right:2px}
+.rate{
+  border:1px solid var(--line);background:transparent;color:var(--muted);
+  height:31px;padding:0 10px;border-radius:6px;font-size:12px;cursor:pointer;
+  font-variant-numeric:tabular-nums;font-family:inherit;
+}
+.rate:hover{border-color:#c9bda9;color:var(--ink)}
+.rate.on{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+
+/* ---------- 两栏 ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:38px;align-items:start;padding-bottom:30px}
+.col-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;padding-bottom:9px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.col-head h2{font-size:13px;font-weight:600;margin:0;color:var(--muted);letter-spacing:.05em}
+.col-head .m{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.col-head .spacer{flex:1}
+.btn.tiny{height:28px;font-size:11.5px;padding:0 9px;border-radius:6px}
+.opt .oz{display:block;font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px}
+body.hide-qzh .q-zh,body.hide-qzh .oz{display:none}
+
+/* ---------- 题目 ---------- */
+.qs{display:flex;flex-direction:column;gap:9px}
+.q{border:1px solid var(--line);border-radius:12px;background:#fffdf8;padding:14px 15px 12px}
+.q-stem{font-size:16.5px;line-height:1.45;margin:0 0 3px;font-weight:600}
+.q-zh{font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 9px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:7px;cursor:pointer;font-size:14.5px;line-height:1.45;border:1px solid transparent}
+.opt:hover{background:rgba(38,34,31,.035)}
+.opt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.opt.pick{border-color:#cdbfa9;background:rgba(38,34,31,.04)}
+.opt .k{color:var(--faint);font-weight:600;font-size:12px;padding-top:2px;min-width:11px}
+.opt.right{background:rgba(61,107,74,.07);border-color:rgba(61,107,74,.35)}
+.opt.right .k{color:var(--ok)}
+.opt.wrong{background:rgba(158,58,32,.06);border-color:rgba(158,58,32,.3)}
+.opt.wrong .k{color:var(--accent)}
+.q-foot{display:flex;align-items:center;gap:10px;margin-top:7px;font-size:12px;color:var(--muted)}
+.q-foot .res{margin-left:auto;font-variant-numeric:tabular-nums}
+.q-foot .res.ok{color:var(--ok)}
+.q-foot .res.no{color:var(--accent)}
+.q-foot .btn{height:29px;font-size:12px;padding:0 11px}
+.q-ex{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.65;color:var(--muted)}
+.q-ex.on{display:block}
+.q-ex p{margin:0 0 5px}
+.q-ex p:last-child{margin-bottom:0}
+.q-ex b{color:var(--ink);font-weight:600}
+.q-ex .lab{display:inline-block;font-size:11px;font-weight:600;color:var(--accent);border:1px solid rgba(158,58,32,.32);border-radius:5px;padding:0 5px;margin-right:6px;line-height:1.6;vertical-align:1px}
+
+
+/* ---------- 逐句 ---------- */
+.p-title{font-size:14px;font-weight:700;color:var(--ink);letter-spacing:.02em;margin:0 0 10px;padding:2px 4px 10px;border-bottom:1px solid var(--line)}
+.sent{display:grid;grid-template-columns:52px 1fr;gap:11px;padding:8px 10px;border-radius:8px;cursor:pointer}
+.sent:hover{background:rgba(38,34,31,.03)}
+.sent.on{background:rgba(158,58,32,.065);box-shadow:inset 0 0 0 1px rgba(158,58,32,.26)}
+.sent .t{font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums;padding-top:4px}
+.sent .en{font-family:Georgia,"Times New Roman","Songti SC",serif;font-size:15.5px;line-height:1.55;letter-spacing:.01em}
+.sent .zh{font-size:12.5px;line-height:1.6;color:var(--muted);margin-top:3px}
+body.hide-zh .sent .zh{display:none}
+b.vhl-w,b.vhl-p{font-weight:inherit;color:inherit}
+.phm{display:none}
+body.show-w b.vhl-w,body.show-p b.vhl-p{font-weight:700;color:#7a2a14}
+body.show-p .phm{display:inline;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:11.5px;font-weight:500;color:#8a4a32;margin-left:1px;letter-spacing:0}
+body.nozh #zhToggle2,body.nozh #qZhToggle,body.nozh .zh,body.nozh .q-zh,body.nozh .oz{display:none!important}
+body.hide-text #sents{display:none}
+.btn[hidden]{display:none!important}
+.text-off{padding:20px 4px;font-size:12.5px;color:var(--faint);line-height:1.6}
+/* 模拟完成后才解锁精听原文 */
+#toExamBtn.examlink{border-color:var(--accent);color:var(--accent);text-decoration:none;display:inline-flex;align-items:center}
+#toExamBtn.examlink:hover{background:var(--accent);color:#fff}
+.lock-box{display:flex;flex-direction:column;align-items:flex-start;gap:10px;background:var(--paper);border:1px dashed var(--line);border-radius:12px;padding:22px 20px;margin:4px 0 2px}
+.lock-box .lock-ico{width:38px;height:38px;border-radius:50%;background:#f1e7d8;color:var(--accent);display:flex;align-items:center;justify-content:center}
+.lock-box h3{margin:0;font-size:15px;color:var(--ink)}
+.lock-box p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.75}
+.lock-box .btn{height:34px;padding:0 16px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;border-color:var(--accent)}
+body.locked #sents,body.locked #textOff,body.locked .pager{display:none!important}
+body.locked #wToggle,body.locked #pToggle,body.locked #textToggle,body.locked #zhToggle2{display:none!important}
+body.locked .bar{cursor:not-allowed}
+body.locked .bar .fill,body.locked .bar .knob{opacity:.45}
+body.locked #play,body.locked #prev,body.locked #next,body.locked #loop,body.locked .rate{opacity:.4;cursor:not-allowed}
+
+
+.pager{display:flex;gap:10px;margin:24px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.pager .btn{flex:1;justify-content:center;height:36px}
+.pager .btn[disabled]{opacity:.35;cursor:default}
+
+/* ---------- 窄屏：单栏 ---------- */
+@media(max-width:980px){
+  .wrap{padding:0 18px}
+  .grid{gap:22px}
+  .sent .en{font-size:15px}
+  .q-stem{font-size:15.5px}
+}
+@media(max-width:740px){
+  .grid{grid-template-columns:1fr;gap:26px}
+}
+@media(max-width:560px){
+  .top{padding:18px 0 12px}
+  .top h1{font-size:16px}
+  .top h1 .sub{display:block;margin:6px 0 0;font-size:20px}
+  .score{font-size:11.5px}
+  .tab{height:31px;padding:0 10px;font-size:12.5px}
+  .btn{height:34px;padding:0 11px;font-size:12.5px}
+  .btn.icon{width:34px}
+  #play{min-width:66px;padding:0 12px}
+  .ctrl{gap:7px}
+  .rate{height:30px;padding:0 9px;font-size:11.5px}
+  .sent{grid-template-columns:44px 1fr;gap:8px}
+  .sent .en{font-size:15px}
+  .q{padding:12px 12px 10px}
+  .q-stem{font-size:15px}
+  .opt{font-size:14px;padding:7px 4px}
+}
+
+/* set-jump */
+.setnav{display:flex;align-items:center;gap:8px;margin-top:2px}
+.setjump{appearance:none;-webkit-appearance:none;height:29px;max-width:184px;padding:0 27px 0 10px;border:1px solid var(--line);border-radius:9px;background-color:#fffdf8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236f675e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;color:var(--muted);font:inherit;font-size:12.5px;line-height:1;cursor:pointer;text-overflow:ellipsis}
+.setjump:hover{color:var(--ink);border-color:#c9bda9}
+.setjump:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.setnav .back{margin-top:0}
+@media(max-width:640px){.top{flex-wrap:wrap}.side{align-items:flex-start}.setjump{max-width:170px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>四级听力精听<span class="sub">2023 年 6 月 · 第 2 套</span></h1>
+    <div class="side">
+      <div class="modes"><a href="./exam.html">模拟</a><a class="on" href="./listening.html">精听</a></div>
+      <div class="score"><b id="doneN">0</b> / 25 题</div>
+      <div class="setnav"><select id="setJump" class="setjump" aria-label="切换套题" title="切换套题"><optgroup label="2026 年"><option value="2026-06-1">2026 年 6 月 · 第 1 套</option><option value="2026-06-2">2026 年 6 月 · 第 2 套</option></optgroup><optgroup label="2025 年"><option value="2025-06-1">2025 年 6 月 · 第 1 套</option><option value="2025-06-2">2025 年 6 月 · 第 2 套</option><option value="2025-12-1">2025 年 12 月 · 第 1 套</option><option value="2025-12-2">2025 年 12 月 · 第 2 套</option></optgroup><optgroup label="2024 年"><option value="2024-06-1">2024 年 6 月 · 第 1 套</option><option value="2024-06-2">2024 年 6 月 · 第 2 套</option><option value="2024-12-1">2024 年 12 月 · 第 1 套</option><option value="2024-12-2">2024 年 12 月 · 第 2 套</option></optgroup><optgroup label="2023 年"><option value="2023-06-1">2023 年 6 月 · 第 1 套</option><option value="2023-06-2" selected>2023 年 6 月 · 第 2 套</option><option value="2023-12-1">2023 年 12 月 · 第 1 套</option><option value="2023-12-2">2023 年 12 月 · 第 2 套</option></optgroup><optgroup label="2022 年"><option value="2022-06-1">2022 年 6 月 · 第 1 套</option><option value="2022-06-2">2022 年 6 月 · 第 2 套</option><option value="2022-09-1">2022 年 9 月 · 第 1 套</option><option value="2022-09-2">2022 年 9 月 · 第 2 套</option><option value="2022-12-1">2022 年 12 月 · 第 1 套</option><option value="2022-12-2">2022 年 12 月 · 第 2 套</option></optgroup><optgroup label="2021 年"><option value="2021-06-1">2021 年 6 月 · 第 1 套</option><option value="2021-06-2">2021 年 6 月 · 第 2 套</option><option value="2021-12-1">2021 年 12 月 · 第 1 套</option><option value="2021-12-2">2021 年 12 月 · 第 2 套</option></optgroup><optgroup label="2020 年"><option value="2020-07">2020 年 7 月 · 四级</option><option value="2020-09-1">2020 年 9 月 · 第 1 套</option><option value="2020-09-2">2020 年 9 月 · 第 2 套</option><option value="2020-12-1">2020 年 12 月 · 第 1 套</option><option value="2020-12-2">2020 年 12 月 · 第 2 套</option></optgroup><optgroup label="2019 年"><option value="2019-06-1">2019 年 6 月 · 第 1 套</option><option value="2019-06-2">2019 年 6 月 · 第 2 套</option><option value="2019-12-1">2019 年 12 月 · 第 1 套</option><option value="2019-12-2">2019 年 12 月 · 第 2 套</option></optgroup><optgroup label="2018 年"><option value="2018-06-1">2018 年 6 月 · 第 1 套</option><option value="2018-06-2">2018 年 6 月 · 第 2 套</option><option value="2018-12-1">2018 年 12 月 · 第 1 套</option><option value="2018-12-2">2018 年 12 月 · 第 2 套</option></optgroup><optgroup label="2017 年"><option value="2017-06-1">2017 年 6 月 · 第 1 套</option><option value="2017-06-2">2017 年 6 月 · 第 2 套</option><option value="2017-12-1">2017 年 12 月 · 第 1 套</option><option value="2017-12-2">2017 年 12 月 · 第 2 套</option></optgroup></select><a class="back" href="../index.html"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>回到首页</span></a></div>
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <div class="player">
+    <div class="bar" id="bar">
+      <div class="track"></div>
+      <div class="segzone" id="segzone"></div>
+      <div class="fill" id="fill"></div>
+      <div class="knob" id="knob"></div>
+    </div>
+    <div class="times"><span id="tCur">00:00</span><span id="tDur">18:21</span></div>
+
+    <div class="ctrl">
+      <button class="btn" id="prev" title="上一句（←）">上一句</button>
+      <button class="btn primary" id="play" aria-label="播放"></button>
+      <button class="btn" id="next" title="下一句（→）">下一句</button>
+      <button class="btn" id="loop" title="单句循环">单句循环</button>
+      <div class="spacer"></div>
+      <div class="rates">
+        <span class="lab">倍速</span>
+        <button class="rate" data-r="0.75">0.75×</button>
+        <button class="rate on" data-r="1">1×</button>
+        <button class="rate" data-r="1.25">1.25×</button>
+        <button class="rate" data-r="1.5">1.5×</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="grid">
+    <section class="col-q">
+      <div class="col-head">
+        <h2>题目</h2>
+        <span class="m" id="qMeta"></span>
+        <span class="spacer"></span>
+        <button class="btn tiny" id="qZhToggle" title="显示 / 隐藏题干与选项的中文">隐藏题目译文</button>
+      </div>
+      <div class="qs" id="qs"></div>
+    </section>
+
+    <section class="col-s">
+      <div class="col-head">
+        <h2>听力原文</h2>
+        <a class="btn tiny examlink" id="toExamBtn" href="./exam.html" title="先去模拟听力">去模拟</a>
+        <span class="m" id="sCount"></span>
+        <span class="spacer"></span>
+        <button class="btn tiny" id="wToggle" title="显示 / 隐藏四级单词" aria-pressed="false">显示四级单词</button>
+        <button class="btn tiny" id="pToggle" title="显示 / 隐藏四级词组" aria-pressed="false">显示四级词组</button>
+        <button class="btn tiny" id="textToggle" title="显示 / 隐藏听力原文" aria-pressed="true">隐藏原文</button>
+        <button class="btn tiny" id="zhToggle2" title="显示 / 隐藏逐句中译" aria-pressed="true">隐藏译文</button>
+      </div>
+      <div id="sents"></div>
+      <div class="lock-box" id="lockBox" hidden>
+        <div class="lock-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div>
+        <h3>先完成本套模拟听力</h3>
+        <p>完整听完本套「模拟」里的听力音频后，才会解锁这里的听力原文、译文和精听播放。</p>
+        <a class="btn primary" href="./exam.html">去模拟听力</a>
+      </div>
+      <div class="text-off" id="textOff" hidden>原文已隐藏 · 点右上角“显示原文”查看</div>
+      <div class="pager">
+        <button class="btn" id="pPrev">← 上一段</button>
+        <button class="btn" id="pNext">下一段 →</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const D = {"id":"cet4-2023-06-2","title":"2023 年 6 月 · 第 2 套","short":"2023.06 第2套","duration":1426.59,"audio":"../audio/2023-06-2.mp3","passages":[{"no":1,"section":"Section A","label":"News Report 1","start":34.04,"end":131.86,"sents":[{"t":34.04,"e":42.87,"en":"Police have reported a man <b class=\"vhl-w\">being<\/b> bitten by a four <b class=\"vhl-w\">foot<\/b> snake when he <b class=\"vhl-w\">lifted<\/b> his Toilet seat on Sunday morning.","zh":"警方报告称，周日早晨，一名男子在抬起马桶座圈时，被一条长约四英尺的蛇咬伤。"},{"t":42.87,"e":50.67,"en":"The snake was not <b class=\"vhl-w\">poisonous<\/b> so the man did not have <b class=\"vhl-p\">to go<\/b><span class=\"phm\">（剩下的；外带的）<\/span> to the Hospital but his <b class=\"vhl-w\">arm<\/b> was medically <b class=\"vhl-w\">treated<\/b> at the <b class=\"vhl-w\">scene<\/b>.","zh":"这条蛇并不有毒，因此该男子无需前往医院，但他的手臂在现场接受了医疗处理。"},{"t":50.67,"e":60.42,"en":"The police officer <b class=\"vhl-w\">interviewed<\/b> told Old news <b class=\"vhl-w\">reporters<\/b>, the snake didn't <b class=\"vhl-w\">belong<\/b> to the man, and it was unclear how it got Into the <b class=\"vhl-w\">apartment<\/b>.","zh":"接受采访的警员告诉《Old News》的记者，这条蛇不属于该男子，且目前尚不清楚它是如何进入公寓的。"},{"t":60.42,"e":67.32,"en":"The snake was <b class=\"vhl-w\">eventually<\/b> <b class=\"vhl-w\">captured<\/b> by the local animal handlers and taken to an animal hospital <b class=\"vhl-w\">Afterward<\/b>.","zh":"这条蛇最终被当地的动物驯养人员捕获，并被送往动物医院。此后。"},{"t":67.32,"e":70.38,"en":"It was <b class=\"vhl-w\">being<\/b> <b class=\"vhl-w\">treated<\/b> for an <b class=\"vhl-w\">outer<\/b> <b class=\"vhl-w\">skin<\/b> <b class=\"vhl-w\">infection<\/b>.","zh":"该患者当时正在接受治疗，以治疗一处皮肤表面感染。"},{"t":70.38,"e":73.08,"en":"It was unclear who the <b class=\"vhl-w\">owner<\/b> was.","zh":"不清楚其所有者是谁。"},{"t":73.08,"e":78.98,"en":"The snake may be taken to a local zoo for care, if the <b class=\"vhl-w\">owner<\/b> does not come <b class=\"vhl-w\">forward<\/b>.","zh":"如果所有者未前来处理，可将这条蛇送往当地的动物园接受照料。"},{"t":78.98,"e":84.74,"en":"Over the years, other <b class=\"vhl-w\">creatures<\/b> like <b class=\"vhl-w\">frogs<\/b> and fish have <b class=\"vhl-w\">found<\/b> their way into toilets.","zh":"多年来，青蛙和鱼类等其他生物也进入了厕所。"},{"t":84.74,"e":90.1,"en":"But this was the first <b class=\"vhl-w\">instance<\/b> of a snake in <b class=\"vhl-w\">recent<\/b> years.","zh":"但这是近年来首次出现蛇的记录。"},{"t":94.66,"e":113.0,"en":"Question 1. What do we learn from the police report?","zh":"问题1：我们从警方报告中了解到什么？"},{"t":113.0,"e":131.86,"en":"Question 2. What does the report say was still unclear?","zh":"问题2：报告指出，哪些方面仍不明确？"}],"questions":[{"no":1,"en":"What do we learn from the police report?","zh":"我们能从这份警方报告中了解到什么？","opts":["A man was bitten by a snake.","A man was taken to a hospital.","A man kept a 4-<b class=\"vhl-w\">foot<\/b> snake as a pet.","A man fell off his toilet seat."],"ans":"A","oz":["一名男子被蛇咬伤。","一名男子被送往医院。","一名男子将一条长达4英尺的蛇当作宠物饲养。","一名男子从马桶座圈上掉了下来。"],"ex":"1.What do we learn from the police report? A)【精析】细节辨认题。新闻开头指出，警方报告称， 周日上午一名男子在提起马桶座圈时被一条4英 尺长的蛇咬伤。由于蛇没有毒，男子未去医院。因 此，答案为A)。 Questions 3 and 4 are based on the news report you have just heard. (3-1)Every week since last April,Andrea Belcher has been doing something slightly unusual and amusing when she takes out her trash. It all started off when a movie star shared a photo of herself putting her trash bins out in a ball gown. This inspired Andrea to get dressed up to take out the trash. She was too embarrassed to do it during the day.So one dark evening, she put on her black off-the-shoulder (3-2)The following weeks， she found other outfits in her dressing-up box, and dressed up as different characters and famous people,sharing her exploits on social media.Before long，people started offering up their own fancy dresses for her to wear. And before she knew it, she had done 20 weeks. (4)Expl","exd":""},{"no":2,"en":"What does the report say was still unclear?","zh":"报告指出，哪些方面仍不明确？","opts":["Where the snake had been taken.","Whether the snake was <b class=\"vhl-w\">infected<\/b>.","How the snake was <b class=\"vhl-w\">captured<\/b>.","Who owned the snake."],"ans":"D","oz":["蛇曾被带往的地方。","这条蛇是否受到感染。","这条蛇是如何被捕获的。","这条蛇归谁所有？"],"ex":"2. What does the report say was still unclear? D)【精析】细节辨认题。新闻中警方提到蛇并非男子 所有，尚不清楚它是如何进人公寓的，下文进一步 指出尚不清楚蛇的所有者是谁。因此，答案为D)。 答案详解 人并拍摄下来。由此可知，首句中不寻常和有趣的 事指的就是盛装倒垃圾。因此，答案为A)。","exd":""}]},{"no":2,"section":"Section A","label":"News Report 2","start":133.62,"end":251.4,"sents":[{"t":133.62,"e":142.4,"en":"Every week since last April, Andrea Belcher has been doing something <b class=\"vhl-w\">slightly<\/b> <b class=\"vhl-w\">unusual<\/b> And <b class=\"vhl-w\">amusing<\/b> when she takes out her <b class=\"vhl-w\">trash<\/b>.","zh":"自去年四月以来，安德里亚·贝尔彻每周在倒垃圾时都会做一件略显特别且颇为有趣的事。"},{"t":142.4,"e":149.8,"en":"It all started off when a movie star <b class=\"vhl-w\">shared<\/b> a photo of herself putting her <b class=\"vhl-w\">trash<\/b> <b class=\"vhl-w\">bins<\/b> Out in a <b class=\"vhl-w\">ball<\/b> <b class=\"vhl-w\">gown<\/b>.","zh":"这一切始于一位电影明星分享了一张照片：她在球形礼服中将自己的垃圾桶摆了出来。"},{"t":149.8,"e":154.0,"en":"This <b class=\"vhl-w\">inspired<\/b> Andrea to get <b class=\"vhl-w\">dressed<\/b> <b class=\"vhl-p\">up to take<\/b><span class=\"phm\">（直到；多达）<\/span> out the <b class=\"vhl-w\">trash<\/b>.","zh":"这一想法激励安德烈亚穿上盛装去倒垃圾。"},{"t":154.0,"e":163.6,"en":"She was too <b class=\"vhl-w\">embarrassed<\/b> to do it during the day, so one dark evening she put on her black Off the shoulder <b class=\"vhl-w\">gown<\/b> and put her <b class=\"vhl-w\">trash<\/b> <b class=\"vhl-w\">bin<\/b> out.","zh":"她觉得在白天做这件事太尴尬了，于是在一个昏暗的夜晚，她穿上了那件黑色的露肩长裙，把垃圾箱放在了外面。"},{"t":163.6,"e":169.24,"en":"Her daughter <b class=\"vhl-w\">filmed<\/b> it and the whole family laughed, but it seemed <b class=\"vhl-p\">to go<\/b><span class=\"phm\">（剩下的；外带的）<\/span> down <b class=\"vhl-w\">well<\/b>.","zh":"她的女儿录下了这一幕，全家人都笑了起来，而且看起来大家反响还不错。"},{"t":169.24,"e":179.56,"en":"The <b class=\"vhl-w\">following<\/b> weeks she <b class=\"vhl-w\">found<\/b> other outfits in her <b class=\"vhl-w\">dressing<\/b> up box and <b class=\"vhl-w\">dressed<\/b> up as Different <b class=\"vhl-w\">characters<\/b> and famous people, <b class=\"vhl-w\">sharing<\/b> her <b class=\"vhl-w\">exploits<\/b> on social <b class=\"vhl-w\">media<\/b>.","zh":"在接下来的几周里，她在装扮盒里找到了其他服装，装扮成不同的角色和名人，并在社交媒体上分享自己的装扮经历。"},{"t":179.56,"e":185.08,"en":"<b class=\"vhl-p\">Before long<\/b><span class=\"phm\">（不久以后；不久）<\/span>, people started <b class=\"vhl-w\">offering<\/b> up their own <b class=\"vhl-w\">fancy<\/b> <b class=\"vhl-w\">dresses<\/b> for her to <b class=\"vhl-w\">wear<\/b>.","zh":"没过多久，人们就开始把自己的华丽连衣裙拿出来让她穿。"},{"t":185.08,"e":189.64,"en":"And before she knew it, she had done 20 weeks.","zh":"而就在她还没意识到的时候，她已经坚持了20周。"},{"t":189.64,"e":198.64,"en":"<b class=\"vhl-w\">Finding<\/b> why she has kept up the videos, Andrea explained how nice it was to have a little Bit of fun and craziness that made people smile.","zh":"谈到自己为何一直持续拍摄这些视频时，安德烈娅解释说，能够稍微享受一番乐趣，体验一些疯狂的时刻，让人们露出笑容，这种感觉真的很美好。"},{"t":198.64,"e":206.44,"en":"Besides, it also helps to <b class=\"vhl-w\">remind<\/b> people in the <b class=\"vhl-w\">community<\/b> to put out their <b class=\"vhl-w\">trash<\/b> <b class=\"vhl-w\">bins<\/b> Each week.","zh":"此外，这还有助于提醒社区居民每周清理他们的垃圾桶。"},{"t":211.38,"e":231.62,"en":"Question 3 What has Andrea Belcher been doing since Last April?","zh":"问题3：安德烈亚·贝尔彻自去年四月以来一直在做什么？"},{"t":231.62,"e":251.4,"en":"Question 4. Why has Andrea Belcher kept up her videos?","zh":"问题4：安德里亚·贝尔彻为何一直持续制作视频？"}],"questions":[{"no":3,"en":"What has Andrea Belcher been doing since last April?","zh":"安德里亚·贝尔彻自去年四月以来一直在做什么？","opts":["Taking her <b class=\"vhl-w\">trash<\/b> out in <b class=\"vhl-w\">fancy<\/b> <b class=\"vhl-w\">dresses<\/b>.","<b class=\"vhl-w\">Amusing<\/b> herself by going to <b class=\"vhl-w\">ball<\/b> parties.","<b class=\"vhl-w\">Sharing<\/b> her photos with famous movie stars.","Postingher daughter's photos on social <b class=\"vhl-w\">media<\/b>."],"ans":"B","oz":["她穿着华丽的连衣裙出去倒垃圾。","她喜欢去球类聚会，以此自娱自乐。","她将自己的照片分享给知名电影明星。","在社交媒体上发布自己女儿的照片。"],"ex":"3. What has Andrea Belcher been doing since last April? A)【精析】细节推断题。新闻开头指出，自去年4月以 来，安德里亚·贝尔彻每周都会在倒垃圾时做一些 稍微不寻常和有趣的事情。接下来具体说明电影 明星穿舞会礼服倒垃圾的照片激发了她的灵感，于 是她晚上倒垃圾时会盛装打扮成不同的角色和名「分享的原因是为了逗人们开心，因此答案为B)。 Questions 5 to 7 are based on the news report you have just heard. (5)Nomoney but stillhungry?Noproblem！WelcometoFrank'srestaurantwhere customers are paying for meals and leaving receipts on a board.Anyone who ishungry and wants something to eat can take one,no questions asked and hand it to the staff for some food. (6)The ideafor the board of freemeals started after a donor came in with $100 for eachmember of its staff.After two staffersreturned to their share，therewasS700leftover accordingtoTarahMorris，the owner of the restaurant， so they decided to do something more by creating the board. 2023年6月四级考试真题第2套第2页 The board of free meals inside the restaurant shows a host of potential meals already ","exd":""},{"no":4,"en":"Why has Andrea Belcher kept up her videos?","zh":"安德里亚·贝尔彻为何一直持续发布视频？","opts":["To make herself popular.","To <b class=\"vhl-w\">amuse<\/b> people.","To please her daughter.","To record her <b class=\"vhl-w\">achievements<\/b>."],"ans":"C","oz":["为了让自己受欢迎。","为了娱乐人们。","为了讨好她的女儿。","以记录她的成就。"],"ex":"4.Why has Andrea Belcher kept up her videos? B)【精析】细节推断题。新闻最后安德里亚解释了她 为什么一直拍这些视频，她说能有一点乐趣和疯狂 让人们微笑是很美好的事情。由此可知，她拍视频 在两名员工退回他们的份额后，还剩下700美元， 所以他们决定通过设立告示板来做更多的事情。 由此可知，设立免费餐告示板源于捐献者对其员工 的捐赠。因此，答案为C)。","exd":""}]},{"no":3,"section":"Section A","label":"News Report 3","start":251.4,"end":462.94,"sents":[{"t":251.4,"e":255.49,"en":"No money, but still hungry?","zh":"没有钱，但仍然饥饿吗？"},{"t":255.49,"e":257.16,"en":"No problem.","zh":"没问题。"},{"t":257.16,"e":262.89,"en":"Welcome to <b class=\"vhl-w\">Frank<\/b>'s Restaurant, where customers are <b class=\"vhl-w\">paying<\/b> for meals and <b class=\"vhl-w\">leaving<\/b> <b class=\"vhl-w\">receipts<\/b> On a <b class=\"vhl-w\">board<\/b>.","zh":"欢迎光临弗兰克餐厅：在这里，顾客支付餐费后，会将收据留在餐牌上。"},{"t":262.89,"e":271.56,"en":"Anyone who is hungry and wants something to eat can take one, no questions Asked, and hand it to the <b class=\"vhl-w\">staff<\/b> for some food.","zh":"任何感到饥饿并想吃点东西的人都可以随便拿一个，无需询问，然后将其交给工作人员，以换取食物。"},{"t":271.56,"e":279.68,"en":"The idea for the <b class=\"vhl-w\">board<\/b> of free meals started after a <b class=\"vhl-w\">donor<\/b> came in with $100 for each member Of its <b class=\"vhl-w\">staff<\/b>.","zh":"免费餐食计划的构想源于一位捐赠者带来的捐款：他为该机构的每位员工各捐赠了100美元。"},{"t":279.68,"e":291.88,"en":"After two staffers <b class=\"vhl-w\">returned<\/b> their <b class=\"vhl-w\">share<\/b>, there was $700 left over, <b class=\"vhl-p\">according to<\/b><span class=\"phm\">（根据；按照）<\/span> Tara Morris, The <b class=\"vhl-w\">owner<\/b> of the restaurant, so they decided to do something more by creating the <b class=\"vhl-w\">board<\/b>.","zh":"据餐厅老板塔拉·莫里斯称，两名员工退还了各自的份额后，剩余了700美元，因此他们决定采取进一步行动，于是制作了这块牌匾。"},{"t":291.88,"e":301.42,"en":"The <b class=\"vhl-w\">board<\/b> of free meals inside the restaurant shows <b class=\"vhl-p\">a host of<\/b><span class=\"phm\">（许多；大量）<\/span> <b class=\"vhl-w\">potential<\/b> meals already paid For by customers, each <b class=\"vhl-w\">costing<\/b> about $10.","zh":"餐厅内的免费餐食展示板上列出了众多潜在餐点，这些餐点均已由顾客支付费用，每份价格约为10美元。"},{"t":301.42,"e":308.02,"en":"The <b class=\"vhl-w\">board<\/b> has messages of <b class=\"vhl-w\">kindness<\/b>, like, if you want more <b class=\"vhl-w\">kindness<\/b> in the world, put It here.","zh":"这块牌子上写着一些善意的信息，比如：“如果你想让这个世界变得更加友善，请把你的善意放在这里。”"},{"t":308.02,"e":315.42,"en":"The drive has been going on for two weeks, and Morris said just under 50 customers have Picked up a free meal.","zh":"这项活动已持续两周，莫里斯表示，已有略低于50名顾客领取了免费餐食。"},{"t":315.42,"e":319.46,"en":"There have been no reports of anyone taking advantage of the situation.","zh":"目前尚未有任何报道称有人利用这一情况谋取不正当利益。"},{"t":319.46,"e":323.78,"en":"In fact, there are a lot more people giving tickets than receiving.","zh":"事实上，赠送门票的人远多于接收门票的人。"},{"t":323.78,"e":329.14,"en":"It seems people want to help and are driven by helping others.","zh":"似乎人们都想提供帮助，并且这种意愿源于他们想要帮助他人的动机。"},{"t":333.94,"e":353.43,"en":"Question 5. What can people do at <b class=\"vhl-w\">Frank<\/b>'s Restaurant?","zh":"问题5：人们可以在弗兰克餐厅做些什么？"},{"t":353.43,"e":375.14,"en":"Question 6. What does the <b class=\"vhl-w\">owner<\/b> of the restaurant say about the idea for the <b class=\"vhl-w\">board<\/b> of free meals?","zh":"问题6：餐厅老板如何看待设立免费餐食服务板块这一想法？"},{"t":375.14,"e":396.82,"en":"Question 7. What has happened at <b class=\"vhl-w\">Frank<\/b>'s Restaurant since the <b class=\"vhl-w\">board<\/b> of free meals was created?","zh":"问题7：自免费餐食计划设立以来，弗兰克餐厅发生了什么变化？"},{"t":427.58,"e":427.94,"en":"One.","zh":"一个."},{"t":427.94,"e":432.39,"en":"Welcome to our program Friends and <b class=\"vhl-w\">Relationships<\/b>.","zh":"欢迎参加我们的节目《朋友与人际关系》。"},{"t":432.39,"e":438.39,"en":"Our guest today is <b class=\"vhl-w\">psychologist<\/b> Steve Pinker From McGill University.","zh":"我们今天的嘉宾是麦吉尔大学的心理学家史蒂夫·平克。"},{"t":438.39,"e":440.23,"en":"Glad to be here Jane.","zh":"很高兴能来到这里，简。"},{"t":440.23,"e":441.01,"en":"Hi Steve.","zh":"你好，史蒂夫。"},{"t":441.01,"e":445.13,"en":"Our question today is why friends <b class=\"vhl-w\">Suddenly<\/b> <b class=\"vhl-w\">disappear<\/b>?","zh":"我们今天想探讨的问题是：为什么朋友会突然消失？"},{"t":445.13,"e":450.5,"en":"They may <b class=\"vhl-w\">block<\/b> us on their social <b class=\"vhl-w\">media<\/b> <b class=\"vhl-w\">accounts<\/b> and stop <b class=\"vhl-w\">responding<\/b> to our Emails.","zh":"他们可能会在自己的社交媒体账号上屏蔽我们，并停止回复我们的电子邮件。"},{"t":450.5,"e":453.12,"en":"They <b class=\"vhl-w\">simply<\/b> <b class=\"vhl-w\">vanish<\/b> without a <b class=\"vhl-w\">trace<\/b>.","zh":"它们会干脆地消失得无影无踪。"},{"t":453.12,"e":458.75,"en":"The answer may <b class=\"vhl-p\">lie in childhood<\/b><span class=\"phm\">（在于……）<\/span>, the way the person And <b class=\"vhl-w\">related<\/b> to their mum and dad.","zh":"答案或许藏在童年时期——即这个人与父母相处的方式之中。"},{"t":458.75,"e":460.94,"en":"It's <b class=\"vhl-w\">related<\/b> to their <b class=\"vhl-w\">attachment<\/b> <b class=\"vhl-w\">styles<\/b>.","zh":"这与他们的依恋风格有关。"},{"t":460.94,"e":462.94,"en":"<b class=\"vhl-w\">Attachment<\/b> <b class=\"vhl-w\">styles<\/b>?","zh":"依恋风格？"}],"questions":[{"no":5,"en":"What can people do at Frank's Restaurant?","zh":"人们可以在弗兰克餐厅做些什么？","opts":["Eat <b class=\"vhl-p\">as much as<\/b><span class=\"phm\">（和……一样多；达到……程度）<\/span> they want for $ 10.","Have a <b class=\"vhl-w\">chance<\/b> of winning a $ 100 prize.","Have a meal even if they have no money.","Get a free meal after answering some questions."],"ans":"C","oz":["他们想吃多少都可以，只需10美元。","有机会赢得100美元的奖品。","即使他们没有钱，也要让他们吃上一顿饭。","回答几个问题后，即可免费享用一顿餐食。"],"ex":"5.What can people do at Frank's restaurant? C)【精析】细节推断题。新闻开头提出，当顾客遇到没 有钱却还饿的问题时欢迎光临弗兰克餐厅，这里的 顾客正在付餐费，并在黑板上留下收据。任何饿了 想吃东西的人都可以拿一个，不用过问，然后把它 交给工作人员就能换取食物。由此可知，在弗兰克 餐厅即使没有钱也能吃顿饭。因此，答案为C)。","exd":""},{"no":6,"en":"What does the owner of the restaurant say about the idea for the board of free meals?","zh":"这家餐厅的老板如何看待设立免费餐食委员会这一提议？","opts":["It was brought up by two staffers.","It helped to popularize her restaurant.","It <b class=\"vhl-w\">originated<\/b> from a <b class=\"vhl-w\">donation<\/b> to her <b class=\"vhl-w\">staff<\/b>.","It was suggested by some of her customers."],"ans":"C","oz":["这一话题是由两名工作人员提出的。","这有助于提升她这家餐厅的知名度。","它源于对她员工的一笔捐赠。","这是她的部分客户提出的建议。"],"ex":"6.What does the owner of the restaurant say about the idea for the board of free meals? C)【精析】细节辨认题。新闻中提到据餐厅老板 塔拉·莫里斯说，设立免费餐告示板的想法是在一 位捐赠者为店里每位员工提供100美元后开始的， SectionB Questions 8 to 11 are based on the conversation you have just heard. W:Welcome to our program,Friends and Relationships. (8)Our guest today is psychologist Steve Pinker from McGill University. M: Glad to be here, Jane. W:Hi, Steve.(9-1)Our question today is why friends suddenly disappear.They may block us on their social M: The answer may lie in childhood, the way the person related to their mom and dad. It's related to their attachment styles. W:Attachment styles? M:Yeah.There are two different attachment styles: an anxious attachment style and an avoidant attachment style.(10)When there is a relationship breakdown with their parents,children with an anxious attachment style scream and cry to get their parents to come back","exd":""},{"no":7,"en":"What has happened at Frank's Restaurant since the board of free meals was created?","zh":"自免费餐食计划委员会成立以来，弗兰克餐厅发生了什么变化？","opts":["Fifty customers have offered <b class=\"vhl-w\">donations<\/b>.","More people have been giving than taking.","Many people have <b class=\"vhl-p\">come to<\/b><span class=\"phm\">（共计；恢复知觉；达到）<\/span> eat at the restaurant.","Most staffers have received messages of <b class=\"vhl-w\">kindness<\/b>."],"ans":"B","oz":["共有五十位客户提供了捐赠。","给予的人比接受的人更多。","许多人都来到了这家餐厅用餐。","大多数工作人员都收到了善意的留言。"],"ex":"7.What has happened at Frank's restaurant since the board of free meals was created? B)【精析】细节推断题。新闻最后提到，免费餐告示板 行动已经进行了两周，但是只有不到50名顾客免 费用餐。目前还没有发现任何人利用这种情况占 便宜。事实上，送收据的人比拿收据的人多得多， 人们都乐于帮助别人。由此可知，给予的人比索取 的人多。因此，答案为B)。 理学家史蒂夫·平克。由此可知，答案为A)。","exd":""}]},{"no":4,"section":"Section B","label":"Conversation 1","start":462.94,"end":634.02,"sents":[{"t":462.94,"e":469.94,"en":"<b class=\"vhl-w\">Yeah<\/b>, there are two different <b class=\"vhl-w\">attachment<\/b> <b class=\"vhl-w\">styles<\/b>, an <b class=\"vhl-w\">anxious<\/b> <b class=\"vhl-w\">attachment<\/b> <b class=\"vhl-w\">style<\/b> and an avoidant <b class=\"vhl-w\">attachment<\/b> <b class=\"vhl-w\">style<\/b>.","zh":"是的，依恋风格有两种不同的类型：焦虑型依恋风格和回避型依恋风格。"},{"t":469.94,"e":477.94,"en":"When there is a <b class=\"vhl-w\">relationship<\/b> <b class=\"vhl-w\">breakdown<\/b> with their <b class=\"vhl-w\">parents<\/b>, Children with an <b class=\"vhl-w\">anxious<\/b> <b class=\"vhl-w\">attachment<\/b> <b class=\"vhl-w\">style<\/b> <b class=\"vhl-w\">scream<\/b> and <b class=\"vhl-w\">cry<\/b> to get their <b class=\"vhl-w\">parents<\/b> to come back.","zh":"当孩子与父母的关系出现破裂时，具有焦虑型依恋风格的孩子会尖叫、哭泣，以期父母能回到他们身边。"},{"t":477.94,"e":483.94,"en":"But other children <b class=\"vhl-w\">simply<\/b> <b class=\"vhl-p\">shut down<\/b><span class=\"phm\">（停工；关闭）<\/span> and try to <b class=\"vhl-p\">deal with<\/b><span class=\"phm\">（对付；处理）<\/span> their <b class=\"vhl-w\">emotions<\/b> by <b class=\"vhl-w\">ignoring<\/b> the situation.","zh":"但其他孩子则会简单地陷入情绪低落的状态，并试图通过忽视这一情境来应对自己的情绪。"},{"t":483.94,"e":488.62,"en":"Situation, and these <b class=\"vhl-w\">attachment<\/b> <b class=\"vhl-w\">styles<\/b> carry on into <b class=\"vhl-w\">adulthood<\/b>.","zh":"这些依恋风格会持续到成年期。"},{"t":488.62,"e":491.82,"en":"Does <b class=\"vhl-w\">avoidance<\/b> <b class=\"vhl-w\">reduce<\/b> their <b class=\"vhl-w\">stress<\/b> levels?","zh":"回避是否能降低他们的压力水平？"},{"t":491.82,"e":492.34,"en":"Not really.","zh":"并不是真的。"},{"t":492.34,"e":497.98,"en":"Their <b class=\"vhl-w\">stress<\/b> levels are <b class=\"vhl-w\">actually<\/b> the same as those <b class=\"vhl-w\">experienced<\/b> by the children Who <b class=\"vhl-w\">yell<\/b> and <b class=\"vhl-w\">scream<\/b>.","zh":"他们的压力水平实际上与那些大喊大叫的孩子所经历的水平相同。"},{"t":497.98,"e":501.18,"en":"And I <b class=\"vhl-w\">assume<\/b> both might be termed insecure.","zh":"而且我假设，这两种情况都可能被称为不安全的。"},{"t":501.18,"e":501.89,"en":"<b class=\"vhl-w\">Exactly<\/b>.","zh":"没错。"},{"t":501.89,"e":505.06,"en":"And it's a very insecure <b class=\"vhl-w\">attachment<\/b>.","zh":"而且，这是一种非常不安全的依恋类型。"},{"t":505.06,"e":511.94,"en":"How does an insecure <b class=\"vhl-w\">attachment<\/b> <b class=\"vhl-w\">affect<\/b> <b class=\"vhl-w\">relationships<\/b> between friends, co-workers, and <b class=\"vhl-w\">romantic<\/b> <b class=\"vhl-w\">Relationships<\/b>?","zh":"不安全型依恋如何影响朋友之间、同事之间以及恋爱关系中的互动？"},{"t":511.94,"e":513.96,"en":"It's the same as <b class=\"vhl-w\">conflicts<\/b>.","zh":"这与冲突的情况相同。"},{"t":513.96,"e":520.19,"en":"So if you have a <b class=\"vhl-w\">disagreement<\/b> with a <b class=\"vhl-w\">securely<\/b> <b class=\"vhl-w\">attached<\/b> person, They're not going to <b class=\"vhl-w\">panic<\/b>.","zh":"因此，如果您与一个安全型依恋的人存在分歧，他们不会惊慌失措。"},{"t":520.19,"e":527.35,"en":"They're able to hear what the other person is <b class=\"vhl-w\">saying<\/b> and <b class=\"vhl-w\">Express<\/b> their own feelings and thoughts <b class=\"vhl-w\">effectively<\/b>.","zh":"他们能够听清对方在说什么，并能有效地表达自己的感受和想法。"},{"t":527.35,"e":530.68,"en":"However, an insecurely <b class=\"vhl-w\">attached<\/b> person won't.","zh":"然而，依恋不安全的人不会这样做。"},{"t":530.68,"e":536.21,"en":"They might either <b class=\"vhl-w\">attack<\/b> you, get <b class=\"vhl-w\">defensive<\/b> or just <b class=\"vhl-w\">disappear<\/b> from your life.","zh":"他们可能会攻击你，也可能变得防御性很强，或者干脆从你的生活中消失。"},{"t":536.21,"e":542.84,"en":"To them, A difference, no <b class=\"vhl-w\">matter<\/b> how small in your eyes, <b class=\"vhl-w\">signals<\/b> the end of the <b class=\"vhl-w\">relationship<\/b>.","zh":"对他们来说，无论在你看来多么微小的差异，都意味着这段关系的终结。"},{"t":542.84,"e":546.88,"en":"That explains why they <b class=\"vhl-w\">suddenly<\/b> <b class=\"vhl-w\">disappear<\/b>.","zh":"这解释了它们为何会突然消失。"},{"t":551.42,"e":570.03,"en":"Question 8. What do we learn about the man?","zh":"问题8：我们从中了解到关于这个男人的什么信息？"},{"t":570.03,"e":589.47,"en":"Question 9. What are the <b class=\"vhl-w\">speakers<\/b> <b class=\"vhl-w\">mainly<\/b> talking about?","zh":"问题9：发言者主要在谈论什么？"},{"t":589.47,"e":613.32,"en":"Question 10. How do children with an <b class=\"vhl-w\">anxious<\/b> <b class=\"vhl-w\">attachment<\/b> <b class=\"vhl-w\">style<\/b> <b class=\"vhl-p\">react to<\/b><span class=\"phm\">（反应；起反应）<\/span> a <b class=\"vhl-w\">breakdown<\/b> in their <b class=\"vhl-w\">relationship<\/b> With <b class=\"vhl-w\">parents<\/b>?","zh":"问题10：具有焦虑型依恋风格的儿童，在其与父母的关系出现破裂时会如何反应？"},{"t":613.32,"e":634.02,"en":"Question 11. What does the man say about insecurely <b class=\"vhl-w\">attached<\/b> people?","zh":"问题11：这名男子是如何描述依恋不安全的人的？"}],"questions":[{"no":8,"en":"What do we learn about the man?","zh":"我们从这个男人身上了解到什么？","opts":["He is a <b class=\"vhl-w\">psychologist<\/b>.","He is a famous writer.","He is a <b class=\"vhl-w\">host<\/b> for a TV program.","He is a <b class=\"vhl-w\">primary<\/b> school teacher."],"ans":"D","oz":["他是一名心理学家。","他是一位著名的作家。","他是一名电视节目的主持人。","他是一名小学教师。"],"ex":"8.What do we learn about the man? A)【精析】细节辨认题。对话一开始，女士便介绍了男 【 2023年6月四级考试真题第2套第3页 节目的话题是讨论为什么朋友会突然消失。男士 下文回答道这可能和依恋风格有关，并展开了讨 论。在对话的最后，女士提到这也解释了为什么朋 友会突然消失。由此可知，两人就为什么朋友会突 然消失这一话题展开讨论，因此答案为D)。","exd":""},{"no":9,"en":"What are the speakers mainly talking about?","zh":"演讲者主要在谈论什么？","opts":["Why social <b class=\"vhl-w\">media<\/b> <b class=\"vhl-w\">accounts<\/b> <b class=\"vhl-w\">vanish<\/b> without a <b class=\"vhl-w\">trace<\/b>.","Why <b class=\"vhl-w\">parents<\/b> raise their children in different ways.","Why people <b class=\"vhl-p\">fail to respond<\/b><span class=\"phm\">（未能；不能）<\/span> to emails <b class=\"vhl-w\">promptly<\/b>.","Why friends break off <b class=\"vhl-w\">contact<\/b> <b class=\"vhl-p\">all of a sudden<\/b><span class=\"phm\">（突然）<\/span>."],"ans":"C","oz":["为什么社交媒体账号会无迹可寻地消失。","为什么父母会以不同的方式养育孩子。","人们为何未能及时回复电子邮件。","为什么朋友会突然断绝联系？"],"ex":"9.Whatare the speakers mainly talking about？ 有两种不同的依恋类型：焦虑型依恋和回避型依恋。 当与父母的关系破裂时，焦虑型依恋的孩子们会以尖 叫和哭泣的方式让父母回来。因此，答案为C)。","exd":""},{"no":10,"en":"How do children with an anxious attachment style react to a breakdown in their relationship with parents?","zh":"具有焦虑型依恋风格的儿童，在其与父母的关系出现破裂时，会如何反应？","opts":["They <b class=\"vhl-w\">simply<\/b> shut themselves down.","They avoid showing their <b class=\"vhl-w\">emotions<\/b>.","They <b class=\"vhl-w\">scream<\/b> to get their <b class=\"vhl-w\">parents<\/b> back.","They <b class=\"vhl-p\">attempt to ignore<\/b><span class=\"phm\">（试图做某事；试图）<\/span> the whole situation."],"ans":"C","oz":["他们干脆就自行关闭了。","他们避免表现出自己的情感。","他们大声呼喊，渴望让父母回来。","他们试图忽视整个情况。"],"ex":"10.How do children with an anxious attachment style react to a breakdown in their relationship with parents? C）【精析】细节辨认题。男士提到，儿童与父母的关系 Questions 12 to 15 are based on the conversation you have just heard, M: I hear you're going to Japan soon. W:Yes, that‘s right. M: Could I ask you a favor? W: Sure. What is it? M:Iwas wondering if you could getme some jeans while you're there.Ill pay you back,of course. W: A pair of jeans? Okay. I don’t see why not. But what's wrong with jeans here? M:Well, (12)I just love good jeans and Japan happens to make the best in the world.My friend brought me a pair from there five years ago, and they still look new. W:Really? I had no idea Japan made jeans. (13)I would have thought America made the best jeans because it's a typical American garment. M:Yeah,I thought so too.But it turns out Japan still has some very old mills with the traditional weaving tools u","exd":""},{"no":11,"en":"What does the man say about insecurely attached people?","zh":"这个男人是如何评价依恋不安全的人的？","opts":["They may <b class=\"vhl-p\">regard any difference as<\/b><span class=\"phm\">（当作；认作）<\/span> the end of a <b class=\"vhl-w\">relationship<\/b>.","They are on better terms with friends and <b class=\"vhl-w\">romantic<\/b> <b class=\"vhl-w\">partners<\/b>.","They try to <b class=\"vhl-w\">express<\/b> their feelings and thoughts <b class=\"vhl-w\">effectively<\/b>.","They <b class=\"vhl-p\">attach more value to<\/b><span class=\"phm\">（把……附在/系在……上）<\/span> their <b class=\"vhl-w\">relationships<\/b> with others."],"ans":"A","oz":["他们可能会将任何分歧视为关系终结的信号。","他们与朋友及恋爱伴侣的关系更为融洽。","他们努力有效地表达自己的情感和想法。","他们更加重视自己与他人的关系。"],"ex":"11.What does the man say about insecurely attached people? A）【精析】细节辨认题。对话中男士提到，缺乏安全感 的人要么攻击你来保护自己，要么就会从你的生活中 消失。对他们来说，无论在你眼里看起来多小的变 化，都预示着这段关系的结束。因此，答案为A)。 jeans? B）【精析】细节辨认题。男士认为日本生产的牛仔裤 使用的面料质量更好，染料也是天然的。由此可 知，答案为B)。","exd":""}]},{"no":5,"section":"Section B","label":"Conversation 2","start":635.02,"end":861.29,"sents":[{"t":635.02,"e":637.42,"en":"I hear you're going to Japan soon.","zh":"我听说你很快就要去日本了。"},{"t":637.42,"e":639.02,"en":"Yes, that's <b class=\"vhl-w\">right<\/b>.","zh":"是的，没错。"},{"t":639.02,"e":640.38,"en":"Could I ask you a favour?","zh":"我能请你帮个忙吗？"},{"t":640.38,"e":641.82,"en":"Sure, what is it?","zh":"当然，是什么呢？"},{"t":641.82,"e":645.38,"en":"I was wondering if you could get me some <b class=\"vhl-w\">jeans<\/b> while you're there.","zh":"我在想，你在那儿的时候能不能帮我买几条牛仔裤。"},{"t":645.38,"e":647.18,"en":"I'll <b class=\"vhl-w\">pay<\/b> you back, of course.","zh":"我当然会还你的钱。"},{"t":647.18,"e":648.7,"en":"A pair of <b class=\"vhl-w\">jeans<\/b>?","zh":"一条牛仔裤？"},{"t":648.7,"e":649.7,"en":"Okay.","zh":"认可."},{"t":649.7,"e":651.38,"en":"Don't see why not.","zh":"我不明白为什么不行。"},{"t":651.38,"e":653.54,"en":"But what's <b class=\"vhl-w\">wrong<\/b> with <b class=\"vhl-w\">jeans<\/b> here?","zh":"但在这里，牛仔裤有什么问题呢？"},{"t":653.54,"e":659.28,"en":"<b class=\"vhl-w\">Well<\/b>, I just love good <b class=\"vhl-w\">jeans<\/b> and Japan happens to make the best in the world.","zh":"好吧，我真的很喜欢优质的牛仔裤，而日本恰好生产着世界上最好的牛仔裤。"},{"t":659.28,"e":664.54,"en":"My friend brought me a pair from there five years ago and they still look new.","zh":"五年前，我的朋友从那里给我买了一对，到现在它们看起来仍然像新的一样。"},{"t":664.54,"e":665.54,"en":"Really?","zh":"真的吗？"},{"t":665.54,"e":668.1,"en":"I had no idea Japan made <b class=\"vhl-w\">jeans<\/b>.","zh":"我完全不知道日本也生产牛仔裤。"},{"t":668.1,"e":673.3,"en":"I would have thought America made the best <b class=\"vhl-w\">jeans<\/b> because it's a <b class=\"vhl-w\">typical<\/b> American <b class=\"vhl-w\">garment<\/b>.","zh":"我原本会认为美国制造的牛仔裤是最好的，因为这种服装很典型地体现了美国特色。"},{"t":673.3,"e":676.04,"en":"<b class=\"vhl-w\">Yeah<\/b>, I thought so too.","zh":"是的，我也是这么想的。"},{"t":676.04,"e":684.2,"en":"But it turns out Japan still has some very old <b class=\"vhl-w\">mills<\/b> with the <b class=\"vhl-w\">traditional<\/b> <b class=\"vhl-w\">weaving<\/b> tools Used to make <b class=\"vhl-w\">jeans<\/b> the <b class=\"vhl-w\">original<\/b> way.","zh":"然而事实证明，日本仍有一些非常古老的工厂，配备了传统的织造工具，这些工具曾用于按照最初的工艺制作牛仔裤。"},{"t":684.2,"e":689.76,"en":"It's a slower <b class=\"vhl-w\">process<\/b> of making <b class=\"vhl-w\">clothing<\/b>, but the end <b class=\"vhl-w\">result<\/b> is surely <b class=\"vhl-w\">superior<\/b>.","zh":"制作服装的过程虽然较慢，但最终成品无疑更出色。"},{"t":689.76,"e":695.68,"en":"Also, the <b class=\"vhl-w\">fabric<\/b> they use is of a higher <b class=\"vhl-w\">quality<\/b> and the <b class=\"vhl-w\">dyes<\/b> are natural.","zh":"此外，他们所使用的面料质量更高，且所用染料均为天然染料。"},{"t":695.68,"e":701.32,"en":"They have a <b class=\"vhl-w\">denser<\/b> <b class=\"vhl-w\">weave<\/b> and are more <b class=\"vhl-w\">durable<\/b> than any other <b class=\"vhl-w\">jeans<\/b> in the world.","zh":"它们的织纹更密，比世界上任何其他牛仔裤都更耐穿。"},{"t":701.32,"e":702.72,"en":"That <b class=\"vhl-w\">sounds<\/b> cool.","zh":"听起来很酷。"},{"t":702.72,"e":705.32,"en":"What size do you want and how much are they?","zh":"您想买哪种尺寸的，价格是多少？"},{"t":705.32,"e":710.32,"en":"I have a 34 <b class=\"vhl-w\">waist<\/b> and size 30 or 32 in <b class=\"vhl-w\">length<\/b>.","zh":"我的腰围是34，长度尺寸为30或32。"},{"t":711.04,"e":712.28,"en":"Either is <b class=\"vhl-w\">fine<\/b>.","zh":"两者都可以。"},{"t":712.28,"e":718.52,"en":"They should be around $500, But make double certain they are made in Japan.","zh":"它们的价格应该在500美元左右，但务必确认它们是在日本制造的。"},{"t":718.52,"e":720.24,"en":"$500?","zh":"500 美元？"},{"t":720.24,"e":722.18,"en":"Boy, that's expensive.","zh":"天哪，这也太贵了。"},{"t":722.18,"e":726.36,"en":"Do you <b class=\"vhl-w\">typically<\/b> spend that much On a pair of <b class=\"vhl-w\">casual<\/b> trousers?","zh":"你通常会在一条休闲裤上花那么多钱吗？"},{"t":726.36,"e":731.24,"en":"They are a little pricey, yes, but they are very special.","zh":"确实，它们的价格稍高一些，但非常特别。"},{"t":731.24,"e":736.72,"en":"<b class=\"vhl-p\">Bear in mind<\/b><span class=\"phm\">（记住；牢记在心）<\/span> they will last me several years And they are very <b class=\"vhl-w\">fashionable<\/b> too.","zh":"请记住，这些物品能陪伴我好几年，而且也非常时尚。"},{"t":736.72,"e":738.48,"en":"I think they're <b class=\"vhl-w\">totally<\/b> <b class=\"vhl-w\">worth<\/b> it.","zh":"我觉得它们绝对值得购买。"},{"t":742.98,"e":744.8,"en":"You have just heard.","zh":"您刚刚听到了。"},{"t":744.8,"e":765.5,"en":"Question 12. What makes the man choose to buy <b class=\"vhl-w\">jeans<\/b> Made in Japan?","zh":"问题12：是什么促使这位男士选择购买“日本制造”的牛仔裤？"},{"t":765.5,"e":785.84,"en":"Question 13. Why is the woman <b class=\"vhl-w\">puzzled<\/b> By the man's <b class=\"vhl-w\">request<\/b>?","zh":"问题13：为什么这位女性对这名男子的请求感到困惑？"},{"t":785.84,"e":807.75,"en":"Question 14. What does the man say About the <b class=\"vhl-w\">dyes<\/b> of Japanese <b class=\"vhl-w\">jeans<\/b>?","zh":"问题14：这名男子对日本牛仔裤的染色方式有何说法？"},{"t":807.75,"e":830.19,"en":"Question 15. What does the man say about Japanese <b class=\"vhl-w\">genes<\/b> At the end of the conversation?","zh":"问题15：在对话的结尾处，这位男士是如何谈论日本基因的？"},{"t":850.65,"e":854.41,"en":"<b class=\"vhl-w\">Marked<\/b> A, B, C, and D.","zh":"标记为A、B、C和D。"}],"questions":[{"no":12,"en":"What makes the man choose to buy jeans made in Japan?","zh":"是什么促使这位男士选择购买在日本制造的牛仔裤？","opts":["Their price.","Their color.","Their <b class=\"vhl-w\">quality<\/b>.","Their <b class=\"vhl-w\">design<\/b>."],"ans":"C","oz":["他们的价格。","它们的颜色。","它们的质量。","他们的设计。"],"ex":"12. What makes the man choose to buy jeans made in14. What does the man say about the dyes of Japanese Japan? C）【精析】细节辨认题。男士得知女士要去日本，请 女士帮忙买条牛仔裤，并解释说，他喜欢好的牛仔 裤，而日本恰好是世界上做得最好的。因此，答案 为C)“它们的质量”。","exd":""},{"no":13,"en":"Why is the woman puzzled by the man's request?","zh":"为什么这位女性会对男性的请求感到困惑？","opts":["<b class=\"vhl-w\">Jeans<\/b> are a <b class=\"vhl-w\">typical<\/b> American <b class=\"vhl-w\">garment<\/b>.","America makes the best-known <b class=\"vhl-w\">brands<\/b> of <b class=\"vhl-w\">jeans<\/b>.","America has the best <b class=\"vhl-w\">weaving<\/b> tools in the world.","<b class=\"vhl-w\">Jeans<\/b> are <b class=\"vhl-w\">available<\/b> in a greater <b class=\"vhl-w\">variety<\/b> in America."],"ans":"A","oz":["牛仔裤是典型的美国服饰。","美国拥有最知名的牛仔裤品牌。","美国拥有世界上最好的织造工具。","在美国，牛仔裤的款式选择更为丰富。"],"ex":"13. Why is the woman puzzled by the man’s request? A）【精析】细节辨认题。对话中女士表示她不知道日 本生产牛仔裤。她本来以为美国制造的牛仔裤是 最好的，因为它是典型的美国服装。由此可知，答 案为A)。 SectionC Questions 16 to 18 are based on the passage you have just heard. (16)Every time Iwalk out of a superhero movie,I feel the same way. Iexperience a sense of longing， realizing that there should be more in life.The desire for adventure is a human one.Superhero films capture this desire perfectly. (17)The plot of each superhero film has become relatively predictable:the world is in peril， the world needs a hero, the hero is in peril, the hero resolves the peril, the hero saves the world. Each film has an 2023年6月四级考试真题第2套第4页 attractive lead， several expensive explosions,a few jokes to lighten the mood, and numerous punches that land unrealistically well. Even though we basically know what will happen, we keep coming back for more. 18)The elites of our society","exd":""},{"no":14,"en":"What does the man say about the dyes of Japanese jeans?","zh":"这个男人是如何评价日本牛仔裤的染色工艺的？","opts":["They are <b class=\"vhl-w\">artificial<\/b>.","They are natural.","They are <b class=\"vhl-w\">unique<\/b>.","They are special."],"ans":"","oz":["它们是人造的。","它们是天然的。","它们独一无二。","它们很特别。"],"ex":"","exd":""},{"no":15,"en":"What does the man say about Japanese genes at the end of the conversation?","zh":"这名男子在对话结尾处是如何谈论日本基因的？","opts":["They are for <b class=\"vhl-w\">casual<\/b> <b class=\"vhl-w\">wearing<\/b>.","They are popular with boys.","They are <b class=\"vhl-p\">much too<\/b><span class=\"phm\">（实在太……；太……）<\/span> pricey.","They are <b class=\"vhl-w\">worth<\/b> the price."],"ans":"D","oz":["它们适合日常休闲穿着。","它们很受男孩欢迎。","它们的价格实在太贵了。","它们物有所值。"],"ex":"15. What does the man say about Japanese jeans at the end of the conversation? D）【精析】细节辨认题。对话最后女士提到用500美 元买一条牛仔裤太贵了，男土承认日本生产的牛仔 裤价格高，但考虑到耐穿时尚，这个价格是值得的。 因此，答案为D)。 雄电影的情节都变得相对可预测：世界处于危险 之中，世界需要一位英雄，英雄危在且夕，英雄化解 了危险，英雄拯救了世界。因此，答案为D)。","exd":""}]},{"no":6,"section":"Section C","label":"Passage 1","start":862.89,"end":1037.76,"sents":[{"t":862.89,"e":867.31,"en":"Every time I walk out of a superhero movie, I feel the same way.","zh":"每次我走出超级英雄电影的影院时，都会有同样的感受。"},{"t":867.31,"e":872.81,"en":"I experience a <b class=\"vhl-w\">sense<\/b> of <b class=\"vhl-w\">longing<\/b>, Realizing that there should be more in life.","zh":"我感到一种渴望之情，意识到生活中本应有更多美好的事物。"},{"t":872.81,"e":875.65,"en":"The <b class=\"vhl-w\">desire<\/b> for <b class=\"vhl-w\">adventure<\/b> is a human one.","zh":"对冒险的渴望是人类共有的特质。"},{"t":875.65,"e":879.57,"en":"Superhero <b class=\"vhl-w\">films<\/b> <b class=\"vhl-w\">capture<\/b> this <b class=\"vhl-w\">desire<\/b> <b class=\"vhl-w\">perfectly<\/b>.","zh":"超级英雄电影完美地捕捉了这种渴望。"},{"t":879.57,"e":883.69,"en":"The <b class=\"vhl-w\">plot<\/b> of each superhero <b class=\"vhl-w\">film<\/b> has become <b class=\"vhl-w\">relatively<\/b> <b class=\"vhl-w\">predictable<\/b>.","zh":"每一部超级英雄电影的剧情都已变得相对可预测。"},{"t":883.69,"e":885.67,"en":"The world is in <b class=\"vhl-w\">peril<\/b>.","zh":"世界正处于危险之中。"},{"t":885.67,"e":887.33,"en":"The world needs a hero.","zh":"世界需要一位英雄。"},{"t":887.33,"e":889.01,"en":"The hero is in <b class=\"vhl-w\">peril<\/b>.","zh":"英雄身处险境。"},{"t":889.01,"e":891.13,"en":"The hero <b class=\"vhl-w\">resolves<\/b> the <b class=\"vhl-w\">peril<\/b>.","zh":"英雄化解了这场险境。"},{"t":891.13,"e":893.37,"en":"The hero saves the world.","zh":"英雄拯救了世界。"},{"t":893.37,"e":896.05,"en":"Each <b class=\"vhl-w\">film<\/b> has an <b class=\"vhl-w\">attractive<\/b> <b class=\"vhl-w\">lead<\/b>.","zh":"每部电影都有一位引人注目的主演。"},{"t":896.05,"e":905.29,"en":"Several expensive <b class=\"vhl-w\">explosions<\/b>, a few jokes <b class=\"vhl-w\">delight<\/b> <b class=\"vhl-p\">in the mood<\/b><span class=\"phm\">（有兴致；想（做某事））<\/span>, and <b class=\"vhl-w\">numerous<\/b> <b class=\"vhl-w\">punches<\/b> that land Unrealistically <b class=\"vhl-w\">well<\/b>.","zh":"几场代价高昂的爆炸场面、若干个令人会心一笑的笑话，以及大量出拳——这些出拳的命中效果都夸张得近乎不真实。"},{"t":905.29,"e":910.53,"en":"Even though we <b class=\"vhl-w\">basically<\/b> know what will happen, we keep coming back for more.","zh":"尽管我们基本上已经知道会发生什么，我们仍一次又一次地回来寻求更多。"},{"t":910.53,"e":914.37,"en":"The <b class=\"vhl-w\">elites<\/b> of our society have <b class=\"vhl-w\">rejected<\/b> superhero <b class=\"vhl-w\">films<\/b>.","zh":"我们社会的精英阶层拒绝接受超级英雄电影。"},{"t":914.37,"e":918.17,"en":"They say the <b class=\"vhl-w\">films<\/b> <b class=\"vhl-w\">lack<\/b> any <b class=\"vhl-w\">form<\/b> of artistry.","zh":"他们说这些电影缺乏任何形式的艺术性。"},{"t":918.17,"e":925.77,"en":"These movies are criticised as <b class=\"vhl-w\">being<\/b> too simple, but they give the fans what they want, <b class=\"vhl-w\">entertainment<\/b>.","zh":"这些电影常被批评说过于简单，但它们确实提供了粉丝们想要的东西——娱乐。"},{"t":925.77,"e":932.45,"en":"No <b class=\"vhl-w\">matter<\/b> the <b class=\"vhl-w\">form<\/b> in which they <b class=\"vhl-w\">reveal<\/b> themselves, hero stories will always be <b class=\"vhl-w\">present<\/b> in life.","zh":"无论英雄故事以何种形式呈现，它们始终会存在于生活中。"},{"t":932.45,"e":937.97,"en":"It's not just about <b class=\"vhl-w\">being<\/b> <b class=\"vhl-w\">entertained<\/b>, but also <b class=\"vhl-w\">being<\/b> <b class=\"vhl-w\">inspired<\/b>.","zh":"这不仅仅是为了获得娱乐，更是为了获得启发。"},{"t":937.97,"e":944.69,"en":"One <b class=\"vhl-w\">author<\/b> has mentioned that women <b class=\"vhl-w\">desire<\/b> to <b class=\"vhl-w\">play<\/b> an irreplaceable role in a great <b class=\"vhl-w\">adventure<\/b>.","zh":"一位作者曾提到，女性渴望在一场伟大的冒险中扮演不可替代的角色。"},{"t":944.69,"e":949.65,"en":"Most young women want to be a part of something <b class=\"vhl-w\">grand<\/b>, something important.","zh":"大多数年轻女性都希望成为某种宏伟事业或重要事业的一部分。"},{"t":949.65,"e":953.93,"en":"It seems clear that this <b class=\"vhl-w\">principle<\/b> <b class=\"vhl-w\">applies<\/b> to men as <b class=\"vhl-w\">well<\/b>.","zh":"显然，这一原则似乎也适用于男性。"},{"t":953.93,"e":960.97,"en":"So next time you see your favourite superhero <b class=\"vhl-w\">film<\/b>, be <b class=\"vhl-w\">entertained<\/b>, but also be <b class=\"vhl-w\">inspired<\/b>.","zh":"所以，下次当你观看自己最喜爱的超级英雄电影时，不仅要享受观影的乐趣，也要从中获得启发。"},{"t":960.97,"e":967.17,"en":"That small <b class=\"vhl-w\">longing<\/b> you feel <b class=\"vhl-w\">motivates<\/b> you to <b class=\"vhl-p\">make a difference<\/b><span class=\"phm\">（有影响；扭转乾坤）<\/span>.","zh":"你心中那份微小的渴望，会激励你去创造改变。"},{"t":972.33,"e":994.09,"en":"Question 16. How does the <b class=\"vhl-w\">speaker<\/b> feel every time he walks out of a superhero movie?","zh":"问题16：每当这位演讲者走出一部超级英雄电影时，他会有怎样的感受？"},{"t":994.09,"e":1015.68,"en":"Question 17. What does the passage say about the <b class=\"vhl-w\">plot<\/b> of all superhero movies?","zh":"问题17：这段文字如何描述所有超级英雄电影的剧情？"},{"t":1015.68,"e":1037.76,"en":"In 2018, what do the <b class=\"vhl-w\">elites<\/b> of American society think of superhero movies?","zh":"2018年，美国社会的精英阶层如何看待超级英雄电影？"}],"questions":[{"no":16,"en":"How does the speaker feel every time he walks out of a superhero movie?","zh":"每当这位演讲者走出一部超级英雄电影时，他都会有什么样的感受？","opts":["He <b class=\"vhl-w\">desires<\/b> more in life.","He wants to see it again.","He feels as <b class=\"vhl-w\">inspired<\/b> as other <b class=\"vhl-w\">audience<\/b> members.","He <b class=\"vhl-w\">longs<\/b> to become a superstar himself."],"ans":"A","oz":["他渴望在生活中获得更多。","他想再看一遍。","他和其他观众成员一样，都感到深受鼓舞。","他渴望自己也能成为超级明星。"],"ex":"16. How does the speaker feel every time he walks out of a superhero movie? A）【精析】细节辨认题。短文开头提到，每次“我”看 完一部超级英雄电影，都有同样的感受：“我”体会 到一种渴望，意识到生活中应该有更多。由此可 知，答案为A)。","exd":""},{"no":17,"en":"What does the passage say about the plot of all superhero movies?","zh":"这段文字如何描述所有超级英雄电影的情节？","opts":["It is <b class=\"vhl-w\">rather<\/b> unrealistic.","It is <b class=\"vhl-w\">extremely<\/b> <b class=\"vhl-w\">artistic<\/b>.","It is <b class=\"vhl-w\">somewhat<\/b> <b class=\"vhl-w\">complicated<\/b>.","It is <b class=\"vhl-w\">relatively<\/b> <b class=\"vhl-w\">predictable<\/b>."],"ans":"D","oz":["这相当不切实际。","它极具艺术性。","这在某种程度上相当复杂。","它的变化相对可预测。"],"ex":"17. What does the passage say about the plot of all superhero movies? D）【精析】细节辨认题。短文中提到，每一部超级英 Questions 19 to 21 are based on the passage you have just heard. Telling stories is one of the most powerful means leaders have to influence, teach and inspire. (19-1)Storytelling forges connections among people.Whenit comes to our countries，our communities，and our families,we understand instinctively that the stories we hold in common are an important part of the ties that bind. leaders tell,help solidify relationships in a way that factual statements don't. (19-2)Good stories do more than create a sense of connection.They build familiarity and trust.(20)They allow the listener to enter the story，making themmore open to learning.Good stories can contain multiple meanings， so they're surprisingly economical in conveying complex ideas in graspable ways. And stories are more engaging than the rec","exd":""},{"no":18,"en":"What do the elites of American society think of superhero movies?","zh":"美国社会的精英阶层如何看待超级英雄电影？","opts":["They are <b class=\"vhl-w\">biased<\/b> against women.","They are <b class=\"vhl-w\">basically<\/b> <b class=\"vhl-w\">misleading<\/b>.","They are full of shootings.","They are too simple."],"ans":"D","oz":["他们对女性持有偏见。","它们基本上具有误导性。","那里枪击事件频发。","它们太简单了。"],"ex":"18.What do the elites of American society think of superhero movies? D）【精析】事实细节题。短文中提到，美国社会的精 英们已经拒绝看超级英雄电影，他们说这些电影 缺乏任何形式的艺术性，这些电影被批评过于简 单。因此，答案为D)。 B）【精析】细节辨认题。短文中提到，好的故事允许 听众进入到故事中去，使他们更愿意学习。因此， 答案为B)。","exd":""}]},{"no":7,"section":"Section C","label":"Passage 2","start":1039.56,"end":1214.98,"sents":[{"t":1039.56,"e":1047.72,"en":"<b class=\"vhl-w\">Telling<\/b> stories is one of the most <b class=\"vhl-w\">powerful<\/b> <b class=\"vhl-w\">means<\/b> leaders have to influence, teach, and <b class=\"vhl-w\">Inspire<\/b>.","zh":"讲故事是领导者影响他人、传授知识并激励他人的最有力手段之一。"},{"t":1047.72,"e":1051.12,"en":"Storytelling <b class=\"vhl-w\">forges<\/b> <b class=\"vhl-w\">connections<\/b> among people.","zh":"讲故事能够增进人与人之间的联系。"},{"t":1051.12,"e":1064.04,"en":"<b class=\"vhl-p\">When it comes to<\/b><span class=\"phm\">（涉及；当提到）<\/span> our countries, our <b class=\"vhl-w\">communities<\/b>, and our families, we understand <b class=\"vhl-w\">instinctively<\/b> That the stories we hold in common are an important part of the ties that <b class=\"vhl-w\">bind<\/b>.","zh":"谈到我们的国家、我们的社区和我们的家庭，我们本能地明白：我们共同拥有的那些故事，是维系彼此纽带的重要组成部分。"},{"t":1064.04,"e":1078.8,"en":"This <b class=\"vhl-w\">understanding<\/b> also holds true in the business world, wherein <b class=\"vhl-w\">organizations<\/b>' stories And the stories its leaders tell help <b class=\"vhl-w\">solidify<\/b> <b class=\"vhl-w\">relationships<\/b> <b class=\"vhl-p\">in a way<\/b><span class=\"phm\">（在某种程度上）<\/span> that <b class=\"vhl-w\">factual<\/b> <b class=\"vhl-w\">statements<\/b> Don't.","zh":"这种认识在商业世界中也同样适用：组织自身的叙事及其领导者所讲述的故事，有助于以事实性陈述无法做到的方式巩固人际关系。"},{"t":1078.8,"e":1082.6,"en":"Good stories do more than create a <b class=\"vhl-w\">sense<\/b> of <b class=\"vhl-w\">connection<\/b>.","zh":"好的故事不仅能营造一种联结感，还能带来更多影响。"},{"t":1082.6,"e":1085.64,"en":"They build <b class=\"vhl-w\">familiarity<\/b> and trust.","zh":"它们能够增进熟悉感并建立信任。"},{"t":1085.64,"e":1090.88,"en":"They <b class=\"vhl-w\">allow<\/b> the <b class=\"vhl-w\">listener<\/b> to enter the story, making them more open to <b class=\"vhl-w\">learning<\/b>.","zh":"它们能让听众融入故事之中，从而更愿意去学习。"},{"t":1090.88,"e":1100.4,"en":"Good stories can <b class=\"vhl-w\">contain<\/b> <b class=\"vhl-w\">multiple<\/b> meanings, so they're surprisingly <b class=\"vhl-w\">economical<\/b> in <b class=\"vhl-w\">conveying<\/b> <b class=\"vhl-w\">Complex<\/b> ideas in graspable ways.","zh":"好的故事可以蕴含多重含义，因此在以易于理解的方式传达复杂思想时，其表达方式出人意料地精炼。"},{"t":1100.4,"e":1107.94,"en":"And stories are more <b class=\"vhl-w\">engaging<\/b> than the recital of <b class=\"vhl-w\">data<\/b> points or a discussion of <b class=\"vhl-w\">abstract<\/b> Ideas.","zh":"而且，故事比单纯列举数据点或讨论抽象理念更能吸引读者。"},{"t":1107.94,"e":1115.02,"en":"Stories about <b class=\"vhl-w\">professional<\/b> mistakes and what leaders <b class=\"vhl-w\">learned<\/b> from them are another great <b class=\"vhl-w\">Avenue<\/b> for <b class=\"vhl-w\">learning<\/b>.","zh":"关于职业失误以及领导者从中汲取的教训的故事，也是另一种极佳的学习途径。"},{"t":1115.02,"e":1122.58,"en":"Most people <b class=\"vhl-p\">identify so closely with stories<\/b><span class=\"phm\">（认同）<\/span>, they can imagine how they would have <b class=\"vhl-w\">acted<\/b> In similar <b class=\"vhl-w\">circumstances<\/b>.","zh":"大多数人与这些故事有着如此紧密的共鸣，以至于他们能够想象自己在类似情境下会如何行事。"},{"t":1122.58,"e":1127.38,"en":"They are able to <b class=\"vhl-p\">work through situations<\/b><span class=\"phm\">（处理；解决）<\/span> <b class=\"vhl-p\">in a way<\/b><span class=\"phm\">（在某种程度上）<\/span> that's <b class=\"vhl-w\">risk<\/b>-free.","zh":"他们能够以一种无风险的方式应对各种情境。"},{"t":1127.38,"e":1130.06,"en":"There are <b class=\"vhl-w\">extra<\/b> <b class=\"vhl-w\">benefits<\/b> for leaders.","zh":"领导者还能获得额外益处。"},{"t":1130.06,"e":1135.06,"en":"With a simple, personal story, they can <b class=\"vhl-w\">convey<\/b> <b class=\"vhl-w\">fundamental<\/b> <b class=\"vhl-w\">values<\/b>.","zh":"通过一个简单而个人化的故事，他们能够传达基本价值观。"},{"t":1135.06,"e":1142.94,"en":"They can offer <b class=\"vhl-w\">insight<\/b> into the <b class=\"vhl-w\">evolution<\/b> of their own experience and knowledge, <b class=\"vhl-w\">presenting<\/b> Themselves as more approachable.","zh":"他们能够深入阐述自身经历与知识的演变过程，从而展现自己更加平易近人的一面。"},{"t":1142.94,"e":1148.58,"en":"And then they are more <b class=\"vhl-w\">likely<\/b> to <b class=\"vhl-p\">inspire others to want<\/b><span class=\"phm\">（激励某人做某事；鼓励某人做）<\/span> to know more.","zh":"这样一来，他们更有可能激励他人想要进一步了解相关信息。"},{"t":1153.78,"e":1173.59,"en":"Question 19. What does the passage say about storytelling?","zh":"问题19：这段文字如何阐述讲故事这一话题？"},{"t":1173.59,"e":1194.34,"en":"Question 20. What can good stories do to <b class=\"vhl-w\">listeners<\/b> <b class=\"vhl-p\">according to<\/b><span class=\"phm\">（根据；按照）<\/span> the passage?","zh":"问题20：根据文章内容，好的故事能对听众产生什么影响？"},{"t":1194.34,"e":1214.98,"en":"Question 21. What can leaders do with a simple personal story?","zh":"问题21：领导者可以通过一个简单的个人故事做些什么？"}],"questions":[{"no":19,"en":"What does the passage say about storytelling?","zh":"这段文字是如何阐述讲故事的？","opts":["It can <b class=\"vhl-w\">highlight<\/b> <b class=\"vhl-w\">leadership<\/b>.","It can help connect people.","It is a <b class=\"vhl-w\">means<\/b> to <b class=\"vhl-w\">inspire<\/b> <b class=\"vhl-w\">creative<\/b> <b class=\"vhl-w\">thinking<\/b>.","It is an intuitive way to <b class=\"vhl-w\">solidify<\/b> friendship."],"ans":"B","oz":["它可以凸显领导力。","它可以帮助人们建立联系。","这是一种激发创造性思维的手段。","这是一种直观的方式来巩固友谊。"],"ex":"19.What does the passage say about storytelling? B）【精析】细节辨认题。短文开头提到，讲故事能建 立人与人之间的联系。下文又提到，好的故事不仅 能创造联系感，还能建立熟悉感和信任感。因此， 答案为B)。","exd":""},{"no":20,"en":"What can good stories do to listeners according to the passage?","zh":"根据这篇文章，好的故事能对听众产生怎样的影响？","opts":["<b class=\"vhl-w\">Allow<\/b> them to <b class=\"vhl-w\">recite<\/b> <b class=\"vhl-w\">data<\/b> points.","Make them more open to <b class=\"vhl-w\">learning<\/b>.","<b class=\"vhl-w\">Enable<\/b> them to remember the <b class=\"vhl-w\">main<\/b> idea.","<b class=\"vhl-w\">Stimulate<\/b> them to <b class=\"vhl-p\">engage in discussions<\/b><span class=\"phm\">（从事；参加）<\/span>."],"ans":"C","oz":["让他们背诵数据点。","让他们更加开放地接受学习。","帮助他们记住主旨。","鼓励他们参与讨论。"],"ex":"20. What can good stories do to listeners according to 说还有额外的好处，通过一个简单的个人故事，他 the passage? 们可以传达基本的价值观。因此，答案为C)。 Questions 22 to 25 are based on the passage you have just heard, (22)The U.S. was founded by successive waves of immigrants,and immigrants are still contributing to America todaystatistics prove it. 2023年6月四级考试真题第2套第5页","exd":""},{"no":21,"en":"What can leaders do with a simple personal story?","zh":"领导者可以通过一个简单的个人故事做些什么？","opts":["<b class=\"vhl-w\">Inspire<\/b> <b class=\"vhl-w\">listeners<\/b>'<b class=\"vhl-w\">imagination<\/b>.","<b class=\"vhl-w\">Enrich<\/b> their own experience.","<b class=\"vhl-w\">Convey<\/b> <b class=\"vhl-w\">fundamental<\/b> <b class=\"vhl-w\">values<\/b>.","Explain <b class=\"vhl-w\">insightful<\/b> ideas."],"ans":"C","oz":["激发听众的想象力。","丰富他们自身的经历。","传递核心价值观。","阐述富有洞察力的观点。"],"ex":"21. What can leaders do with a simple personal story? C）【精析】细节推断题。短文末尾提到，对领导者来 说还有额外的好处，通过一个简单的个人故事，他 们可以传达基本的价值观。因此，答案为C)。 答案详解 the U.S., in terms of financial strength? C）【精析】细节辨认题。短文中提到，衡量财务实力 的另一个关键指标是债务水平。移民在这方面也 做得更好。移民较少将信贷用于购买汽车、住房或 创业。这导致债务水平明显低于土生土长的美国 人。因此，答案为C)。","exd":""}]},{"no":8,"section":"Section C","label":"Passage 3","start":1216.5,"end":1426.59,"sents":[{"t":1216.5,"e":1224.5,"en":"The US was <b class=\"vhl-w\">founded<\/b> by <b class=\"vhl-w\">successive<\/b> <b class=\"vhl-w\">waves<\/b> of <b class=\"vhl-w\">immigrants<\/b>, and <b class=\"vhl-w\">immigrants<\/b> are still <b class=\"vhl-w\">contributing<\/b> To America today.","zh":"美国是由一波又一波的移民相继建立起来的，而移民至今仍在为美国作出贡献。"},{"t":1224.5,"e":1226.26,"en":"<b class=\"vhl-w\">Statistics<\/b> <b class=\"vhl-w\">prove<\/b> it.","zh":"统计数据证明了这一点。"},{"t":1226.26,"e":1232.5,"en":"On two key <b class=\"vhl-w\">measures<\/b> of <b class=\"vhl-w\">financial<\/b> <b class=\"vhl-w\">performance<\/b>, <b class=\"vhl-w\">immigrants<\/b> outperform <b class=\"vhl-w\">Native<\/b>-born Americans.","zh":"在两项关键的财务绩效指标上，移民的表现优于在美国本土出生的美国人。"},{"t":1232.5,"e":1236.32,"en":"First, they're more <b class=\"vhl-w\">likely<\/b> to be <b class=\"vhl-w\">entrepreneurs<\/b>.","zh":"首先，他们更有可能成为企业家。"},{"t":1236.32,"e":1246.02,"en":"From 1996 to 2016, the <b class=\"vhl-w\">pace<\/b> at which <b class=\"vhl-w\">immigrants<\/b> started businesses was double that of US-born <b class=\"vhl-w\">Individuals<\/b>.","zh":"从1996年到2016年，移民创办企业的速度是美国本土出生人士的两倍。"},{"t":1246.02,"e":1251.42,"en":"<b class=\"vhl-w\">Immigrants<\/b> aren't just becoming <b class=\"vhl-w\">entrepreneurs<\/b> more <b class=\"vhl-w\">frequently<\/b>, they're often succeeding.","zh":"移民不仅成为企业家的频率越来越高，而且他们往往还能取得成功。"},{"t":1251.42,"e":1260.0,"en":"Over 40% of <b class=\"vhl-w\">Fortune<\/b> 500 <b class=\"vhl-w\">companies<\/b> had a <b class=\"vhl-w\">founder<\/b> who was either an <b class=\"vhl-w\">immigrant<\/b> or the child of One.","zh":"《财富》500强企业中，超过40%的创始人要么是移民，要么是移民的子女。"},{"t":1260.0,"e":1264.62,"en":"Another key <b class=\"vhl-w\">measure<\/b> of <b class=\"vhl-w\">financial<\/b> <b class=\"vhl-w\">strength<\/b> is <b class=\"vhl-w\">debt<\/b> level.","zh":"衡量财务实力的另一项关键指标是债务水平。"},{"t":1264.62,"e":1268.14,"en":"<b class=\"vhl-w\">Immigrants<\/b> do better in this area too.","zh":"移民在这一领域的情况也更好。"},{"t":1268.14,"e":1274.3,"en":"<b class=\"vhl-w\">Immigrants<\/b> use <b class=\"vhl-w\">credit<\/b> less often for <b class=\"vhl-w\">purchasing<\/b> cars, homes or starting businesses.","zh":"移民在购买汽车、住房或创办企业时，较少使用信贷。"},{"t":1274.3,"e":1279.58,"en":"This <b class=\"vhl-w\">results<\/b> in <b class=\"vhl-w\">significantly<\/b> <b class=\"vhl-w\">lower<\/b> levels of <b class=\"vhl-w\">debt<\/b> than <b class=\"vhl-w\">native<\/b>-born Americans.","zh":"这导致其债务水平显著低于在美国本土出生的美国人。"},{"t":1279.58,"e":1288.7,"en":"For example, 34% of Americans born in Latin America report no <b class=\"vhl-w\">credit<\/b> card or <b class=\"vhl-w\">installment<\/b> <b class=\"vhl-w\">Loan<\/b> <b class=\"vhl-w\">debt<\/b>.","zh":"例如，出生于拉丁美洲的美国人中有34%表示自己没有信用卡债务或分期贷款债务。"},{"t":1288.7,"e":1294.34,"en":"This can be <b class=\"vhl-w\">compared<\/b> to just 19% of the general population.","zh":"这一比例可与普通人群中的仅19%相比较。"},{"t":1294.34,"e":1296.88,"en":"Why are <b class=\"vhl-w\">immigrants<\/b> doing so <b class=\"vhl-w\">well<\/b>?","zh":"为什么移民们表现得如此出色？"},{"t":1296.88,"e":1303.82,"en":"The <b class=\"vhl-w\">values<\/b> and habits they bring from their own <b class=\"vhl-w\">homelands<\/b> help explain some of the success.","zh":"他们从各自故乡带来的价值观和习惯，有助于解释其部分成功之处。"},{"t":1303.82,"e":1307.61,"en":"<b class=\"vhl-w\">Credit<\/b> <b class=\"vhl-w\">tends<\/b> to be higher in developing countries.","zh":"发展中国家的信贷水平往往较高。"},{"t":1307.61,"e":1311.32,"en":"That <b class=\"vhl-w\">means<\/b> more people must become <b class=\"vhl-w\">entrepreneurs<\/b>.","zh":"这意味着必须有更多的人成为企业家。"},{"t":1311.32,"e":1314.86,"en":"<b class=\"vhl-w\">Credit<\/b> is also <b class=\"vhl-w\">scarcer<\/b> in most developing countries.","zh":"在大多数发展中国家，信贷也更为稀缺。"},{"t":1314.86,"e":1319.78,"en":"This <b class=\"vhl-w\">means<\/b> <b class=\"vhl-w\">individuals<\/b> must save More in order to achieve their <b class=\"vhl-w\">goals<\/b>.","zh":"这意味着个人必须增加储蓄，才能实现自己的目标。"},{"t":1319.78,"e":1324.3,"en":"Or they borrow money from friends and family <b class=\"vhl-p\">rather Than<\/b><span class=\"phm\">（不是；而不是）<\/span> a bank.","zh":"或者，他们从朋友和家人那里借钱，而不是从银行借款。"},{"t":1324.3,"e":1347.14,"en":"That <b class=\"vhl-w\">means<\/b> less <b class=\"vhl-w\">debt<\/b> and <b class=\"vhl-w\">potentially<\/b> better <b class=\"vhl-w\">credit<\/b> <b class=\"vhl-w\">outcomes<\/b> when they reach the The passage say <b class=\"vhl-w\">statistics<\/b> <b class=\"vhl-w\">prove<\/b>?","zh":"这意味着债务会减少，并且他们在达到某个阶段时，信用状况 potentially 会更好——这段文字提到，统计数据证明了这一点吗？"},{"t":1347.14,"e":1370.41,"en":"Question 23, what do we learn about <b class=\"vhl-w\">immigrants<\/b> in the US <b class=\"vhl-w\">compared<\/b> with <b class=\"vhl-w\">native<\/b>-born Americans?","zh":"问题23：与在美国出生的美国人相比，我们能从其中了解到关于美国移民的哪些信息？"},{"t":1370.41,"e":1402.22,"en":"Question 24, what does the passage say about <b class=\"vhl-w\">immigrants<\/b> In the US <b class=\"vhl-p\">in terms of financial strength<\/b><span class=\"phm\">（用……来表示；从……的角度）<\/span>.","zh":"问题24：文中如何描述在美国的移民在财务实力方面的状况？"},{"t":1402.22,"e":1423.56,"en":"Question 25. What do <b class=\"vhl-w\">immigrants<\/b> do To achieve their <b class=\"vhl-w\">goals<\/b> in the US?","zh":"问题25：移民如何在美国实现他们的目标？"}],"questions":[{"no":22,"en":"What does the passage say statistics prove?","zh":"这段文字提到，统计数据证明了什么？","opts":["<b class=\"vhl-w\">Immigrants<\/b> outnumber U.S.-born Americans.","<b class=\"vhl-w\">Immigrants<\/b> have been <b class=\"vhl-w\">contributing<\/b> to the U.S.","Another <b class=\"vhl-w\">wave<\/b> of <b class=\"vhl-w\">immigrants<\/b> is <b class=\"vhl-w\">hitting<\/b> the U.S.","The number of <b class=\"vhl-w\">immigrants<\/b> to the U.S. is <b class=\"vhl-w\">declining<\/b>."],"ans":"B","oz":["移民人数已超过在美国出生的美国人人数。","移民一直在为美国作出贡献。","又一波移民正涌入美国。","移居美国的移民人数正在下降。"],"ex":"22. What does the passage say statistics prove? B）【精析】事实细节题。短文开头提到，美国是由一 波接一波的移民建立起来的，统计数据证明，移民 至今仍在为美国做出贡献。因此，答案为B)。","exd":""},{"no":23,"en":"What do we learn about immigrants in the US compared with native-born Americans?","zh":"与在美国出生的美国人相比，我们能从哪些方面了解美国的移民？","opts":["More of them expect their children to <b class=\"vhl-p\">succeed in business<\/b><span class=\"phm\">（在……方面成功）<\/span>.","They have fewer <b class=\"vhl-w\">chances<\/b> to be <b class=\"vhl-w\">hired<\/b> by U.S. <b class=\"vhl-w\">companies<\/b>.","They have <b class=\"vhl-w\">founded<\/b> most <b class=\"vhl-w\">Fortune<\/b> 500 <b class=\"vhl-w\">companies<\/b>.","More of them are successful business people."],"ans":"D","oz":["其中更多的人希望自己的孩子能在商界取得成功。","他们被美国公司录用的机会较少。","他们创立了大多数《财富》500强企业。","其中更多人是成功的商人。"],"ex":"23. What do we learn about immigrants in the U.S., compared with native-born Americans? D）【精析】细节推断题。短文中提到，在衡量财务表 现的两个关键指标上，移民的表现优于土生土长的 美国人。首先，他们更有可能成为企业家，从1996 年到2016年，移民创业的速度是美国出生的人的 两倍。除了频繁成为企业家，他们往往是成功的。 因此，答案为D)。","exd":""},{"no":24,"en":"What does the passage say about immigrants in the US in terms of financial strength?","zh":"这段文字是如何描述美国移民的财务状况的？","opts":["They have higher <b class=\"vhl-w\">installment<\/b> <b class=\"vhl-w\">loan<\/b> <b class=\"vhl-w\">debt<\/b> than <b class=\"vhl-w\">native<\/b>-born Americans.","Nineteen <b class=\"vhl-w\">percent<\/b> of them borrow money from friends and family.","Their level of <b class=\"vhl-w\">debt<\/b> is <b class=\"vhl-w\">lower<\/b> than that of <b class=\"vhl-w\">native<\/b>-born Americans.","Thirty-four <b class=\"vhl-w\">percent<\/b> of them use <b class=\"vhl-p\">credit for<\/b><span class=\"phm\">（因……而获得称赞）<\/span> their daily <b class=\"vhl-w\">purchases<\/b>."],"ans":"A","oz":["他们的分期贷款债务高于在美国出生的美国人。","其中19%的人向朋友和家人借钱。","他们的债务水平低于在美国本土出生的美国人。","其中34%的人在日常购物时使用信用卡付款。"],"ex":"24. What does the passage say about immigrants in 和习惯。因此，答案为A)。 PartⅡ ReadingComprehension SectionA watchinginMorocco\"（《摩洛哥一个值得关注的太阳能项目》)的文章。 【结构框图】 -第1、2段简单介绍摩洛哥即将建成的太阳能发电站的位置及发电量。 第3、4段介绍摩洛哥能源的现状、未来的能源目标，以及建设新太阳能发电 本文主要讲述摩洛哥 ！站的意义。 建设的太阳能发电站。 -1第5、6段说明中东和北非地区建设太阳能发电站的潜力。 【词性分析】 名词：B)ancestor祖宗，祖先；E)initial名字的首字母；L)pioneer先锋，先驱；M）potential潜力；可能性 动词：D）depend依靠；F)insist坚决要求；H）located把.……安置在；J）operating（使）运转，（使）工作；","exd":""},{"no":25,"en":"What do immigrants do to achieve their goals in the US?","zh":"移民在美国为实现自己的目标会采取什么行动？","opts":["For the past four <b class=\"vhl-w\">decades<\/b>, the <b class=\"vhl-w\">leader<\/b> of <b class=\"vhl-w\">Formula<\/b> One car racing, one of the biggest <b class=\"vhl-w\">annual<\/b> sporting","A <b class=\"vhl-w\">skilled<\/b> backroom <b class=\"vhl-w\">operator<\/b> who speaks without a <b class=\"vhl-w\">filter<\/b>,Ecclestone said often that in his <b class=\"vhl-w\">opinion<\/b>, the","Yet now the <b class=\"vhl-w\">dictator<\/b> is gone.After an American <b class=\"vhl-w\">company<\/b>，<b class=\"vhl-w\">Liberty<\/b> <b class=\"vhl-w\">Media<\/b>, <b class=\"vhl-w\">acquired<\/b> the <b class=\"vhl-w\">Formula<\/b> One","Among the <b class=\"vhl-w\">goals<\/b>, Carey said in an <b class=\"vhl-w\">interview<\/b> on Tuesday,is one that just about every <b class=\"vhl-w\">global<\/b> sport seems"],"ans":"A","oz":["在过去四十年里，一级方程式赛车赛事的领头者——这项规模最大的年度体育赛事之一——","埃克尔斯顿是一位技艺娴熟的后台操作员，说话时从不掩饰自己的观点；他经常表示，在他看来，","然而，如今这位独裁者已不复存在。在美国公司Liberty Media收购一级方程式赛车之后——","凯里在周二的一次采访中表示，这些目标之一似乎是几乎所有全球性体育运动都似乎在追求的某个目标。"],"ex":"25.What do immigrants do to achieve their goals in the U.S.? A）【精析】细节推断题。短文最后解释了移民做得这 么好的原因，他们从自己的祖国带来的价值观和习 惯有助于解释这些成功。也就是说，移民为了在美 国实现自己的目标，他们保留了自己传统的价值观 和习惯。因此，答案为A)。 正在通过建设世界上最大的太阳能发电站之一来应 对日益增长的能源需求，因此太阳能发电站对实现这 一目标至关重要，所以本空应填人含有“重要的”意义 的形容词，由此确定答案为C)crucial。备选的其他 形容词均没有此含义，因此排除。 31.【考点】名词辨析题。 L）【语法判断】空格前有不定冠词a和形容词big，后 面是介词词组，因此本空应填人名词。 【语义判断】空格所在句的意思是：这使摩洛哥成 为阿拉伯地区和非洲大陆太阳能领域的一个重要 。下一句提到，这也可能是一个先例，该","exd":""}]}]};
+
+const A = new Audio();
+A.src = D.audio;
+A.preload = 'metadata';
+
+const $ = s => document.querySelector(s);
+const pad = n => String(Math.floor(n)).padStart(2,'0');
+const tmm = s => Math.floor(s/60) + ':' + pad(s%60);
+
+/* 全局句表 */
+const ALL = [];
+D.passages.forEach((p, pi) => p.sents.forEach((s, si) => ALL.push({pi, si, t:s.t, e:s.e})));
+
+let curSeg = 1;
+let cur = 0;
+let loopOne = false;
+let rate = 1;
+let showZh = true;
+
+/* ---------- 模拟听完后才解锁精听原文 ---------- */
+const SETKEY = D.id.replace(/^cet4-/, '');
+const EXAM_DONE_KEY = 'cet4_exam_done_' + SETKEY;
+const ADMIN_UNLOCK_KEY = 'cet4_admin_unlocked';
+function examDone(){ try { return localStorage.getItem(EXAM_DONE_KEY) === '1' || localStorage.getItem(ADMIN_UNLOCK_KEY) === '1'; } catch(e){ return false; } }
+let unlocked = examDone();
+function applyLock(){
+  unlocked = examDone();
+  document.body.classList.toggle('locked', !unlocked);
+  const lk = document.getElementById('lockBox');
+  if (lk) lk.hidden = unlocked;
+  const sc = document.getElementById('sCount');
+  if (sc && !unlocked) sc.textContent = '完成模拟后解锁';
+  ['play','prev','next','loop'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = !unlocked; });
+  document.querySelectorAll('.rate').forEach(b => { b.disabled = !unlocked; });
+  if (!unlocked) { try { A.pause(); } catch(e){} }
+}
+function refreshLock(force){
+  const now = examDone();
+  if (now !== unlocked || force) {
+    unlocked = now;
+    applyLock();
+    if (now && typeof route === 'function') route();
+  }
+}
+window.addEventListener('pageshow', () => refreshLock(true));
+window.addEventListener('focus', () => refreshLock(false));
+
+
+/* ---------- 进度存取 ---------- */
+const KEY = 'cet4-listen-' + D.id;
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){ store = {}; }
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+function updateScore(){ document.getElementById('doneN').textContent = Object.keys(store).length; }
+
+/* ---------- 分段切换 ---------- */
+function renderTabs(){
+  const box = document.getElementById('tabs');
+  box.innerHTML = '';
+  D.passages.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (p.no === curSeg ? ' on' : '');
+    b.innerHTML = '<span class="n">' + String(p.no).padStart(2,'0') + '</span>' + p.label + '<span class="dot"></span>';
+    if (p.questions.some(q => store[q.no])) b.classList.add('has-answer');
+    b.addEventListener('click', () => { location.hash = '#p' + p.no; });
+    box.appendChild(b);
+  });
+  const act = box.querySelector('.tab.on');
+  if (act) box.scrollLeft = Math.max(0, act.offsetLeft - (box.clientWidth - act.clientWidth) / 2);
+}
+
+/* ---------- 段内容 ---------- */
+let segNo = 0;
+
+function buildSeg(no){
+  const p = D.passages[no - 1];
+  segNo = no;
+
+  const qn = p.questions.map(q=>q.no);
+  const qLabel = qn.length > 1 ? ('第 ' + qn[0] + '–' + qn[qn.length-1] + ' 题') : ('第 ' + qn[0] + ' 题');
+  document.getElementById('qMeta').textContent = p.section + ' · ' + tmm(Math.round(p.end-p.start)) + ' · ' + qLabel;
+  document.getElementById('sCount').textContent = examDone() ? (p.sents.length + ' 句 · ' + tmm(Math.round(p.end-p.start))) : '完成模拟后解锁';
+
+  /* 题目 */
+  const qs = document.getElementById('qs');
+  qs.innerHTML = '';
+  p.questions.forEach(q => {
+    const el = document.createElement('div');
+    el.className = 'q';
+    el.dataset.no = q.no;
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', '第 ' + q.no + ' 题');
+    el.innerHTML = '<p class="q-stem">' + q.no + '. ' + q.en + '</p>' +
+      '<p class="q-zh">' + q.zh + '</p>' +
+      q.opts.map((o,i) =>
+        '<div class="opt" role="radio" tabindex="0" aria-checked="false" data-k="' + 'ABCD'[i] + '"><span class="k">' + 'ABCD'[i] + '</span><span>' + o + (q.oz ? '<span class="oz">' + q.oz[i] + '</span>' : '') + '</span></div>'
+      ).join('') +
+      '<div class="q-foot"><button class="btn" data-check>对答案</button><span class="res"></span></div>' +
+      '<div class="q-ex"></div>';
+    qs.appendChild(el);
+
+    const pick = store[q.no];
+    if (pick) {
+      el.dataset.pick = pick;
+      const o = el.querySelector('.opt[data-k="' + pick + '"]');
+      if (o) o.classList.add('pick');
+    }
+
+    el.querySelectorAll('.opt').forEach(o => {
+      o.addEventListener('click', () => {
+        el.querySelectorAll('.opt').forEach(x => x.classList.remove('pick','right','wrong'));
+        o.classList.add('pick');
+        el.querySelector('.res').textContent = '';
+        el.querySelector('.q-ex').classList.remove('on');
+        el.dataset.pick = o.dataset.k;
+        store[q.no] = o.dataset.k;
+        el.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-checked', x === o ? 'true' : 'false'));
+        persist(); updateScore(); renderTabs();
+      });
+      o.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); o.click(); }
+      });
+    });
+    el.querySelector('[data-check]').addEventListener('click', () => {
+      const pk = el.dataset.pick;
+      if (!pk) { el.querySelector('.res').textContent = '先选一个'; return; }
+      el.querySelectorAll('.opt').forEach(x => {
+        x.classList.remove('right','wrong','pick');
+        if (q.ans && x.dataset.k === q.ans) x.classList.add('right');
+        else if (x.dataset.k === pk) x.classList.add('wrong');
+      });
+      const r = el.querySelector('.res');
+      r.textContent = pk === q.ans ? '✓ 正确' : ('✗ 正确答案 ' + q.ans);
+      r.className = 'res ' + (pk === q.ans ? 'ok' : 'no');
+      const eb = el.querySelector('.q-ex');
+      eb.innerHTML = '<p><span class="lab">解析</span>' + (q.ans ? '<b>答案为 ' + q.ans + '。</b>' : '<b>暂无答案</b>') + (q.ex || '') + ((q.ex) ? '' : '<span style="color:var(--faint)">（本题暂无文字解析）</span>') + '</p>' +
+        (q.exd ? '<p><span class="lab">干扰项排除</span>' + q.exd + '</p>' : '');
+      eb.classList.add('on');
+    });
+  });
+
+  /* 逐句 */
+  const sBox = document.getElementById('sents');
+  sBox.innerHTML = '';
+  if (p.label) {
+    const hd = document.createElement('div');
+    hd.className = 'p-title';
+    hd.textContent = p.label;
+    sBox.appendChild(hd);
+  }
+  p.sents.forEach((s, si) => {
+    const gi = ALL.findIndex(x => x.pi === no-1 && x.si === si);
+    const row = document.createElement('div');
+    row.className = 'sent';
+    row.dataset.i = gi;
+    let en = s.en, zh = s.zh || '';
+    if (si === 0) {
+      en = en.replace(/^(?:News\s*Report|Conversation|Passage)\s*(?:One|Two|Three|Four|[1-4])\s*[\.:：\-]?\s*/i, '');
+      zh = zh.replace(/^(?:新闻(?:报道)?|对话|短文|篇章)\s*[一二三四1234]?\s*[：:]\s*/, '');
+    }
+    row.innerHTML = '<div class="t">' + tmm(s.t) + '</div>' +
+      '<div><div class="en">' + en + '</div><div class="zh">' + zh + '</div></div>';
+    row.addEventListener('click', () => { cur = gi; seekTo(gi, true); });
+    sBox.appendChild(row);
+  });
+
+  /* 进度条标出本段 */
+  const zone = document.getElementById('segzone');
+  zone.style.left = (p.start / D.duration * 100) + '%';
+  zone.style.width = ((p.end - p.start) / D.duration * 100) + '%';
+
+  document.getElementById('pPrev').disabled = (no === 1);
+  document.getElementById('pNext').disabled = (no === D.passages.length);
+
+  cur = ALL.findIndex(x => x.pi === no-1);
+  A.pause();
+  try { A.currentTime = p.start; } catch(e){}
+  paint(false);
+  renderTabs();
+}
+
+/* ---------- 播放控制 ---------- */
+const I = {
+  play:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',
+  pause:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>'
+};
+const playBtn = document.getElementById('play');
+function setPlayLabel(playing){
+  playBtn.innerHTML = (playing ? I.pause : I.play) + '<span>' + (playing ? '暂停' : '播放') + '</span>';
+  playBtn.setAttribute('aria-label', playing ? '暂停' : '播放');
+}
+setPlayLabel(false);
+function toggle(){ if (!examDone()) { applyLock(); return; } A.paused ? A.play() : A.pause(); }
+playBtn.onclick = toggle;
+A.addEventListener('play', () => setPlayLabel(true));
+A.addEventListener('pause', () => setPlayLabel(false));
+
+function segRange(no){
+  let lo = -1, hi = -1;
+  ALL.forEach((x,k) => { if (x.pi === no-1) { if (lo < 0) lo = k; hi = k; } });
+  return [lo, hi];
+}
+function seekTo(i, play){
+  if (!examDone()) return;
+  const [lo, hi] = segRange(segNo);
+  i = Math.max(lo, Math.min(hi, i));
+  cur = i;
+  A.currentTime = ALL[i].t;
+  if (play) A.play();
+  paint(true);
+}
+document.getElementById('prev').onclick = () => seekTo(cur-1, !A.paused);
+document.getElementById('next').onclick = () => seekTo(cur+1, !A.paused);
+
+const loopBtn = document.getElementById('loop');
+loopBtn.onclick = () => { loopOne = !loopOne; loopBtn.classList.toggle('on', loopOne); };
+
+/* 原文开关：隐藏原文时，旁边的译文按钮一起收起 */
+let showText = true;
+function applyText(){
+  document.body.classList.toggle('hide-text', !showText);
+  const b = document.getElementById('textToggle');
+  b.textContent = showText ? '隐藏原文' : '显示原文';
+  b.classList.remove('on');
+  b.setAttribute('aria-pressed', showText ? 'true' : 'false');
+  document.getElementById('zhToggle2').hidden = !showText;
+  document.getElementById('textOff').hidden = showText;
+}
+document.getElementById('textToggle').onclick = () => { showText = !showText; applyText(); };
+
+/* 译文开关（两处按钮同步） */
+function applyZh(){
+  document.body.classList.toggle('hide-zh', !showZh);
+  const b2 = document.getElementById('zhToggle2');
+  b2.textContent = showZh ? '隐藏译文' : '显示译文';
+  b2.classList.toggle('on', !showZh);
+  b2.setAttribute('aria-pressed', showZh ? 'true' : 'false');
+}
+document.getElementById('zhToggle2').onclick = () => { showZh = !showZh; applyZh(); };
+
+let showQZh = true;
+function applyQZh(){
+  document.body.classList.toggle('hide-qzh', !showQZh);
+  const b = document.getElementById('qZhToggle');
+  b.textContent = showQZh ? '隐藏题目译文' : '显示题目译文';
+  b.classList.toggle('on', !showQZh);
+  b.setAttribute('aria-pressed', showQZh ? 'true' : 'false');
+}
+document.getElementById('qZhToggle').onclick = () => { showQZh = !showQZh; applyQZh(); };
+
+/* 四级单词 / 词组高亮开关（默认都关闭） */
+let showW = false, showP = false;
+function applyVocab(){
+  document.body.classList.toggle('show-w', showW);
+  document.body.classList.toggle('show-p', showP);
+  const bw = document.getElementById('wToggle'), bp = document.getElementById('pToggle');
+  bw.classList.toggle('on', showW); bw.setAttribute('aria-pressed', showW ? 'true' : 'false');
+  bp.classList.toggle('on', showP); bp.setAttribute('aria-pressed', showP ? 'true' : 'false');
+}
+document.getElementById('wToggle').onclick = () => { showW = !showW; applyVocab(); };
+document.getElementById('pToggle').onclick = () => { showP = !showP; applyVocab(); };
+applyVocab();
+
+document.querySelectorAll('.rate').forEach(b => {
+  b.addEventListener('click', () => {
+    rate = parseFloat(b.dataset.r);
+    A.playbackRate = rate;
+    document.querySelectorAll('.rate').forEach(x => x.classList.toggle('on', x === b));
+  });
+});
+
+document.getElementById('pPrev').onclick = () => { location.hash = '#p' + Math.max(1, segNo - 1); };
+document.getElementById('pNext').onclick = () => { location.hash = '#p' + Math.min(D.passages.length, segNo + 1); };
+
+/* ---------- 时间轴 ---------- */
+const bar = document.getElementById('bar');
+const fill = document.getElementById('fill');
+const knob = document.getElementById('knob');
+let dragging = false;
+function seekFromEvent(ev){
+  if (!examDone()) return;
+  const r = bar.getBoundingClientRect();
+  const x = Math.min(1, Math.max(0, ((ev.touches?ev.touches[0].clientX:ev.clientX) - r.left) / r.width));
+  A.currentTime = x * D.duration;
+  cur = curIndex(A.currentTime);
+  paint(false);
+}
+bar.addEventListener('pointerdown', e => { dragging = true; seekFromEvent(e); });
+window.addEventListener('pointermove', e => { if (dragging) seekFromEvent(e); });
+window.addEventListener('pointerup', () => { dragging = false; });
+
+/* ---------- 同步 ---------- */
+function curIndex(t){
+  let lo = 0, hi = ALL.length - 1, ans = 0;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (ALL[mid].t <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  return ans;
+}
+function paint(allowScroll){
+  document.querySelectorAll('.sent.on').forEach(r => r.classList.remove('on'));
+  const hit = document.querySelector('.sent[data-i="' + cur + '"]') || document.querySelector('.sent');
+  if (hit) {
+    hit.classList.add('on');
+    if (allowScroll) {
+      const rect = hit.getBoundingClientRect();
+      if (rect.top < 190 || rect.bottom > window.innerHeight - 40) {
+        hit.scrollIntoView({block:'center', behavior:'smooth'});
+      }
+    }
+  }
+}
+A.addEventListener('timeupdate', () => {
+  const t = A.currentTime;
+  const p = D.passages[segNo - 1];
+  fill.style.width = (t / D.duration * 100) + '%';
+  knob.style.left = (t / D.duration * 100) + '%';
+  document.getElementById('tCur').textContent = tmm(t);
+  const i = curIndex(t);
+  if (i !== cur && ALL[i] && ALL[i].pi === segNo - 1) { cur = i; paint(true); }
+  if (loopOne) {
+    const s = ALL[cur];
+    if (s && t > s.e + 0.25) A.currentTime = s.t;
+  } else if (p && t > p.end - 0.05) {
+    A.pause();
+    A.currentTime = p.end;
+  }
+});
+A.addEventListener('loadedmetadata', () => {
+  document.getElementById('tDur').textContent = tmm(A.duration || D.duration);
+});
+
+/* ---------- 路由 ---------- */
+function route(){
+  const m = location.hash.match(/^#p(\d+)$/);
+  const no = m ? Math.min(D.passages.length, Math.max(1, +m[1])) : 1;
+  if (!m) history.replaceState('', '', '#p' + no);
+  curSeg = no;
+  buildSeg(no);
+  window.scrollTo({top:0, behavior:'auto'});
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- 键盘 ---------- */
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); toggle(); }
+  if (e.code === 'ArrowLeft') seekTo(cur-1, !A.paused);
+  if (e.code === 'ArrowRight') seekTo(cur+1, !A.paused);
+});
+
+applyText();
+applyZh();
+applyQZh();
+applyLock();
+updateScore();
+route();
+</script>
+<script>
+(function(){
+  var sel = document.getElementById('setJump');
+  if (!sel) return;
+  sel.addEventListener('change', function(){
+    var mode = location.pathname.indexOf('exam.html') >= 0 ? 'exam.html' : 'listening.html';
+    if (mode === 'exam.html' && typeof phase !== 'undefined' && phase === 'playing') {
+      if (!confirm('正在模拟中，切换套题会结束当前模拟，确定切换吗？')) { sel.value = '2023-06-2'; return; }
+    }
+    location.href = '../' + encodeURIComponent(this.value) + '/' + mode;
+  });
+})();
+</script>
+</body>
+</html>

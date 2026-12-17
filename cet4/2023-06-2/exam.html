@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四级听力模拟 · 2023.06 第2套</title>
+<style>
+:root{
+  --paper:#f8f5ee; --ink:#26221f; --muted:#6f675e; --faint:#766c60;
+  --line:#ded5c6; --accent:#9e3a20; --ok:#3d6b4a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important}}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased; padding-bottom:96px;
+}
+.wrap{max-width:840px;margin:0 auto;padding:0 22px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+::selection{background:rgba(158,58,32,.18)}
+*{scrollbar-width:thin;scrollbar-color:#cbbfae transparent}
+
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:22px 0 12px}
+.top h1{font-size:19px;font-weight:600;margin:0;letter-spacing:.01em}
+.top h1 .sub{display:block;font-size:26px;font-weight:600;color:var(--ink);margin:9px 0 0;letter-spacing:.02em;line-height:1.25}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;white-space:nowrap}
+.score{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.score b{color:var(--ink);font-weight:600}
+.back{font-size:13px;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:3px}
+.back:hover{color:var(--accent)}
+
+.modes{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:9px;padding:2px;background:#fffdf8}
+.modes a{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 12px;border-radius:7px;font-size:12.5px;color:var(--muted);text-decoration:none}
+.modes a:hover{color:var(--ink)}
+.modes a.on{background:var(--ink);color:#fbf8f2}
+
+.player{position:sticky;top:0;z-index:20;background:var(--paper);padding:9px 0 10px;border-bottom:1px solid var(--line)}
+.bar{position:relative;height:22px;cursor:default;display:flex;align-items:center}
+.bar .track{position:absolute;left:0;right:0;height:3px;background:#e6ded0;border-radius:2px}
+.bar .fill{position:absolute;left:0;height:3px;background:var(--accent);border-radius:2px}
+.bar .knob{display:none}
+.times{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:-2px}
+.ctrl{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.btn{
+  border:1px solid var(--line);background:#fffdf8;color:var(--ink);
+  height:36px;border-radius:8px;padding:0 14px;font-size:13px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;
+}
+.btn svg{display:block;flex:0 0 auto}
+.btn:hover{border-color:#c9bda9}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+#play{min-width:92px;white-space:nowrap;flex:0 0 auto}
+.btn.danger{color:var(--accent);border-color:rgba(158,58,32,.5);background:#fffdf8;white-space:nowrap;flex:0 0 auto}
+.btn.danger:hover{border-color:var(--accent);background:rgba(158,58,32,.07)}
+.btn.danger[hidden]{display:none}
+.hint{font-size:11.5px;color:var(--faint);margin-left:2px;line-height:1.45}
+.btn[disabled]{cursor:default;opacity:.72}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fbf8f2;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.live-dot{animation:none}}
+.locknote{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--faint);margin:7px 0 0}
+.locknote svg{display:block;flex:0 0 auto}
+
+/* ---------- 弹窗 ---------- */
+.mask{position:fixed;inset:0;z-index:60;background:rgba(38,34,31,.42);display:flex;align-items:center;justify-content:center;padding:18px}
+.mask[hidden]{display:none}
+.modal{width:100%;max-width:440px;background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:20px 20px 16px;box-shadow:0 18px 40px rgba(38,34,31,.18)}
+.modal h3{margin:0 0 12px;font-size:16px;font-weight:600}
+.modal ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.modal li{display:flex;gap:9px;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.modal li .mk{flex:0 0 auto;color:var(--accent);font-weight:600;min-width:14px}
+.modal li.warn .mk{color:var(--accent)}
+.modal p{margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
+.modal p.bye{margin-top:12px;font-size:14px;color:var(--accent);font-weight:600}
+.m-acts{display:flex;gap:9px;justify-content:flex-end;margin-top:18px}
+.m-acts .btn{height:38px;padding:0 16px}
+
+/* ---------- 轻提示 ---------- */
+.toast{position:fixed;left:50%;bottom:78px;z-index:70;transform:translate(-50%,8px);opacity:0;pointer-events:none;
+  background:var(--ink);color:#fbf8f2;font-size:12.5px;line-height:1.4;padding:9px 14px;border-radius:9px;
+  max-width:calc(100vw - 32px);text-align:center;transition:opacity .18s,transform .18s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.sec{display:flex;align-items:baseline;gap:10px;margin:26px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.sec h2{margin:0;font-size:12.5px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
+.sec span{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.cue{font-family:Georgia,"Times New Roman","Songti SC",serif;font-size:12.5px;font-style:italic;color:var(--muted);margin:16px 0 8px;line-height:1.5}
+
+.qs{display:flex;flex-direction:column;gap:9px}
+.q{border:1px solid var(--line);border-radius:12px;background:#fffdf8;padding:13px 15px 11px}
+.q-stem{display:flex;gap:8px;font-size:14.5px;line-height:1.5;margin:0 0 7px;font-weight:500}
+.q-stem .n{color:var(--faint);font-weight:600;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:13.5px;line-height:1.45;border:1px solid transparent}
+.opt:hover{background:rgba(38,34,31,.035)}
+.opt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.opt.pick{border-color:#cdbfa9;background:rgba(38,34,31,.045)}
+.opt .k{color:var(--faint);font-weight:600;font-size:12px;padding-top:2px;min-width:11px}
+.opt.right{background:rgba(61,107,74,.07);border-color:rgba(61,107,74,.35)}
+.opt.right .k{color:var(--ok)}
+.opt.wrong{background:rgba(158,58,32,.06);border-color:rgba(158,58,32,.3)}
+.opt.wrong .k{color:var(--accent)}
+.q-foot{display:none;margin-top:6px;font-size:12px;color:var(--muted)}
+.q-foot.on{display:block}
+.q-foot b{color:var(--ink)}
+.q-ex{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.65;color:var(--muted)}
+.q-ex.on{display:block}
+.q-ex p{margin:0 0 5px}
+.q-ex p:last-child{margin-bottom:0}
+.q-ex b{color:var(--ink);font-weight:600}
+.q-ex .lab{display:inline-block;font-size:11px;font-weight:600;color:var(--accent);border:1px solid rgba(158,58,32,.32);border-radius:5px;padding:0 5px;margin-right:6px;line-height:1.6;vertical-align:1px}
+
+
+.submitbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:rgba(248,245,238,.96);backdrop-filter:blur(6px);
+  border-top:1px solid var(--line);padding:10px 0;
+}
+.submitbar .inner{max-width:840px;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.result{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.result b{color:var(--ink);font-size:15px}
+.result .good{color:var(--ok)}
+.result .bad{color:var(--accent)}
+@media(max-width:560px){
+  .wrap{padding:0 16px}
+  .top h1{font-size:16px}
+  .top h1 .sub{display:block;margin:6px 0 0;font-size:20px}
+  .btn{height:34px;padding:0 12px;font-size:12.5px}
+  #play{min-width:84px;padding:0 10px}
+  .q{padding:12px 12px 10px}
+  .q-stem{font-size:14px}
+  .opt{font-size:13px;padding:6px 4px}
+  .submitbar .inner{padding:0 16px;gap:10px}
+}
+
+/* set-jump */
+.setnav{display:flex;align-items:center;gap:8px;margin-top:2px}
+.setjump{appearance:none;-webkit-appearance:none;height:29px;max-width:184px;padding:0 27px 0 10px;border:1px solid var(--line);border-radius:9px;background-color:#fffdf8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236f675e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;color:var(--muted);font:inherit;font-size:12.5px;line-height:1;cursor:pointer;text-overflow:ellipsis}
+.setjump:hover{color:var(--ink);border-color:#c9bda9}
+.setjump:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.setnav .back{margin-top:0}
+@media(max-width:640px){.top{flex-wrap:wrap}.side{align-items:flex-start}.setjump{max-width:170px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>四级听力模拟<span class="sub">2023 年 6 月 · 第 2 套</span></h1>
+    <div class="side">
+      <div class="modes"><a class="on" href="./exam.html">模拟</a><a href="./listening.html">精听</a></div>
+      <div class="score"><b id="doneN">0</b> / 25 题</div>
+      <div class="setnav"><select id="setJump" class="setjump" aria-label="切换套题" title="切换套题"><optgroup label="2026 年"><option value="2026-06-1">2026 年 6 月 · 第 1 套</option><option value="2026-06-2">2026 年 6 月 · 第 2 套</option></optgroup><optgroup label="2025 年"><option value="2025-06-1">2025 年 6 月 · 第 1 套</option><option value="2025-06-2">2025 年 6 月 · 第 2 套</option><option value="2025-12-1">2025 年 12 月 · 第 1 套</option><option value="2025-12-2">2025 年 12 月 · 第 2 套</option></optgroup><optgroup label="2024 年"><option value="2024-06-1">2024 年 6 月 · 第 1 套</option><option value="2024-06-2">2024 年 6 月 · 第 2 套</option><option value="2024-12-1">2024 年 12 月 · 第 1 套</option><option value="2024-12-2">2024 年 12 月 · 第 2 套</option></optgroup><optgroup label="2023 年"><option value="2023-06-1">2023 年 6 月 · 第 1 套</option><option value="2023-06-2" selected>2023 年 6 月 · 第 2 套</option><option value="2023-12-1">2023 年 12 月 · 第 1 套</option><option value="2023-12-2">2023 年 12 月 · 第 2 套</option></optgroup><optgroup label="2022 年"><option value="2022-06-1">2022 年 6 月 · 第 1 套</option><option value="2022-06-2">2022 年 6 月 · 第 2 套</option><option value="2022-09-1">2022 年 9 月 · 第 1 套</option><option value="2022-09-2">2022 年 9 月 · 第 2 套</option><option value="2022-12-1">2022 年 12 月 · 第 1 套</option><option value="2022-12-2">2022 年 12 月 · 第 2 套</option></optgroup><optgroup label="2021 年"><option value="2021-06-1">2021 年 6 月 · 第 1 套</option><option value="2021-06-2">2021 年 6 月 · 第 2 套</option><option value="2021-12-1">2021 年 12 月 · 第 1 套</option><option value="2021-12-2">2021 年 12 月 · 第 2 套</option></optgroup><optgroup label="2020 年"><option value="2020-07">2020 年 7 月 · 四级</option><option value="2020-09-1">2020 年 9 月 · 第 1 套</option><option value="2020-09-2">2020 年 9 月 · 第 2 套</option><option value="2020-12-1">2020 年 12 月 · 第 1 套</option><option value="2020-12-2">2020 年 12 月 · 第 2 套</option></optgroup><optgroup label="2019 年"><option value="2019-06-1">2019 年 6 月 · 第 1 套</option><option value="2019-06-2">2019 年 6 月 · 第 2 套</option><option value="2019-12-1">2019 年 12 月 · 第 1 套</option><option value="2019-12-2">2019 年 12 月 · 第 2 套</option></optgroup><optgroup label="2018 年"><option value="2018-06-1">2018 年 6 月 · 第 1 套</option><option value="2018-06-2">2018 年 6 月 · 第 2 套</option><option value="2018-12-1">2018 年 12 月 · 第 1 套</option><option value="2018-12-2">2018 年 12 月 · 第 2 套</option></optgroup><optgroup label="2017 年"><option value="2017-06-1">2017 年 6 月 · 第 1 套</option><option value="2017-06-2">2017 年 6 月 · 第 2 套</option><option value="2017-12-1">2017 年 12 月 · 第 1 套</option><option value="2017-12-2">2017 年 12 月 · 第 2 套</option></optgroup></select><a class="back" href="../index.html"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>回到首页</span></a></div>
+    </div>
+  </div>
+
+  <div class="player">
+    <div class="bar" id="bar">
+      <div class="track"></div>
+      <div class="fill" id="fill"></div>
+      <div class="knob" id="knob"></div>
+    </div>
+    <div class="times"><span id="tCur">00:00</span><span id="tDur">18:21</span></div>
+    <div class="ctrl">
+      <button class="btn primary" id="play" aria-label="开始听力"></button>
+      <button class="btn danger" id="abort" hidden>终止听力</button>
+      <span class="hint" id="hint"></span>
+    </div>
+    <div class="locknote"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span>进度条已锁定：不能拖动、不能快进或回拉</span></div>
+  </div>
+
+  <main id="paper"></main>
+</div>
+
+<div class="mask" id="mask" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h3 id="mTitle"></h3>
+    <div id="mBody"></div>
+    <div class="m-acts">
+      <button class="btn" id="mCancel">取消</button>
+      <button class="btn primary" id="mOk">确认</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="submitbar">
+  <div class="inner">
+    <button class="btn primary" id="grade">交卷 · 看答案</button>
+    <button class="btn" id="reset">从头重做</button>
+    <div class="result" id="result"></div>
+  </div>
+</div>
+
+<script>
+const E = {"key":"2023-06-2","title":"2023 年 6 月 · 第 2 套","short":"2023.06 第2套","audio":"../audio/2023-06-2.mp3","duration":1426.59,"qs":[{"no":1,"en":"What do we learn from the police report?","opts":["A man was bitten by a snake.","A man was taken to a hospital.","A man kept a 4-foot snake as a pet.","A man fell off his toilet seat."],"ans":"A","sec":"A","cue":"Questions 1 and 2 are based on the news report you have just heard.","p":1,"ex":"1.What do we learn from the police report? A)【精析】细节辨认题。新闻开头指出，警方报告称， 周日上午一名男子在提起马桶座圈时被一条4英 尺长的蛇咬伤。由于蛇没有毒，男子未去医院。因 此，答案为A)。 Questions 3 and 4 are based on the news report you have just heard. (3-1)Every week since last April,Andrea Belcher has been doing something slightly unusual and amusing when she takes out her trash. It all started off when a movie star shared a photo of herself putting her trash bins out in a ball gown. This inspired Andrea to get dressed up to take out the trash. She was too embarrassed to do it during the day.So one dark evening, she put on her black off-the-shoulder (3-2)The following weeks， she found other outfits in her dressing-up box, and dressed up as different characters and famous people,sharing her exploits on social media.Before long，people started offering up their own fancy dresses for her to wear. And before she knew it, she had done 20 weeks. (4)Expl","exd":""},{"no":2,"en":"What does the report say was still unclear?","opts":["Where the snake had been taken.","Whether the snake was infected.","How the snake was captured.","Who owned the snake."],"ans":"D","sec":"A","cue":"Questions 1 and 2 are based on the news report you have just heard.","p":1,"ex":"2. What does the report say was still unclear? D)【精析】细节辨认题。新闻中警方提到蛇并非男子 所有，尚不清楚它是如何进人公寓的，下文进一步 指出尚不清楚蛇的所有者是谁。因此，答案为D)。 答案详解 人并拍摄下来。由此可知，首句中不寻常和有趣的 事指的就是盛装倒垃圾。因此，答案为A)。","exd":""},{"no":3,"en":"What has Andrea Belcher been doing since last April?","opts":["Taking her trash out in fancy dresses.","Amusing herself by going to ball parties.","Sharing her photos with famous movie stars.","Postingher daughter's photos on social media."],"ans":"B","sec":"A","cue":"Questions 3 and 4 are based on the news report you have just heard.","p":2,"ex":"3. What has Andrea Belcher been doing since last April? A)【精析】细节推断题。新闻开头指出，自去年4月以 来，安德里亚·贝尔彻每周都会在倒垃圾时做一些 稍微不寻常和有趣的事情。接下来具体说明电影 明星穿舞会礼服倒垃圾的照片激发了她的灵感，于 是她晚上倒垃圾时会盛装打扮成不同的角色和名「分享的原因是为了逗人们开心，因此答案为B)。 Questions 5 to 7 are based on the news report you have just heard. (5)Nomoney but stillhungry?Noproblem！WelcometoFrank'srestaurantwhere customers are paying for meals and leaving receipts on a board.Anyone who ishungry and wants something to eat can take one,no questions asked and hand it to the staff for some food. (6)The ideafor the board of freemeals started after a donor came in with $100 for eachmember of its staff.After two staffersreturned to their share，therewasS700leftover accordingtoTarahMorris，the owner of the restaurant， so they decided to do something more by creating the board. 2023年6月四级考试真题第2套第2页 The board of free meals inside the restaurant shows a host of potential meals already ","exd":""},{"no":4,"en":"Why has Andrea Belcher kept up her videos?","opts":["To make herself popular.","To amuse people.","To please her daughter.","To record her achievements."],"ans":"C","sec":"A","cue":"Questions 3 and 4 are based on the news report you have just heard.","p":2,"ex":"4.Why has Andrea Belcher kept up her videos? B)【精析】细节推断题。新闻最后安德里亚解释了她 为什么一直拍这些视频，她说能有一点乐趣和疯狂 让人们微笑是很美好的事情。由此可知，她拍视频 在两名员工退回他们的份额后，还剩下700美元， 所以他们决定通过设立告示板来做更多的事情。 由此可知，设立免费餐告示板源于捐献者对其员工 的捐赠。因此，答案为C)。","exd":""},{"no":5,"en":"What can people do at Frank's Restaurant?","opts":["Eat as much as they want for $ 10.","Have a chance of winning a $ 100 prize.","Have a meal even if they have no money.","Get a free meal after answering some questions."],"ans":"C","sec":"A","cue":"Questions 5 to 7 are based on the news report you have just heard.","p":3,"ex":"5.What can people do at Frank's restaurant? C)【精析】细节推断题。新闻开头提出，当顾客遇到没 有钱却还饿的问题时欢迎光临弗兰克餐厅，这里的 顾客正在付餐费，并在黑板上留下收据。任何饿了 想吃东西的人都可以拿一个，不用过问，然后把它 交给工作人员就能换取食物。由此可知，在弗兰克 餐厅即使没有钱也能吃顿饭。因此，答案为C)。","exd":""},{"no":6,"en":"What does the owner of the restaurant say about the idea for the board of free meals?","opts":["It was brought up by two staffers.","It helped to popularize her restaurant.","It originated from a donation to her staff.","It was suggested by some of her customers."],"ans":"C","sec":"A","cue":"Questions 5 to 7 are based on the news report you have just heard.","p":3,"ex":"6.What does the owner of the restaurant say about the idea for the board of free meals? C)【精析】细节辨认题。新闻中提到据餐厅老板 塔拉·莫里斯说，设立免费餐告示板的想法是在一 位捐赠者为店里每位员工提供100美元后开始的， SectionB Questions 8 to 11 are based on the conversation you have just heard. W:Welcome to our program,Friends and Relationships. (8)Our guest today is psychologist Steve Pinker from McGill University. M: Glad to be here, Jane. W:Hi, Steve.(9-1)Our question today is why friends suddenly disappear.They may block us on their social M: The answer may lie in childhood, the way the person related to their mom and dad. It's related to their attachment styles. W:Attachment styles? M:Yeah.There are two different attachment styles: an anxious attachment style and an avoidant attachment style.(10)When there is a relationship breakdown with their parents,children with an anxious attachment style scream and cry to get their parents to come back","exd":""},{"no":7,"en":"What has happened at Frank's Restaurant since the board of free meals was created?","opts":["Fifty customers have offered donations.","More people have been giving than taking.","Many people have come to eat at the restaurant.","Most staffers have received messages of kindness."],"ans":"B","sec":"A","cue":"Questions 5 to 7 are based on the news report you have just heard.","p":3,"ex":"7.What has happened at Frank's restaurant since the board of free meals was created? B)【精析】细节推断题。新闻最后提到，免费餐告示板 行动已经进行了两周，但是只有不到50名顾客免 费用餐。目前还没有发现任何人利用这种情况占 便宜。事实上，送收据的人比拿收据的人多得多， 人们都乐于帮助别人。由此可知，给予的人比索取 的人多。因此，答案为B)。 理学家史蒂夫·平克。由此可知，答案为A)。","exd":""},{"no":8,"en":"What do we learn about the man?","opts":["He is a psychologist.","He is a famous writer.","He is a host for a TV program.","He is a primary school teacher."],"ans":"D","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"8.What do we learn about the man? A)【精析】细节辨认题。对话一开始，女士便介绍了男 【 2023年6月四级考试真题第2套第3页 节目的话题是讨论为什么朋友会突然消失。男士 下文回答道这可能和依恋风格有关，并展开了讨 论。在对话的最后，女士提到这也解释了为什么朋 友会突然消失。由此可知，两人就为什么朋友会突 然消失这一话题展开讨论，因此答案为D)。","exd":""},{"no":9,"en":"What are the speakers mainly talking about?","opts":["Why social media accounts vanish without a trace.","Why parents raise their children in different ways.","Why people fail to respond to emails promptly.","Why friends break off contact all of a sudden."],"ans":"C","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"9.Whatare the speakers mainly talking about？ 有两种不同的依恋类型：焦虑型依恋和回避型依恋。 当与父母的关系破裂时，焦虑型依恋的孩子们会以尖 叫和哭泣的方式让父母回来。因此，答案为C)。","exd":""},{"no":10,"en":"How do children with an anxious attachment style react to a breakdown in their relationship with parents?","opts":["They simply shut themselves down.","They avoid showing their emotions.","They scream to get their parents back.","They attempt to ignore the whole situation."],"ans":"C","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"10.How do children with an anxious attachment style react to a breakdown in their relationship with parents? C）【精析】细节辨认题。男士提到，儿童与父母的关系 Questions 12 to 15 are based on the conversation you have just heard, M: I hear you're going to Japan soon. W:Yes, that‘s right. M: Could I ask you a favor? W: Sure. What is it? M:Iwas wondering if you could getme some jeans while you're there.Ill pay you back,of course. W: A pair of jeans? Okay. I don’t see why not. But what's wrong with jeans here? M:Well, (12)I just love good jeans and Japan happens to make the best in the world.My friend brought me a pair from there five years ago, and they still look new. W:Really? I had no idea Japan made jeans. (13)I would have thought America made the best jeans because it's a typical American garment. M:Yeah,I thought so too.But it turns out Japan still has some very old mills with the traditional weaving tools u","exd":""},{"no":11,"en":"What does the man say about insecurely attached people?","opts":["They may regard any difference as the end of a relationship.","They are on better terms with friends and romantic partners.","They try to express their feelings and thoughts effectively.","They attach more value to their relationships with others."],"ans":"A","sec":"B","cue":"Questions 8 to 11 are based on the conversation you have just heard.","p":4,"ex":"11.What does the man say about insecurely attached people? A）【精析】细节辨认题。对话中男士提到，缺乏安全感 的人要么攻击你来保护自己，要么就会从你的生活中 消失。对他们来说，无论在你眼里看起来多小的变 化，都预示着这段关系的结束。因此，答案为A)。 jeans? B）【精析】细节辨认题。男士认为日本生产的牛仔裤 使用的面料质量更好，染料也是天然的。由此可 知，答案为B)。","exd":""},{"no":12,"en":"What makes the man choose to buy jeans made in Japan?","opts":["Their price.","Their color.","Their quality.","Their design."],"ans":"C","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"12. What makes the man choose to buy jeans made in14. What does the man say about the dyes of Japanese Japan? C）【精析】细节辨认题。男士得知女士要去日本，请 女士帮忙买条牛仔裤，并解释说，他喜欢好的牛仔 裤，而日本恰好是世界上做得最好的。因此，答案 为C)“它们的质量”。","exd":""},{"no":13,"en":"Why is the woman puzzled by the man's request?","opts":["Jeans are a typical American garment.","America makes the best-known brands of jeans.","America has the best weaving tools in the world.","Jeans are available in a greater variety in America."],"ans":"A","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"13. Why is the woman puzzled by the man’s request? A）【精析】细节辨认题。对话中女士表示她不知道日 本生产牛仔裤。她本来以为美国制造的牛仔裤是 最好的，因为它是典型的美国服装。由此可知，答 案为A)。 SectionC Questions 16 to 18 are based on the passage you have just heard. (16)Every time Iwalk out of a superhero movie,I feel the same way. Iexperience a sense of longing， realizing that there should be more in life.The desire for adventure is a human one.Superhero films capture this desire perfectly. (17)The plot of each superhero film has become relatively predictable:the world is in peril， the world needs a hero, the hero is in peril, the hero resolves the peril, the hero saves the world. Each film has an 2023年6月四级考试真题第2套第4页 attractive lead， several expensive explosions,a few jokes to lighten the mood, and numerous punches that land unrealistically well. Even though we basically know what will happen, we keep coming back for more. 18)The elites of our society","exd":""},{"no":14,"en":"What does the man say about the dyes of Japanese jeans?","opts":["They are artificial.","They are natural.","They are unique.","They are special."],"ans":"","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"","exd":""},{"no":15,"en":"What does the man say about Japanese genes at the end of the conversation?","opts":["They are for casual wearing.","They are popular with boys.","They are much too pricey.","They are worth the price."],"ans":"D","sec":"B","cue":"Questions 12 to 15 are based on the conversation you have just heard.","p":5,"ex":"15. What does the man say about Japanese jeans at the end of the conversation? D）【精析】细节辨认题。对话最后女士提到用500美 元买一条牛仔裤太贵了，男土承认日本生产的牛仔 裤价格高，但考虑到耐穿时尚，这个价格是值得的。 因此，答案为D)。 雄电影的情节都变得相对可预测：世界处于危险 之中，世界需要一位英雄，英雄危在且夕，英雄化解 了危险，英雄拯救了世界。因此，答案为D)。","exd":""},{"no":16,"en":"How does the speaker feel every time he walks out of a superhero movie?","opts":["He desires more in life.","He wants to see it again.","He feels as inspired as other audience members.","He longs to become a superstar himself."],"ans":"A","sec":"C","cue":"Questions 16 to 18 are based on the passage you have just heard.","p":6,"ex":"16. How does the speaker feel every time he walks out of a superhero movie? A）【精析】细节辨认题。短文开头提到，每次“我”看 完一部超级英雄电影，都有同样的感受：“我”体会 到一种渴望，意识到生活中应该有更多。由此可 知，答案为A)。","exd":""},{"no":17,"en":"What does the passage say about the plot of all superhero movies?","opts":["It is rather unrealistic.","It is extremely artistic.","It is somewhat complicated.","It is relatively predictable."],"ans":"D","sec":"C","cue":"Questions 16 to 18 are based on the passage you have just heard.","p":6,"ex":"17. What does the passage say about the plot of all superhero movies? D）【精析】细节辨认题。短文中提到，每一部超级英 Questions 19 to 21 are based on the passage you have just heard. Telling stories is one of the most powerful means leaders have to influence, teach and inspire. (19-1)Storytelling forges connections among people.Whenit comes to our countries，our communities，and our families,we understand instinctively that the stories we hold in common are an important part of the ties that bind. leaders tell,help solidify relationships in a way that factual statements don't. (19-2)Good stories do more than create a sense of connection.They build familiarity and trust.(20)They allow the listener to enter the story，making themmore open to learning.Good stories can contain multiple meanings， so they're surprisingly economical in conveying complex ideas in graspable ways. And stories are more engaging than the rec","exd":""},{"no":18,"en":"What do the elites of American society think of superhero movies?","opts":["They are biased against women.","They are basically misleading.","They are full of shootings.","They are too simple."],"ans":"D","sec":"C","cue":"Questions 16 to 18 are based on the passage you have just heard.","p":6,"ex":"18.What do the elites of American society think of superhero movies? D）【精析】事实细节题。短文中提到，美国社会的精 英们已经拒绝看超级英雄电影，他们说这些电影 缺乏任何形式的艺术性，这些电影被批评过于简 单。因此，答案为D)。 B）【精析】细节辨认题。短文中提到，好的故事允许 听众进入到故事中去，使他们更愿意学习。因此， 答案为B)。","exd":""},{"no":19,"en":"What does the passage say about storytelling?","opts":["It can highlight leadership.","It can help connect people.","It is a means to inspire creative thinking.","It is an intuitive way to solidify friendship."],"ans":"B","sec":"C","cue":"Questions 19 to 21 are based on the passage you have just heard.","p":7,"ex":"19.What does the passage say about storytelling? B）【精析】细节辨认题。短文开头提到，讲故事能建 立人与人之间的联系。下文又提到，好的故事不仅 能创造联系感，还能建立熟悉感和信任感。因此， 答案为B)。","exd":""},{"no":20,"en":"What can good stories do to listeners according to the passage?","opts":["Allow them to recite data points.","Make them more open to learning.","Enable them to remember the main idea.","Stimulate them to engage in discussions."],"ans":"C","sec":"C","cue":"Questions 19 to 21 are based on the passage you have just heard.","p":7,"ex":"20. What can good stories do to listeners according to 说还有额外的好处，通过一个简单的个人故事，他 the passage? 们可以传达基本的价值观。因此，答案为C)。 Questions 22 to 25 are based on the passage you have just heard, (22)The U.S. was founded by successive waves of immigrants,and immigrants are still contributing to America todaystatistics prove it. 2023年6月四级考试真题第2套第5页","exd":""},{"no":21,"en":"What can leaders do with a simple personal story?","opts":["Inspire listeners'imagination.","Enrich their own experience.","Convey fundamental values.","Explain insightful ideas."],"ans":"C","sec":"C","cue":"Questions 19 to 21 are based on the passage you have just heard.","p":7,"ex":"21. What can leaders do with a simple personal story? C）【精析】细节推断题。短文末尾提到，对领导者来 说还有额外的好处，通过一个简单的个人故事，他 们可以传达基本的价值观。因此，答案为C)。 答案详解 the U.S., in terms of financial strength? C）【精析】细节辨认题。短文中提到，衡量财务实力 的另一个关键指标是债务水平。移民在这方面也 做得更好。移民较少将信贷用于购买汽车、住房或 创业。这导致债务水平明显低于土生土长的美国 人。因此，答案为C)。","exd":""},{"no":22,"en":"What does the passage say statistics prove?","opts":["Immigrants outnumber U.S.-born Americans.","Immigrants have been contributing to the U.S.","Another wave of immigrants is hitting the U.S.","The number of immigrants to the U.S. is declining."],"ans":"B","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"22. What does the passage say statistics prove? B）【精析】事实细节题。短文开头提到，美国是由一 波接一波的移民建立起来的，统计数据证明，移民 至今仍在为美国做出贡献。因此，答案为B)。","exd":""},{"no":23,"en":"What do we learn about immigrants in the US compared with native-born Americans?","opts":["More of them expect their children to succeed in business.","They have fewer chances to be hired by U.S. companies.","They have founded most Fortune 500 companies.","More of them are successful business people."],"ans":"D","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"23. What do we learn about immigrants in the U.S., compared with native-born Americans? D）【精析】细节推断题。短文中提到，在衡量财务表 现的两个关键指标上，移民的表现优于土生土长的 美国人。首先，他们更有可能成为企业家，从1996 年到2016年，移民创业的速度是美国出生的人的 两倍。除了频繁成为企业家，他们往往是成功的。 因此，答案为D)。","exd":""},{"no":24,"en":"What does the passage say about immigrants in the US in terms of financial strength?","opts":["They have higher installment loan debt than native-born Americans.","Nineteen percent of them borrow money from friends and family.","Their level of debt is lower than that of native-born Americans.","Thirty-four percent of them use credit for their daily purchases."],"ans":"A","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"24. What does the passage say about immigrants in 和习惯。因此，答案为A)。 PartⅡ ReadingComprehension SectionA watchinginMorocco\"（《摩洛哥一个值得关注的太阳能项目》)的文章。 【结构框图】 -第1、2段简单介绍摩洛哥即将建成的太阳能发电站的位置及发电量。 第3、4段介绍摩洛哥能源的现状、未来的能源目标，以及建设新太阳能发电 本文主要讲述摩洛哥 ！站的意义。 建设的太阳能发电站。 -1第5、6段说明中东和北非地区建设太阳能发电站的潜力。 【词性分析】 名词：B)ancestor祖宗，祖先；E)initial名字的首字母；L)pioneer先锋，先驱；M）potential潜力；可能性 动词：D）depend依靠；F)insist坚决要求；H）located把.……安置在；J）operating（使）运转，（使）工作；","exd":""},{"no":25,"en":"What do immigrants do to achieve their goals in the US?","opts":["For the past four decades, the leader of Formula One car racing, one of the biggest annual sporting","A skilled backroom operator who speaks without a filter,Ecclestone said often that in his opinion, the","Yet now the dictator is gone.After an American company，Liberty Media, acquired the Formula One","Among the goals, Carey said in an interview on Tuesday,is one that just about every global sport seems"],"ans":"A","sec":"C","cue":"Questions 22 to 25 are based on the passage you have just heard.","p":8,"ex":"25.What do immigrants do to achieve their goals in the U.S.? A）【精析】细节推断题。短文最后解释了移民做得这 么好的原因，他们从自己的祖国带来的价值观和习 惯有助于解释这些成功。也就是说，移民为了在美 国实现自己的目标，他们保留了自己传统的价值观 和习惯。因此，答案为A)。 正在通过建设世界上最大的太阳能发电站之一来应 对日益增长的能源需求，因此太阳能发电站对实现这 一目标至关重要，所以本空应填人含有“重要的”意义 的形容词，由此确定答案为C)crucial。备选的其他 形容词均没有此含义，因此排除。 31.【考点】名词辨析题。 L）【语法判断】空格前有不定冠词a和形容词big，后 面是介词词组，因此本空应填人名词。 【语义判断】空格所在句的意思是：这使摩洛哥成 为阿拉伯地区和非洲大陆太阳能领域的一个重要 。下一句提到，这也可能是一个先例，该","exd":""}]};
+const KEY = 'cet4-exam-' + E.title;
+const LET = 'ABCD';
+const SETKEY = E.key || (location.pathname.split('/').filter(Boolean).slice(-2)[0] || '');
+const EXAM_DONE_KEY = SETKEY ? ('cet4_exam_done_' + decodeURIComponent(SETKEY)) : '';
+function markExamDone(){ try { if (EXAM_DONE_KEY) localStorage.setItem(EXAM_DONE_KEY, '1'); } catch(e){} }
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { store = {}; }
+let graded = false;
+
+/* ---------- 播放器（锁定：确认后开始，不可暂停 / 拖动 / 快进） ---------- */
+const A = new Audio(E.audio);
+A.preload = 'metadata';
+let phase = 'idle';       // idle 未开始 | playing 播放中 | ended 已播完
+let lastT = 0;
+
+const playBtn = document.getElementById('play');
+const abortBtn = document.getElementById('abort');
+const hint = document.getElementById('hint');
+const bar = document.getElementById('bar');
+const I = { play:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>' };
+
+function setBtn(){
+  if (phase === 'idle') {
+    playBtn.disabled = false;
+    playBtn.innerHTML = I.play + '<span>开始听力</span>';
+    playBtn.setAttribute('aria-label', '开始听力');
+  } else if (phase === 'playing') {
+    playBtn.disabled = true;
+    playBtn.innerHTML = '<span class="live-dot"></span><span>播放中</span>';
+    playBtn.setAttribute('aria-label', '播放中，不可暂停');
+  } else {
+    playBtn.disabled = true;
+    playBtn.innerHTML = '<span>已播完</span>';
+    playBtn.setAttribute('aria-label', '听力已播完');
+  }
+  abortBtn.hidden = (phase !== 'playing');
+}
+setBtn();
+hint.textContent = '点击“开始听力”：确认后整段连播，不能暂停；完整听完后解锁本套精听原文';
+
+const fill = document.getElementById('fill');
+const tCur = document.getElementById('tCur'), tDur = document.getElementById('tDur');
+function fmt(s){ s = Math.max(0, s|0); return (s/60|0) + ':' + String(s%60).padStart(2,'0'); }
+function draw(){
+  const d = A.duration || E.duration || 0;
+  const p = d ? A.currentTime / d : 0;
+  fill.style.width = (p*100).toFixed(2) + '%';
+  tCur.textContent = fmt(A.currentTime);
+  if (d) tDur.textContent = fmt(d);
+}
+A.addEventListener('timeupdate', () => {
+  if (phase === 'playing') {
+    // 任何形式的拖动 / 跳转都会被拉回原位
+    if (A.currentTime - lastT > 1.5 || A.currentTime < lastT - 0.05) {
+      try { A.currentTime = lastT; } catch(e) {}
+    } else {
+      lastT = A.currentTime;
+    }
+  }
+  draw();
+});
+A.addEventListener('loadedmetadata', draw);
+A.addEventListener('ended', () => {
+  phase = 'ended';
+  markExamDone();
+  setBtn();
+  hint.textContent = '听力已播完 · 已解锁本套精听原文，可去“精听”或交卷看答案';
+  draw();
+});
+// 被系统 / 媒体键暂停时自动续播（模拟“停不了”）
+A.addEventListener('pause', () => {
+  if (phase === 'playing' && !A.ended) {
+    const p = A.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+});
+
+bar.addEventListener('click', () => {
+  if (phase === 'idle') toast('请先点击“开始听力”');
+  else if (phase === 'playing') toast('听力播放中：不能拖动进度条，也不能回拉或快进');
+  else toast('已经播完了，想再听请点“从头重做”');
+});
+
+/* ---------- 弹窗 / 轻提示 ---------- */
+const mask = document.getElementById('mask');
+const mTitle = document.getElementById('mTitle'), mBody = document.getElementById('mBody');
+const mOk = document.getElementById('mOk'), mCancel = document.getElementById('mCancel');
+let onOk = null, lastFocus = null;
+function openModal(opt){
+  lastFocus = document.activeElement;
+  mTitle.textContent = opt.title;
+  mBody.innerHTML = opt.body;
+  mCancel.textContent = opt.cancel || '取消';
+  mOk.textContent = opt.ok;
+  onOk = opt.onOk;
+  mask.hidden = false;
+  mCancel.focus();
+}
+function closeModal(){
+  mask.hidden = true;
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+mCancel.onclick = closeModal;
+mOk.onclick = () => { const f = onOk; closeModal(); if (f) f(); };
+mask.addEventListener('click', ev => { if (ev.target === mask) closeModal(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !mask.hidden) closeModal(); });
+
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2400);
+}
+
+/* ---------- 开始 / 从头重做 ---------- */
+function beginPlay(){
+  lastT = 0;
+  phase = 'playing';
+  try { A.currentTime = 0; } catch(e) {}
+  setBtn();
+  hint.textContent = '整段连播中 · 不可暂停、不可拖动、不可快进或回拉';
+  draw();
+  const p = A.play();
+  if (p && p.catch) p.catch(() => { phase = 'idle'; setBtn(); toast('浏览器拦住了自动播放，请再点一次“开始听力”'); });
+}
+
+playBtn.onclick = () => {
+  if (phase !== 'idle') return;
+  openModal({
+    title: '开始听力前，请确认',
+    body: '<ul>' +
+      '<li><span class="mk">1</span><span>我在安静的环境里，耳机已戴好、音量已调合适。</span></li>' +
+      '<li class="warn"><span class="mk">2</span><span>点击确认后<b>立刻开始播放</b>，中途<b>不能暂停</b>。</span></li>' +
+      '<li class="warn"><span class="mk">3</span><span>进度条已锁定：<b>不能拖动，也不能快进或回拉</b>。</span></li>' +
+      '<li><span class="mk">4</span><span>中途反悔了，可以点旁边出现的“终止听力”立刻停下——会清空本次作答，回到未开始的状态。</span></li>' +
+      '<li class="warn"><span class="mk">5</span><span>只有完整听到音频结束才会解锁本套“精听”的原文；中途终止或退出不会解锁。</span></li>' +
+      '</ul>',
+    cancel: '还没准备好',
+    ok: '我确认，开始播放',
+    onOk: beginPlay
+  });
+};
+
+/* ---------- 终止听力 ---------- */
+abortBtn.onclick = () => {
+  if (phase !== 'playing') return;
+  openModal({
+    title: '要终止本次听力吗？',
+    body: '<p>终止后会<b>立刻停止播放</b>，进度回到 0:00，<b>本次已选的答案也会清空</b>。</p>' +
+          '<p>想再听，需要重新点“开始听力”并再确认一次。</p>' +
+          '<p class="bye">下次记得准备好哦～</p>',
+    cancel: '继续听',
+    ok: '确认终止',
+    onOk: terminateListening
+  });
+};
+
+function terminateListening(){
+  phase = 'idle';
+  try { A.pause(); A.currentTime = 0; } catch(e) {}
+  lastT = 0;
+  draw();
+  clearAnswers();
+  setBtn();
+  hint.textContent = '点击“开始听力”：确认后整段连播，不能暂停；完整听完后解锁本套精听原文';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast('已终止 · 下次记得准备好哦～');
+}
+
+window.addEventListener('beforeunload', ev => {
+  if (phase === 'playing') { ev.preventDefault(); ev.returnValue = ''; }
+});
+/* ---------- 题目 ---------- */
+const paper = document.getElementById('paper');
+const bySec = { A: [], B: [], C: [] };
+E.qs.forEach(q => bySec[q.sec].push(q));
+const SECNAME = { A: 'Section A　新闻', B: 'Section B　长对话', C: 'Section C　短文' };
+
+Object.keys(bySec).forEach(s => {
+  const list = bySec[s];
+  if (!list.length) return;
+  const h = document.createElement('div');
+  h.className = 'sec';
+  h.innerHTML = '<h2>' + SECNAME[s] + '</h2><span>第 ' + list[0].no + '–' + list[list.length-1].no + ' 题</span>';
+  paper.appendChild(h);
+  let lastP = null;
+  list.forEach(q => {
+    if (q.p !== lastP) {
+      const c = document.createElement('div');
+      c.className = 'cue';
+      c.textContent = q.cue;
+      paper.appendChild(c);
+      lastP = q.p;
+    }
+    const el = document.createElement('div');
+    el.className = 'q';
+    el.dataset.no = q.no;
+    el.setAttribute('role','group');
+    el.setAttribute('aria-label','第 ' + q.no + ' 题');
+    el.innerHTML = '<p class="q-stem"><span class="n">' + q.no + '.</span><span>' + q.en + '</span></p>' +
+      q.opts.map((o,i) => '<div class="opt" role="radio" tabindex="0" aria-checked="false" data-k="' + LET[i] + '"><span class="k">' + LET[i] + '</span><span>' + o + '</span></div>').join('') +
+      '<div class="q-foot"></div>' +
+      '<div class="q-ex"></div>';
+    el.querySelectorAll('.opt').forEach(o => {
+      o.onclick = () => {
+        if (graded) return;
+        store[q.no] = o.dataset.k;
+        persist();
+        el.querySelectorAll('.opt').forEach(x => {
+          x.classList.toggle('pick', x === o);
+          x.setAttribute('aria-checked', x === o ? 'true' : 'false');
+        });
+        updateDone();
+      };
+      o.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); o.click(); } });
+    });
+    paper.appendChild(el);
+  });
+});
+
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+function updateDone(){
+  document.getElementById('doneN').textContent = Object.keys(store).filter(n => store[n]).length;
+}
+function restore(){
+  E.qs.forEach(q => {
+    const k = store[q.no];
+    if (!k) return;
+    const el = paper.querySelector('.q[data-no="' + q.no + '"]');
+    el.querySelectorAll('.opt').forEach(o => {
+      const on = o.dataset.k === k;
+      o.classList.toggle('pick', on);
+      o.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  });
+  updateDone();
+}
+restore();
+
+/* ---------- 交卷 ---------- */
+const gradeBtn = document.getElementById('grade'), resetBtn = document.getElementById('reset');
+const result = document.getElementById('result');
+
+gradeBtn.onclick = () => {
+  graded = true;
+  let right = 0, answered = 0;
+  E.qs.forEach(q => {
+    const el = paper.querySelector('.q[data-no="' + q.no + '"]');
+    const pick = store[q.no];
+    if (pick) answered++;
+    if (q.ans && pick === q.ans) right++;
+    el.querySelectorAll('.opt').forEach(o => {
+      o.classList.remove('pick');
+      if (q.ans && o.dataset.k === q.ans) o.classList.add('right');
+      else if (pick && o.dataset.k === pick) o.classList.add('wrong');
+    });
+    const f = el.querySelector('.q-foot');
+    f.className = 'q-foot on';
+    f.innerHTML = pick
+      ? (q.ans ? (pick === q.ans ? '<span style="color:var(--ok)">✔ 答对</span>' : '<span style="color:var(--accent)">✘ 你选了 ' + pick + '</span>') + '　正确答案 <b>' + q.ans + '</b>' : '<span style="color:var(--faint)">本题暂无答案</span>')
+      : (q.ans ? '<span style="color:var(--faint)">未作答</span>　正确答案 <b>' + q.ans + '</b>' : '<span style="color:var(--faint)">本题暂无答案</span>');
+    const xb = el.querySelector('.q-ex');
+    xb.innerHTML = '<p><span class="lab">解析</span>' + (q.ans ? '<b>答案为 ' + q.ans + '。</b>' : '<b>暂无答案</b>') + (q.ex || '') + ((q.ex) ? '' : '<span style="color:var(--faint)">（本题暂无文字解析）</span>') + '</p>' +
+      (q.exd ? '<p><span class="lab">干扰项排除</span>' + q.exd + '</p>' : '');
+    xb.classList.add('on');
+  });
+  const pct = Math.round(right / E.qs.length * 100);
+  result.innerHTML = '答对 <b class="' + (pct >= 60 ? 'good' : 'bad') + '">' + right + ' / ' + E.qs.length + '</b>　正确率 ' + pct + '%　已答 ' + answered + ' 题';
+  gradeBtn.disabled = true;
+  gradeBtn.style.opacity = .45;
+};
+
+function clearAnswers(){
+  store = {}; persist(); graded = false;
+  paper.querySelectorAll('.opt').forEach(o => { o.className = 'opt'; o.setAttribute('aria-checked','false'); });
+  paper.querySelectorAll('.q-foot').forEach(f => { f.className = 'q-foot'; f.innerHTML = ''; });
+  paper.querySelectorAll('.q-ex').forEach(x => { x.className = 'q-ex'; x.innerHTML = ''; });
+  result.innerHTML = '';
+  gradeBtn.disabled = false;
+  gradeBtn.style.opacity = 1;
+  updateDone();
+}
+
+resetBtn.onclick = () => {
+  if (phase === 'idle') {
+    clearAnswers();
+    A.currentTime = 0; draw();
+    toast('已清空作答');
+    return;
+  }
+  openModal({
+    title: '从头重做？',
+    body: '<p>会清空你已选的全部答案，并让听力<b>从第 1 秒重新开始播放</b>。重新开始后同样不能暂停、不能拖动进度条。</p>',
+    cancel: '算了',
+    ok: '清空并从头开始',
+    onOk: () => {
+      clearAnswers();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      beginPlay();
+    }
+  });
+};
+draw();
+</script>
+<script>
+(function(){
+  var sel = document.getElementById('setJump');
+  if (!sel) return;
+  sel.addEventListener('change', function(){
+    var mode = location.pathname.indexOf('exam.html') >= 0 ? 'exam.html' : 'listening.html';
+    if (mode === 'exam.html' && typeof phase !== 'undefined' && phase === 'playing') {
+      if (!confirm('正在模拟中，切换套题会结束当前模拟，确定切换吗？')) { sel.value = '2023-06-2'; return; }
+    }
+    location.href = '../' + encodeURIComponent(this.value) + '/' + mode;
+  });
+})();
+</script>
+</body>
+</html>
