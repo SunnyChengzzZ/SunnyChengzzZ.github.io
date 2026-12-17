@@ -1,0 +1,66 @@
+name: Patch CET4 translations and back label
+
+on:
+  push:
+    paths:
+      - ".github/workflows/patch-cet4-texts.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: patch-cet4-texts
+  cancel-in-progress: true
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch listening and exam pages
+        run: |
+          set -e
+          python3 - <<'PY'
+          import glob, sys
+
+          n = 0
+          for p in sorted(glob.glob('cet4/*/listening.html')):
+              s = open(p, encoding='utf-8').read()
+              for a, b in [('let showZh = true;', 'let showZh = false;'), ('let showQZh = true;', 'let showQZh = false;'), ('<span>回到首页</span>', '<span>返回</span>')]:
+                  if a in s:
+                      s = s.replace(a, b)
+              if 'let showZh = false;' not in s or 'let showQZh = false;' not in s or '<span>返回</span>' not in s:
+                  sys.exit('bad listening page: ' + p)
+              open(p, 'w', encoding='utf-8').write(s)
+              n += 1
+
+          m = 0
+          for p in sorted(glob.glob('cet4/*/exam.html')):
+              s = open(p, encoding='utf-8').read()
+              if '<span>回到首页</span>' in s:
+                  s = s.replace('<span>回到首页</span>', '<span>返回</span>')
+              if '<span>返回</span>' not in s:
+                  sys.exit('bad exam page: ' + p)
+              open(p, 'w', encoding='utf-8').write(s)
+              m += 1
+
+          swp = 'cet4/sw.js'
+          sw = open(swp, encoding='utf-8').read()
+          sw = sw.replace('cet4-pages-v1', 'cet4-pages-v2')
+          open(swp, 'w', encoding='utf-8').write(sw)
+
+          print('patched listening', n, 'exam', m, flush=True)
+          if n != 41 or m != 41:
+              sys.exit('unexpected page counts')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cet4
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "Hide translations by default and shorten back label"
+          git push
