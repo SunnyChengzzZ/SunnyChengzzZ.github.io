@@ -1,8 +1,22 @@
 // 留言板服务地址（Netlify Functions + Waline）
 window.WALINE_SERVER_URL = 'https://sunnycheng-waline.netlify.app/.netlify/functions/comment';
 
-// 英语四六级页：目前只保留「听力」一个章节，并把四级听力真题库入口放到页面最上面
+// 首页和英语页面：目前只有听力内容
 (function () {
+  function updateCoverEntry() {
+    var btn = document.querySelector('.entry[data-go="cet"]');
+    if (!btn) return;
+    btn.setAttribute('aria-label', '打开英语四六级听力');
+    var title = btn.querySelector('.entry-title');
+    if (title) title.textContent = '英语四六级听力';
+    var desc = btn.querySelector('.entry-desc');
+    if (desc) desc.textContent = '四级听力真题，先模拟、后精听';
+    var ch = btn.querySelector('.entry-chapters');
+    if (ch) ch.textContent = '2017–2026 · 41 套真题 · 精听 / 模拟';
+    var meta = btn.querySelector('.entry-meta');
+    if (meta) meta.textContent = '41 套 · 精听 + 模拟';
+  }
+
   function setupCetPage() {
     var view = document.getElementById('cetView');
     if (!view) return;
@@ -58,6 +72,11 @@ window.WALINE_SERVER_URL = 'https://sunnycheng-waline.netlify.app/.netlify/funct
       else view.insertBefore(a, view.firstChild);
     }
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupCetPage);
-  else setupCetPage();
+
+  function init() {
+    updateCoverEntry();
+    setupCetPage();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
