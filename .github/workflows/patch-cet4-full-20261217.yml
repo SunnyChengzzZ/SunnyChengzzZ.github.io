@@ -1,0 +1,44 @@
+name: Deploy CET4 clean data and UI fixes
+
+on:
+  push:
+    paths:
+      - ".github/workflows/patch-cet4-full-20261217.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: patch-cet4-full-20261217
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply full CET4 update
+        run: |
+          set -e
+          curl -fsSL --retry 3 --max-time 90 -X POST "https://temp.sh/TYzhA/cet4_fix_20261217.zip" -o /tmp/cet4_fix.zip
+          rm -rf /tmp/cet4_fix && mkdir -p /tmp/cet4_fix
+          unzip -q /tmp/cet4_fix.zip -d /tmp/cet4_fix
+          test -f /tmp/cet4_fix/cet4/sw.js
+          test -f /tmp/cet4_fix/cet4/2026-06-2/listening.html
+          n=$(find /tmp/cet4_fix/cet4 -name listening.html | wc -l)
+          test "$n" = "41"
+          cp -a /tmp/cet4_fix/cet4/. cet4/
+          grep -q "let showText = false;" cet4/2026-06-2/listening.html
+          grep -q "cet4-pages-v4" cet4/sw.js
+          grep -q "hptMfglprv" cet4/2026-06-1/listening.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cet4
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "Deploy clean CET4 question bank, default hidden transcript, fixed audio start"
+          git push
