@@ -3,56 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>考试笔记 · 微积分 / 英语四六级</title>
-<meta name="description" content="两份考试笔记：微积分的导数、极限、积分与易错点；英语四六级的题型分值、时间分配与各模块得分顺序。">
+<title>太阳橘听力工作站</title>
+<meta name="description" content="太阳橘听力工作站：英语四六级听力真题、题型分值、时间分配与各模块得分顺序。">
 <meta name="theme-color" content="#FBFAF7">
-<meta property="og:title" content="考试笔记 · 微积分 / 英语四六级">
-<meta property="og:description" content="微积分核心公式与易错点，英语四六级题型地图与得分顺序。">
-<script>
-  (function () {
-    var urls = [
-      'https://cdn.bootcdn.net/ajax/libs/KaTeX/0.16.9/katex.min.css',
-      'https://lib.baomitu.com/KaTeX/0.16.9/katex.min.css',
-      'https://fastly.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css'
-    ];
-    var i = 0;
-    (function next() {
-      if (i >= urls.length) return;
-      var l = document.createElement('link');
-      l.rel = 'stylesheet';
-      l.href = urls[i++];
-      l.onerror = next;
-      document.head.appendChild(l);
-    })();
-  })();
-</script>
+<meta property="og:title" content="太阳橘听力工作站">
+<meta property="og:description" content="英语四六级听力真题与备考笔记。">
 <link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@waline/client@3/dist/waline.css">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="./assets/theme.css">
 </head>
 <body>
-<a class="skip" href="#notes">跳到正文</a>
+<a class="skip" href="#cet">跳到正文</a>
 
 <!-- ============ 封面 ============ -->
 <div class="cover" id="cover">
   <div class="cover-inner">
-    <h1>两份笔记<br>陪你过期末</h1>
-    <p class="sub">微积分 · 英语四六级</p>
+    <h1>太阳橘听力工作站</h1>
+    <p class="sub">英语四六级 · 听力真题</p>
   </div>
 
-  <div class="entries">
-    <button class="entry" type="button" data-go="doc" aria-label="打开微积分笔记">
-      <span class="entry-icon" aria-hidden="true">∫</span>
-      <span class="entry-title">微积分</span>
-      <span class="entry-desc">核心公式与易错点，按章分块，考前翻一遍</span>
-      <span class="entry-chapters">导数速查 · 三角恒等 · 泰勒展开 · 积分表 · 定积分</span>
-      <span class="entry-foot">
-        <span class="entry-meta">7 章 · 40+ 公式</span>
-        <span class="entry-go">翻开<span class="entry-arrow" aria-hidden="true">→</span></span>
-      </span>
-    </button>
+  <div class="entries single">
 
-    <button class="entry" type="button" data-go="cet" aria-label="打开英语四六级笔记">
+<button class="entry" type="button" data-go="cet" aria-label="打开英语四六级笔记">
       <span class="entry-icon" aria-hidden="true">Aa</span>
       <span class="entry-title">英语四六级</span>
       <span class="entry-desc">题型地图、时间分配与得分顺序</span>
@@ -64,261 +36,6 @@
     </button>
   </div>
 </div>
-
-<!-- ============ 正文 ============ -->
-<article class="view" id="doc">
-  <div class="topbar">
-    <button class="back" type="button" data-go="cover">← 返回</button>
-    <div class="topbar-right">
-      <a class="board-link" href="#board">留言板 →</a>
-      <span class="stamp">2026 / 10 / 26</span>
-    </div>
-  </div>
-
-  <div class="doc-layout">
-  <header class="hero">
-    <h1>微积分：<em>核心公式</em><br>与易错点</h1>
-    <p class="lede">把零散的手写推导，按“求导 → 极限 → 展开 → 积分 → 定积分”的考试顺序重排。每条公式都能直接查，每个坑都标了原因。</p>
-    <ul class="meta">
-      <li>7 个模块</li>
-      <li>40+ 条公式</li>
-      <li>5 个高频易错点</li>
-    </ul>
-  </header>
-
-  <nav class="toc" aria-label="目录">
-    <a href="#c1">导数速查</a>
-    <a href="#c2">三角恒等</a>
-    <a href="#c3">极限与等价</a>
-    <a href="#c4">泰勒展开</a>
-    <a href="#c5">积分表</a>
-    <a href="#c6">定积分</a>
-    <a href="#c7">方法与易错</a>
-  </nav>
-
-  <div class="doc-main">
-  <section class="chapter" id="c1">
-    <div class="chapter-head">
-      <h2>导数速查</h2>
-    </div>
-    <p>反三角与三角函数的导数是最容易临场卡壳的一类，建议按“arc 一组、tan/cot 一组、sec/csc 一组”分开记。</p>
-
-    <div class="grid two">
-      <div class="row"><span class="label">arcsin</span><span class="fx">\((\arcsin x)'=\dfrac{1}{\sqrt{1-x^{2}}}\)</span></div>
-      <div class="row"><span class="label">arccos</span><span class="fx">\((\arccos x)'=-\dfrac{1}{\sqrt{1-x^{2}}}\)</span></div>
-      <div class="row"><span class="label">arctan</span><span class="fx">\((\arctan x)'=\dfrac{1}{1+x^{2}}\)</span></div>
-      <div class="row"><span class="label">arccot</span><span class="fx">\((\operatorname{arccot} x)'=-\dfrac{1}{1+x^{2}}\)</span></div>
-      <div class="row"><span class="label">tan</span><span class="fx">\((\tan x)'=\sec^{2}x=\tan^{2}x+1\)</span></div>
-      <div class="row"><span class="label">cot</span><span class="fx">\((\cot x)'=-\csc^{2}x\)</span></div>
-      <div class="row"><span class="label">sec</span><span class="fx">\((\sec x)'=\sec x\tan x\)</span></div>
-      <div class="row"><span class="label">csc</span><span class="fx">\((\csc x)'=-\csc x\cot x\)</span></div>
-    </div>
-
-    <div class="note">
-      <b>商法则</b>：\(\left(\dfrac{u}{v}\right)'=\dfrac{u'v-uv'}{v^{2}}\) —— 分子是「分子求导减分母求导」，顺序别记反。
-    </div>
-  </section>
-
-  <section class="chapter" id="c2">
-    <div class="chapter-head">
-      <h2>三角恒等</h2>
-    </div>
-    <p>用来降幂、化倍角。看到 \(\sin^{2}x\)、\(\cos^{2}x\) 在积分里出现，第一反应就是换成半角。</p>
-
-    <div class="grid two">
-      <div class="row"><span class="label">二倍角</span><span class="fx">\(\sin 2x=2\sin x\cos x\)</span></div>
-      <div class="row"><span class="label">二倍角</span><span class="fx">\(\cos 2x=\cos^{2}x-\sin^{2}x\)</span></div>
-      <div class="row"><span class="label">二倍角</span><span class="fx">\(\tan 2x=\dfrac{2\tan x}{1-\tan^{2}x}\)</span></div>
-      <div class="row"><span class="label">降幂</span><span class="fx">\(\sin^{2}x=\dfrac{1-\cos 2x}{2}\)</span></div>
-      <div class="row"><span class="label">降幂</span><span class="fx">\(\cos^{2}x=\dfrac{1+\cos 2x}{2}\)</span></div>
-      <div class="row"><span class="label">倒数</span><span class="fx">\(\sec x=\dfrac{1}{\cos x},\ \csc x=\dfrac{1}{\sin x}\)</span></div>
-    </div>
-
-    <div class="ladder">
-      <div class="cap">均值不等式链</div>
-      <div class="line">
-        <span>\(\dfrac{2ab}{a+b}\ \le\ \sqrt{ab}\ \le\ \dfrac{a+b}{2}\ \le\ \sqrt{\dfrac{a^{2}+b^{2}}{2}}\)</span>
-      </div>
-      <div class="line"><span class="lt">常用</span><span>\(a+b\ \ge\ 2\sqrt{ab}\quad(a,b>0)\)</span></div>
-    </div>
-  </section>
-
-  <section class="chapter" id="c3">
-    <div class="chapter-head">
-      <h2>极限与等价无穷小</h2>
-    </div>
-    <p>两个重要极限是所有等价替换的源头。真正拉开差距的，是知道什么时候<strong>不能</strong>替换。</p>
-
-    <div class="grid two">
-      <div class="row"><span class="label">重要极限</span><span class="fx">\(\lim\limits_{x\to 0}(1+x)^{\frac{1}{x}}=e\)</span></div>
-      <div class="row"><span class="label">重要极限</span><span class="fx">\(\lim\limits_{x\to\infty}\left(1+\dfrac{1}{x}\right)^{x}=e\)</span></div>
-    </div>
-
-    <div class="note">
-      <b>极限结论</b>：若 \(\lim\dfrac{u(x)}{v(x)}=A\)（\(v(x)\to 0\)），则<br>
-      \(A\) 为有限数 ⇒ 分子必须 \(u(x)\to 0\)；\(A=\infty\) ⇒ 分母必须 \(v(x)\to 0\)。<br>
-      于是：\(\dfrac{0}{0}\) 型结果<b>可能有限也可能无穷</b>；\(\dfrac{C}{0}\) 型必为 \(\infty\)；\(\dfrac{0}{C}\) 型必为 \(0\)。
-    </div>
-
-    <div class="grid two" style="margin-top:22px">
-      <div class="row"><span class="label">\(x\to 0\)</span><span class="fx">\(\sin x\sim x,\ \arcsin x\sim x\)</span></div>
-      <div class="row"><span class="label">\(x\to 0\)</span><span class="fx">\(\tan x\sim x,\ \arctan x\sim x\)</span></div>
-      <div class="row"><span class="label">\(x\to 0\)</span><span class="fx">\(\ln(1+x)\sim x,\ e^{x}-1\sim x\)</span></div>
-      <div class="row"><span class="label">\(x\to 0\)</span><span class="fx">\(a^{x}-1\sim x\ln a\)</span></div>
-      <div class="row"><span class="label">\(x\to 0\)</span><span class="fx">\((1+x)^{n}-1\sim nx\)</span></div>
-      <div class="row"><span class="label">\(x\to 0\)</span><span class="fx">\(\sqrt{1+x}-1\sim \dfrac{x}{2},\ \sqrt[n]{1+x}-1\sim\dfrac{x}{n}\)</span></div>
-      <div class="row"><span class="label">\(x\to 0\)</span><span class="fx">\(1-\cos x\sim \dfrac{x^{2}}{2}\)</span></div>
-      <div class="row"><span class="label">\(x\to 0\)</span><span class="fx">\(\tan x-\sin x\sim \dfrac{x^{3}}{2}\)</span></div>
-    </div>
-
-    <div class="warn">
-      <h3><span class="flag">易错</span>加减不能直接替换</h3>
-      <ol>
-        <li>等价无穷小替换只对<b>乘除</b>成立，遇到加减要先变形（提取公因子、通分、化乘除）。</li>
-        <li>反例：求 \(\lim\limits_{x\to 0}\dfrac{e^{x}-e^{\sin x}}{x-\sin x}\)。直接把分子换成 \(x-\sin x\) 得 1，是<b>错解</b>。</li>
-        <li>正解：提 \(e^{\sin x}\) 出来，\(\lim e^{\cdot}\cdot\lim\dfrac{e^{x-\sin x}-1}{x-\sin x}=\lim\dfrac{x-\sin x}{x-\sin x}=1\)，答案是 \(1\) —— 数值巧合相同，但过程必须正确。</li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="chapter" id="c4">
-    <div class="chapter-head">
-      <h2>泰勒展开：高阶等价</h2>
-    </div>
-    <p>一阶等价分不出胜负时，往上再展一项。麦克劳林公式是这些结论的来源，记住结论能省一半时间。</p>
-
-    <div class="grid two">
-      <div class="row"><span class="label">三阶</span><span class="fx">\(x-\sin x\sim\dfrac{x^{3}}{6}\)</span></div>
-      <div class="row"><span class="label">三阶</span><span class="fx">\(\arcsin x-x\sim\dfrac{x^{3}}{6}\)</span></div>
-      <div class="row"><span class="label">三阶</span><span class="fx">\(\tan x-x\sim\dfrac{x^{3}}{3}\)</span></div>
-      <div class="row"><span class="label">三阶</span><span class="fx">\(x-\arctan x\sim\dfrac{x^{3}}{3}\)</span></div>
-    </div>
-
-    <div class="ladder">
-      <div class="cap">二阶：从小到大</div>
-      <div class="line">
-        <span>\(\dfrac{x}{1+x}\)</span><span class="lt">&lt;</span>
-        <span>\(\ln(1+x)\)</span><span class="lt">&lt;</span>
-        <span>\(x\)</span><span class="lt">&lt;</span>
-        <span>\(e^{x}-1\)</span><span class="lt">&lt;</span>
-        <span>\(\dfrac{x}{1-x}\)</span>
-        <span style="flex:1"></span>
-        <span class="lt">（\(0&lt;x&lt;1\)，均差约 \(\frac{x^{2}}{2}\)）</span>
-      </div>
-      <div class="cap" style="margin-top:18px">三阶：从小到大</div>
-      <div class="line">
-        <span>\(\arctan x\)</span><span class="lt">&lt;</span>
-        <span>\(\sin x\)</span><span class="lt">&lt;</span>
-        <span>\(x\)</span><span class="lt">&lt;</span>
-        <span>\(\arcsin x\)</span><span class="lt">&lt;</span>
-        <span>\(\tan x\)</span>
-        <span style="flex:1"></span>
-        <span class="lt">（均差约 \(\frac{x^{3}}{6}\) 量级）</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="chapter" id="c5">
-    <div class="chapter-head">
-      <h2>不定积分公式表</h2>
-    </div>
-    <p>前三条是地基，4–5 条和 8–13 条是命题人最爱考的“看起来不认识”。带参数 \(a\) 的几条建议连同结构一起背。</p>
-
-    <div class="grid two">
-      <div class="row"><span class="label">1</span><span class="fx">\(\displaystyle\int x^{\alpha}dx=\dfrac{x^{\alpha+1}}{\alpha+1}+C\ (\alpha\neq-1)\)</span></div>
-      <div class="row"><span class="label">2</span><span class="fx">\(\displaystyle\int\dfrac{dx}{x}=\ln|x|+C\)</span></div>
-      <div class="row"><span class="label">3</span><span class="fx">\(\displaystyle\int a^{x}dx=\dfrac{a^{x}}{\ln a}+C\)</span></div>
-      <div class="row"><span class="label">4</span><span class="fx">\(\displaystyle\int\sec x\,dx=\ln|\sec x+\tan x|+C\)</span></div>
-      <div class="row"><span class="label">5</span><span class="fx">\(\displaystyle\int\csc x\,dx=\ln|\csc x-\cot x|+C\)</span></div>
-      <div class="row"><span class="label">6</span><span class="fx">\(\displaystyle\int\dfrac{du}{u}=\ln|u|+C\)</span></div>
-      <div class="row"><span class="label">7</span><span class="fx">\(\displaystyle\int\dfrac{du}{1+u^{2}}=\arctan u+C\)</span></div>
-      <div class="row"><span class="label">8</span><span class="fx">\(\displaystyle\int\dfrac{x}{1+x^{2}}dx=\dfrac{1}{2}\ln(1+x^{2})+C\)</span></div>
-      <div class="row"><span class="label">9</span><span class="fx">\(\displaystyle\int\dfrac{dx}{x^{2}+a^{2}}=\dfrac{1}{a}\arctan\dfrac{x}{a}+C\)</span></div>
-      <div class="row"><span class="label">10</span><span class="fx">\(\displaystyle\int\dfrac{dx}{x^{2}-a^{2}}=\dfrac{1}{2a}\ln\left|\dfrac{x-a}{x+a}\right|+C\)</span></div>
-      <div class="row"><span class="label">10′</span><span class="fx">\(\displaystyle\int\dfrac{dx}{a^{2}-x^{2}}=\dfrac{1}{2a}\ln\left|\dfrac{a+x}{a-x}\right|+C\)</span></div>
-      <div class="row"><span class="label">11</span><span class="fx">\(\displaystyle\int\dfrac{dx}{\sqrt{a^{2}-x^{2}}}=\arcsin\dfrac{x}{a}+C\)</span></div>
-      <div class="row"><span class="label">12</span><span class="fx">\(\displaystyle\int\dfrac{dx}{\sqrt{x^{2}+a^{2}}}=\ln\left|x+\sqrt{x^{2}+a^{2}}\right|+C\)</span></div>
-      <div class="row"><span class="label">13</span><span class="fx">\(\displaystyle\int\dfrac{dx}{\sqrt{x^{2}-a^{2}}}=\ln\left|x+\sqrt{x^{2}-a^{2}}\right|+C\)</span></div>
-    </div>
-
-    <div class="note">
-      <b>换元例子</b>：\(\displaystyle\int \sqrt{x}\,\cos\sqrt{x}\,dx\)，令 \(t=\sqrt{x}\)，则 \(dx=2t\,dt\)，化为 \(2\displaystyle\int t^{2}\cos t\,dt\)，再用两次分部积分。
-    </div>
-  </section>
-
-  <section class="chapter" id="c6">
-    <div class="chapter-head">
-      <h2>定积分：性质与变上限求导</h2>
-    </div>
-    <p>定积分这一章考的不是算，是“估值”和“求导”。变上限求导只要记住一句话：<b>上限代入、下限代入、各自乘导数、相减</b>。</p>
-
-    <div class="grid two">
-      <div class="row"><span class="label">单位圆</span><span class="fx">\(\displaystyle\int_{-1}^{1}\sqrt{1-x^{2}}\,dx=\dfrac{\pi}{2}\)</span></div>
-      <div class="row"><span class="label">上半圆</span><span class="fx">\(\displaystyle\int_{0}^{1}\sqrt{1-x^{2}}\,dx=\dfrac{\pi}{4}\)</span></div>
-      <div class="row"><span class="label">平均值</span><span class="fx">\(\bar f=\dfrac{1}{b-a}\displaystyle\int_{a}^{b}f(x)\,dx\)</span></div>
-      <div class="row"><span class="label">估值定理</span><span class="fx">\(m(b-a)\le\displaystyle\int_{a}^{b}f\,dx\le M(b-a)\)</span></div>
-      <div class="row"><span class="label">保序性</span><span class="fx">\(f\ge g\Rightarrow\displaystyle\int_{a}^{b}f\ge\int_{a}^{b}g\)</span></div>
-      <div class="row"><span class="label">奇函数</span><span class="fx">\(y=\ln\left(x+\sqrt{1+x^{2}}\right)\) 为奇函数</span></div>
-    </div>
-
-    <div class="eg">
-      <span class="tag">变上限求导</span>
-      <p>$$F(x)=\int_{v(x)}^{\varphi(x)}f(t)\,dt\ \Longrightarrow\ F'(x)=f\big(\varphi(x)\big)\varphi'(x)-f\big(v(x)\big)v'(x)$$</p>
-      <p>例：\(F(x)=\displaystyle\int_{0}^{x^{2}}\sqrt{1+t}\,dt\)，则 \(F'(x)=\sqrt{1+x^{2}}\cdot 2x\)。</p>
-    </div>
-
-    <div class="warn">
-      <h3><span class="flag">例外</span>两个上限/下限的情况</h3>
-      <ol>
-        <li>上限不是单纯的 \(x\) 而是 \(u(x)\)：替换完<b>还要乘 \(u'(x)\)</b>。</li>
-        <li>下限是变量：\(\dfrac{d}{dx}\displaystyle\int_{x}^{a}f(t)dt=-f(x)\)，<b>替换完要加负号</b>。</li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="chapter" id="c7">
-    <div class="chapter-head">
-      <h2>方法与易错清单</h2>
-    </div>
-
-    <div class="grid two">
-      <div class="row"><span class="label">连续 / 可导</span><span class="fx">可导必连续，连续不一定可导</span></div>
-      <div class="row"><span class="label">典型不可导</span><span class="fx">\(f(x)=|x-a|\) 在 \(x=a\) 处不可导</span></div>
-      <div class="row"><span class="label">可导判定</span><span class="fx">\(f=(x-a)\varphi(x)\)，\(\varphi\) 在 \(a\) 连续 \(\Rightarrow\) \(f\) 在 \(a\) 可导 \(\iff\varphi(a)=0\)</span></div>
-      <div class="row"><span class="label">分部积分</span><span class="fx">\(\displaystyle\int u\,dv=uv-\int v\,du\)</span></div>
-    </div>
-
-    <div class="note">
-      <b>“反对幂指三”</b>：选 \(u\) 的顺序是 反三角 → 对数 → 幂函数 → 指数 → 三角。前面的当 \(u\)，后面的凑成 \(dv\)。
-    </div>
-
-    <div class="warn">
-      <h3><span class="flag">易错</span>五个高频错误</h3>
-      <ol>
-        <li>加减里乱用等价无穷小 —— 只在乘除中成立。</li>
-        <li>变上限是复合函数忘了乘导数，或下限为变量忘了负号。</li>
-        <li>\(\displaystyle\int\frac{dx}{x}\) 写成 \(\ln x\)，漏了绝对值。</li>
-        <li>商法则记成 \(\dfrac{u'v+uv'}{v^{2}}\)，符号错。</li>
-        <li>\(x-\sin x\) 当成 \(0\) —— 它其实是 \(\dfrac{x^{3}}{6}\) 量级。</li>
-      </ol>
-    </div>
-  </section>
-
-  <a class="cta" href="#board">
-    <span>
-      <span class="t">有想法？去留言板说</span>
-      <span class="d">不用注册，写下就行；回复我来。</span>
-    </span>
-    <span class="arrow">→</span>
-  </a>
-
-  <footer class="end">
-    <span>整理自 2026.10.26 手写笔记</span>
-    <span>共 7 章 · 13 页</span>
-  </footer>
-  </div>
-  </div>
-</article>
 
 <!-- ============ 英语四六级 ============ -->
 <article class="view" id="cetView">
@@ -537,50 +254,16 @@
 
 <script>
   (function () {
-    var pairs = [
-      ['https://cdn.bootcdn.net/ajax/libs/KaTeX/0.16.9/katex.min.js',
-       'https://cdn.bootcdn.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js'],
-      ['https://lib.baomitu.com/KaTeX/0.16.9/katex.min.js',
-       'https://lib.baomitu.com/KaTeX/0.16.9/contrib/auto-render.min.js'],
-      ['https://fastly.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js',
-       'https://fastly.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js']
-    ];
-    var i = 0;
-    function load(src) {
-      return new Promise(function (resolve, reject) {
-        var el = document.createElement('script');
-        el.src = src;
-        el.onload = resolve;
-        el.onerror = reject;
-        document.head.appendChild(el);
-      });
-    }
-    (function tryNext() {
-      if (i >= pairs.length) return;
-      var p = pairs[i++];
-      load(p[0]).then(function () { return load(p[1]); })
-        .then(function () { window.dispatchEvent(new Event('katex:ready')); })
-        .catch(tryNext);
-    })();
-  })();
-</script>
-<script>
-  (function () {
     var cover = document.getElementById('cover');
-    var doc = document.getElementById('doc');
     var cetView = document.getElementById('cetView');
     var boardView = document.getElementById('boardView');
-    var lastDoc = 'doc'; // 留言板返回时回到哪一份笔记
 
     function show(view) {
-      if (view === 'doc' || view === 'cet') lastDoc = view;
       cover.classList.toggle('is-hidden', view !== 'cover');
-      doc.classList.toggle('is-open', view === 'doc');
       cetView.classList.toggle('is-open', view === 'cet');
       boardView.classList.toggle('is-open', view === 'board');
       if (view === 'cover') { window.scrollTo(0, 0); }
       if (view === 'board') window.dispatchEvent(new Event('board:open'));
-      if (view === 'doc') requestAnimationFrame(renderMath);
     }
 
     var chapterRe = /^#[\w-]+$/;
@@ -598,7 +281,7 @@
     function viewOfAnchor(hash) {
       var el = chapterEl(hash);
       if (!el) return null;
-      return el.closest('#cetView') ? 'cet' : 'doc';
+      return el.closest('#cetView') ? 'cet' : null;
     }
 
     function scrollToChapter(hash) {
@@ -609,7 +292,6 @@
     function route() {
       var h = location.hash;
       if (h === '#board') { show('board'); return; }
-      if (h === '#notes') { show('doc'); return; }
       if (h === '#cet') { show('cet'); return; }
       var which = viewOfAnchor(h);
       if (which) {
@@ -621,7 +303,7 @@
       show('cover');
     }
 
-    var goMap = { cover: '', doc: '#notes', cet: '#cet' };
+    var goMap = { cover: '', cet: '#cet' };
 
     function go(hash) {
       if (location.hash === hash) { route(); return; }
@@ -630,21 +312,10 @@
       show('cover');
     }
 
-    function renderMath() {
-      if (!window.renderMathInElement) return;
-      window.renderMathInElement(doc, {
-        delimiters: [
-          { left: '$$', right: '$$', display: true },
-          { left: '\\(', right: '\\)', display: false }
-        ],
-        throwOnError: false
-      });
-    }
-
     document.querySelectorAll('[data-go]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var target = btn.getAttribute('data-go');
-        if (target === 'lastdoc') { go(lastDoc === 'cet' ? '#cet' : '#notes'); return; }
+        if (target === 'lastdoc') { go('#cet'); return; }
         go(goMap[target] === undefined ? '' : goMap[target]);
       });
     });
@@ -653,11 +324,11 @@
       a.addEventListener('click', function (e) { e.preventDefault(); go('#board'); });
     });
 
-    // 目录：不切换页面，只把右侧正文滚到对应章节（两份笔记各管各的）
+    // 目录：不切换页面，只把右侧正文滚到对应章节
     Array.prototype.slice.call(document.querySelectorAll('nav.toc')).forEach(function (nav) {
       var view = nav.closest('.view');
       if (!view) return;
-      var name = view.id === 'cetView' ? 'cet' : 'doc';
+      var name = 'cet';
       var links = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]'));
 
       nav.setActive = function (hash) {
@@ -699,23 +370,12 @@
 
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      if (location.hash === '#board') go(lastDoc === 'cet' ? '#cet' : '#notes');
-      else if (doc.classList.contains('is-open') || cetView.classList.contains('is-open')) go('');
+      if (location.hash === '#board') go('#cet');
+      else if (cetView.classList.contains('is-open')) go('');
     });
 
     window.addEventListener('hashchange', route);
     window.addEventListener('popstate', route);
-    window.addEventListener('katex:ready', function () {
-      if (!doc.classList.contains('is-open')) return;
-      renderMath();
-      // 公式渲染会改变高度，渲染完成后再校准一次锚点位置
-      if (pendingAnchor) {
-        var h = pendingAnchor;
-        pendingAnchor = null;
-        setTimeout(function () { scrollToChapter(h); }, 80);
-      }
-    });
-
     route();
   })();
 </script>

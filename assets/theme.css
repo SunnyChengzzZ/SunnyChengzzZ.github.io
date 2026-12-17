@@ -84,7 +84,7 @@
     font-weight:300;
     font-variant-numeric:tabular-nums;
   }
-  /* —— 封面：两个入口卡片 —— */
+  /* —— 封面：入口卡片 —— */
   .entries{
     position:relative;
     display:grid;
@@ -92,6 +92,10 @@
     gap:20px;
     width:100%;
     max-width:760px;
+  }
+  .entries.single{
+    grid-template-columns:minmax(0,1fr);
+    max-width:480px;
   }
   .entry{
     position:relative;
