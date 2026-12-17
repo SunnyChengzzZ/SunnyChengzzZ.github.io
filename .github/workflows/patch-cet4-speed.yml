@@ -1,0 +1,39 @@
+name: Patch CET4 speed
+
+on:
+  push:
+    paths:
+      - ".github/workflows/patch-cet4-speed.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: patch-cet4-speed
+  cancel-in-progress: true
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply speed patch
+        run: |
+          set -e
+          curl -fsSL --retry 3 --max-time 90 -X POST "https://temp.sh/dBuOx/speed_patch.zip" -o /tmp/speed_patch.zip
+          rm -rf /tmp/speed_patch && mkdir -p /tmp/speed_patch
+          unzip -q /tmp/speed_patch.zip -d /tmp/speed_patch
+          cp /tmp/speed_patch/sw.js cet4/sw.js
+          cp /tmp/speed_patch/sw-register.js cet4/sw-register.js
+          python3 /tmp/speed_patch/patch_speed.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cet4
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "Precache CET4 pages and load audio on demand"
+          git push
