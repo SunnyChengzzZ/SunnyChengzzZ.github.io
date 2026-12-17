@@ -205,8 +205,10 @@ try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { 
 let graded = false;
 
 /* ---------- 播放器（锁定：确认后开始，不可暂停 / 拖动 / 快进） ---------- */
-const A = new Audio(E.audio);
-A.preload = 'metadata';
+const A = new Audio();
+A.preload = 'none';
+let audioReady = false;
+function ensureAudio(){ if (!audioReady) { audioReady = true; A.src = E.audio; } }
 let phase = 'idle';       // idle 未开始 | playing 播放中 | ended 已播完
 let lastT = 0;
 
@@ -315,6 +317,7 @@ function toast(msg){
 function beginPlay(){
   lastT = 0;
   phase = 'playing';
+  ensureAudio();
   try { A.currentTime = 0; } catch(e) {}
   setBtn();
   hint.textContent = '整段连播中 · 不可暂停、不可拖动、不可快进或回拉';
@@ -483,7 +486,8 @@ function clearAnswers(){
 resetBtn.onclick = () => {
   if (phase === 'idle') {
     clearAnswers();
-    A.currentTime = 0; draw();
+    if (audioReady) { try { A.currentTime = 0; } catch(e){} }
+    draw();
     toast('已清空作答');
     return;
   }
@@ -514,5 +518,6 @@ draw();
   });
 })();
 </script>
+<script src="/cet4/sw-register.js" defer></script>
 </body>
 </html>
