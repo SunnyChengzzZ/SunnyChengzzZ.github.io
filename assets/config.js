@@ -7,10 +7,13 @@ window.WALINE_SERVER_URL = 'https://sunnycheng-waline.netlify.app/.netlify/funct
     var view = document.getElementById('cetView');
     if (!view) return;
 
-    // 1) 只保留听力章节
+    // 1) 只保留听力章节，隐藏其他章节和底部残留内容
     ['e1', 'e2', 'e4', 'e5', 'e6'].forEach(function (id) {
       var sec = view.querySelector('#' + id);
       if (sec) sec.style.display = 'none';
+    });
+    Array.prototype.slice.call(view.querySelectorAll('.cta, footer.end')).forEach(function (el) {
+      el.style.display = 'none';
     });
 
     // 2) 侧边目录只保留「听力」，并排在最上面
