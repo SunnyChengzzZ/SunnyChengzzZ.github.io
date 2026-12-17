@@ -1,0 +1,34 @@
+name: Import CET4 listening site
+
+on:
+  push:
+    paths:
+      - "cet4-import-manifest.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-cet4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and commit CET4 files
+        run: |
+          set -e
+          if [ ! -f cet4-import-manifest.txt ]; then
+            echo "Manifest already imported; nothing to do."
+            exit 0
+          fi
+          while IFS=$'\t' read -r path url; do
+            [ -z "$path" ] && continue
+            mkdir -p "cet4/$(dirname "$path")"
+            curl -fsSL --retry 3 "$url" -o "cet4/$path"
+          done < cet4-import-manifest.txt
+          rm -f cet4-import-manifest.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cet4 cet4-import-manifest.txt
+          git commit -m "Import 41 CET4 listening sets under cet4/"
+          git push
