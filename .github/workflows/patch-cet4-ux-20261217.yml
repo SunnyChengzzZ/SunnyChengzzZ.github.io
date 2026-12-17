@@ -1,0 +1,33 @@
+name: Patch CET4 UX notices and responsive
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/patch-cet4-ux-20261217.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download patch script
+        run: curl -fsSL -o /tmp/apply_updates.py "https://temp.sh/KjLIU/apply_updates.py"
+
+      - name: Apply updates
+        run: python3 /tmp/apply_updates.py
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cet4
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "cet4: back to cet notes, listen notice modal/tip, responsive mobile ipad, cache v6"
+          git push
