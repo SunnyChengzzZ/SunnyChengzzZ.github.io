@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - '.github/workflows/patch-cet4-ux-20261217.yml'
+      - '.github/scripts/patch_cet4_ux.py'
 
 permissions:
   contents: write
@@ -17,11 +18,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Download patch script
-        run: curl -fsSL -o /tmp/apply_updates.py "https://temp.sh/KjLIU/apply_updates.py"
-
       - name: Apply updates
-        run: python3 /tmp/apply_updates.py
+        run: python3 .github/scripts/patch_cet4_ux.py
 
       - name: Commit and push
         run: |
