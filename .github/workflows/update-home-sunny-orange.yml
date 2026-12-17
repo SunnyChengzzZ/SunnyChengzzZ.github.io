@@ -1,0 +1,103 @@
+name: Update homepage to Sunny Orange Listening Workstation
+
+on:
+  push:
+    paths:
+      - ".github/workflows/update-home-sunny-orange.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-home-sunny-orange
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch homepage and theme
+        run: |
+          python3 - <<'PY'
+          import re
+          p='index.html'
+          s=open(p,encoding='utf-8').read()
+          def rep(a,b):
+              global s
+              assert a in s, 'missing: '+a[:60]
+              s=s.replace(a,b,1)
+          rep('<title>考试笔记 · 微积分 / 英语四六级</title>','<title>太阳橘听力工作站</title>')
+          rep('两份考试笔记：微积分的导数、极限、积分与易错点；英语四六级的题型分值、时间分配与各模块得分顺序。','太阳橘听力工作站：英语四六级听力真题、题型分值、时间分配与各模块得分顺序。')
+          rep('<meta property="og:title" content="考试笔记 · 微积分 / 英语四六级">','<meta property="og:title" content="太阳橘听力工作站">')
+          rep('微积分核心公式与易错点，英语四六级题型地图与得分顺序。','英语四六级听力真题与备考笔记。')
+          s,n=re.subn(r'\s*<script>\s*\(function \(\) \{\s*var urls = \[.*?katex\.min\.css.*?</script>','',s,count=1,flags=re.S); assert n==1
+          rep('<a class="skip" href="#notes">跳到正文</a>','<a class="skip" href="#cet">跳到正文</a>')
+          rep('<h1>两份笔记<br>陪你过期末</h1>','<h1>太阳橘听力工作站</h1>')
+          rep('<p class="sub">微积分 · 英语四六级</p>','<p class="sub">英语四六级 · 听力真题</p>')
+          rep('<div class="entries">','<div class="entries single">')
+          s,n=re.subn(r'\s*<button class="entry" type="button" data-go="doc" aria-label="打开微积分笔记">.*?</button>\s*(?=\s*<button class="entry" type="button" data-go="cet")','\n\n',s,count=1,flags=re.S); assert n==1
+          s,n=re.subn(r'<!-- ============ 正文 ============ -->.*?(?=<!-- ============ 英语四六级 ============ -->)','',s,count=1,flags=re.S); assert n==1
+          s,n=re.subn(r'<script>\s*\(function \(\) \{\s*var pairs = \[.*?katex\.min\.js.*?</script>\s*','',s,count=1,flags=re.S); assert n==1
+          rep("    var doc = document.getElementById('doc');\n    var cetView = document.getElementById('cetView');\n    var boardView = document.getElementById('boardView');\n    var lastDoc = 'doc'; // 留言板返回时回到哪一份笔记","    var cetView = document.getElementById('cetView');\n    var boardView = document.getElementById('boardView');")
+          rep("""    function show(view) {
+              if (view === 'doc' || view === 'cet') lastDoc = view;
+              cover.classList.toggle('is-hidden', view !== 'cover');
+              doc.classList.toggle('is-open', view === 'doc');
+              cetView.classList.toggle('is-open', view === 'cet');
+              boardView.classList.toggle('is-open', view === 'board');
+              if (view === 'cover') { window.scrollTo(0, 0); }
+              if (view === 'board') window.dispatchEvent(new Event('board:open'));
+              if (view === 'doc') requestAnimationFrame(renderMath);
+            }""","""    function show(view) {
+              cover.classList.toggle('is-hidden', view !== 'cover');
+              cetView.classList.toggle('is-open', view === 'cet');
+              boardView.classList.toggle('is-open', view === 'board');
+              if (view === 'cover') { window.scrollTo(0, 0); }
+              if (view === 'board') window.dispatchEvent(new Event('board:open'));
+            }""")
+          rep("return el.closest('#cetView') ? 'cet' : 'doc';","return el.closest('#cetView') ? 'cet' : null;")
+          rep("      if (h === '#notes') { show('doc'); return; }\n","")
+          rep("var goMap = { cover: '', doc: '#notes', cet: '#cet' };","var goMap = { cover: '', cet: '#cet' };")
+          s,n=re.subn(r'\s*function renderMath\(\) \{.*?\n    \}\n','\n',s,count=1,flags=re.S); assert n==1
+          rep("if (target === 'lastdoc') { go(lastDoc === 'cet' ? '#cet' : '#notes'); return; }","if (target === 'lastdoc') { go('#cet'); return; }")
+          rep("var name = view.id === 'cetView' ? 'cet' : 'doc';","var name = 'cet';")
+          rep("    // 目录：不切换页面，只把右侧正文滚到对应章节（两份笔记各管各的）","    // 目录：不切换页面，只把右侧正文滚到对应章节")
+          rep("""      if (location.hash === '#board') go(lastDoc === 'cet' ? '#cet' : '#notes');
+              else if (doc.classList.contains('is-open') || cetView.classList.contains('is-open')) go('');""","""      if (location.hash === '#board') go('#cet');
+              else if (cetView.classList.contains('is-open')) go('');""")
+          s,n=re.subn(r'\s*window\.addEventListener\(\'katex:ready\', function \(\) \{.*?\n    \}\);\n','\n',s,count=1,flags=re.S); assert n==1
+          assert '微积分' not in s and '两份笔记' not in s and '陪你过期末' not in s and 'katex' not in s.lower() and 'renderMath' not in s and 'id="doc"' not in s
+          assert s.count('<button class="entry"')==1 and '太阳橘听力工作站' in s and 'id="cetView"' in s
+          open(p,'w',encoding='utf-8',newline='').write(s)
+          c=open('assets/theme.css',encoding='utf-8').read()
+          old="""  /* —— 封面：两个入口卡片 —— */
+            .entries{
+              position:relative;
+              display:grid;
+              grid-template-columns:repeat(2,minmax(0,1fr));
+              gap:20px;
+              width:100%;
+              max-width:760px;
+            }"""
+          assert old in c
+          new=old.replace("两个入口卡片","入口卡片")+"""
+            .entries.single{
+              grid-template-columns:minmax(0,1fr);
+              max-width:480px;
+            }"""
+          open('assets/theme.css','w',encoding='utf-8',newline='').write(c.replace(old,new,1))
+          print('patched')
+          PY
+          grep -q "太阳橘听力工作站" index.html
+          grep -q "entries single" index.html
+          test "$(grep -c '<button class="entry"' index.html)" = "1"
+          grep -q "entries.single" assets/theme.css
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html assets/theme.css
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Remove calculus notes and rename homepage to Sunny Orange Listening Workstation"
+          git push
