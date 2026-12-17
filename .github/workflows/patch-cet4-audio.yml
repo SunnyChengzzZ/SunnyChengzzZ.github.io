@@ -1,0 +1,56 @@
+name: Patch CET4 audio URLs
+
+on:
+  push:
+    paths:
+      - "cet4-audio-map.json"
+      - ".github/workflows/patch-cet4-audio.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: patch-cet4-audio
+  cancel-in-progress: true
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch audio links
+        run: |
+          set -e
+          if [ ! -f cet4-audio-map.json ]; then
+            echo "Already patched; nothing to do."
+            exit 0
+          fi
+          python3 - <<'PY'
+          import json, os, sys
+          m = json.load(open('cet4-audio-map.json', encoding='utf-8'))
+          changed = 0
+          missing = []
+          for key, url in m.items():
+              for fn in ('listening.html', 'exam.html'):
+                  p = f'cet4/{key}/{fn}'
+                  if not os.path.exists(p):
+                      missing.append(p)
+                      continue
+                  s = open(p, encoding='utf-8').read()
+                  old = f'../audio/{key}.mp3'
+                  if old in s:
+                      s = s.replace(old, url)
+                      open(p, 'w', encoding='utf-8').write(s)
+                      changed += 1
+          print('changed', changed, 'missing', missing, flush=True)
+          if missing:
+              sys.exit('Missing pages: ' + ', '.join(missing))
+          PY
+          rm -f cet4-audio-map.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cet4 cet4-audio-map.json
+          git commit -m "Point CET4 audio players to external CDN"
+          git push
