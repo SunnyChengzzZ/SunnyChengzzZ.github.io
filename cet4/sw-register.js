@@ -1,7 +1,16 @@
 (function () {
   if (!('serviceWorker' in navigator)) return;
+  var reloading = false;
+  if (navigator.serviceWorker.controller) {
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (reloading) return;
+      reloading = true;
+      location.reload();
+    });
+  }
   function start() {
     navigator.serviceWorker.register('/cet4/sw.js', { scope: '/cet4/' }).then(function (reg) {
+      try { reg.update(); } catch (e) {}
       function kick() {
         var worker = reg.active || navigator.serviceWorker.controller;
         if (worker) worker.postMessage({ type: 'CET4_PRECACHE' });

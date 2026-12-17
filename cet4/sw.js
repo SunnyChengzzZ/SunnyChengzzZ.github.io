@@ -1,5 +1,5 @@
 /* CET4 Service Worker: 预缓存页面（不缓存音频），重复访问秒开 + 后台静默更新 */
-const CACHE = 'cet4-pages-v6';
+const CACHE = 'cet4-pages-v7';
 const PRECACHE = [
   "/cet4/index.html",
   "/cet4/2017-06-1/exam.html",
@@ -144,10 +144,23 @@ self.addEventListener('fetch', function (event) {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.indexOf('/cet4/') !== 0) return;
   if (/\.(mp3|wav|m4a|ogg)$/i.test(url.pathname)) return;
+  if (url.pathname === '/cet4/sw.js' || url.pathname === '/cet4/sw-register.js') return;
 
   event.respondWith((async function () {
     const cache = await caches.open(CACHE);
     const key = cacheKey(event.request.url);
+    const isDoc = event.request.mode === 'navigate' || /\.html$/i.test(url.pathname) || url.pathname === '/cet4/' || url.pathname === '/cet4';
+    if (isDoc) {
+      try {
+        const resp = await fetch(event.request, { cache: 'no-store' });
+        if (resp && resp.ok) await cache.put(key, resp.clone());
+        return resp;
+      } catch (err) {
+        const cached = await cache.match(key);
+        if (cached) return cached;
+        return new Response('离线状态下暂无缓存', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      }
+    }
     const cached = await cache.match(key);
     const networkP = fetch(event.request).then(async function (resp) {
       if (resp && resp.ok) await cache.put(key, resp.clone());
