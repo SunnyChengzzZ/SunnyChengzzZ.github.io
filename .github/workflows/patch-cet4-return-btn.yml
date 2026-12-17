@@ -1,0 +1,64 @@
+name: Highlight CET4 return button
+
+on:
+  push:
+    paths:
+      - ".github/workflows/patch-cet4-return-btn.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: patch-cet4-return-btn
+  cancel-in-progress: true
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Move and highlight return button on all CET4 pages
+        run: |
+          python3 - <<'PY'
+          import re, glob
+          NEW_BACK = ('<a class="back" href="../index.html" aria-label="返回">'
+                      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+                      '<path d="M15 18l-6-6 6-6"/></svg><span>返回</span></a>')
+          NEW_CSS = '.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n' \
+                    '.back{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:32px;padding:0 14px 0 10px;border-radius:9px;background:var(--accent);border:1px solid var(--accent);color:#fffdf8;font-size:13.5px;font-weight:600;letter-spacing:.02em;line-height:1;text-decoration:none;box-shadow:0 2px 0 rgba(94,29,12,.22),0 4px 10px rgba(158,58,32,.18);transition:transform .15s,background .15s,box-shadow .15s,border-color .15s}\n' \
+                    '.back svg{display:block;flex:0 0 auto;width:15px;height:15px}\n' \
+                    '.back:hover{background:#8a3019;border-color:#8a3019;color:#fffdf8;transform:translateY(-1px);box-shadow:0 3px 0 rgba(94,29,12,.22),0 6px 14px rgba(158,58,32,.24)}\n' \
+                    '.back:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(94,29,12,.22),0 2px 6px rgba(158,58,32,.16)}'
+          FILES = sorted(glob.glob('cet4/*/listening.html') + glob.glob('cet4/*/exam.html'))
+          assert len(FILES) == 82, len(FILES)
+          for p in FILES:
+              s = open(p, encoding='utf-8').read()
+              s, n = re.subn(r'\.back\{font-size:13px;color:var\(--muted\);text-decoration:none;display:inline-flex;align-items:center;gap:3px(?:;margin-top:4px)?\}\s*\.back:hover\{color:var\(--accent\)\}', NEW_CSS, s, count=1)
+              assert n == 1, p + ' back css'
+              s, n = re.subn(r'\s*\.setnav \.back\{margin-top:0\}', '', s, count=1)
+              assert n == 1, p + ' setnav back css'
+              m = re.search(r'<a class="back" href="\.\./index\.html">.*?</a>', s, re.S)
+              assert m, p + ' old back'
+              s = s[:m.start()] + s[m.end():]
+              m = re.search(r'(<div class="side">\s*)(<div class="modes">.*?</div>)', s, re.S)
+              assert m, p + ' side modes'
+              s = s[:m.start()] + m.group(1) + '<div class="top-actions">' + NEW_BACK + m.group(2) + '</div>' + s[m.end():]
+              assert s.count('class="top-actions"') == 1 and s.count('class="back"') == 1 and s.count('<span>返回</span>') == 1, p + ' final'
+              open(p, 'w', encoding='utf-8', newline='').write(s)
+          sw = open('cet4/sw.js', encoding='utf-8').read()
+          assert "const CACHE = 'cet4-pages-v4';" in sw, 'sw version marker missing'
+          sw = sw.replace("const CACHE = 'cet4-pages-v4';", "const CACHE = 'cet4-pages-v5';", 1)
+          open('cet4/sw.js', 'w', encoding='utf-8', newline='').write(sw)
+          print('patched', len(FILES), 'pages; cache v5')
+          PY
+          grep -q 'class="top-actions"' cet4/2026-06-2/listening.html
+          grep -q 'class="top-actions"' cet4/2026-06-2/exam.html
+          grep -q "cet4-pages-v5" cet4/sw.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cet4
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Move return button beside mode switch and highlight it on CET4 pages"
+          git push
