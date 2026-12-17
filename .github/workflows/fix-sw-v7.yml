@@ -1,0 +1,29 @@
+name: Fix service worker cache freshness
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/fix-sw-v7.yml'
+      - '.github/scripts/fix_sw_v7.py'
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply SW fix
+        run: python3 .github/scripts/fix_sw_v7.py
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cet4/sw.js cet4/sw-register.js
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "cet4: service worker v7 network-first HTML and auto-reload on update"
+          git push
