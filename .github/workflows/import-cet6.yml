@@ -1,0 +1,36 @@
+name: Import CET6 listening site
+
+on:
+  push:
+    paths:
+      - "cet6-import-manifest.txt"
+      - ".github/workflows/import-cet6.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cet6-import
+  cancel-in-progress: true
+
+jobs:
+  import-cet6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download zip and import cet6
+        run: |
+          set -e
+          curl -fsSL --retry 5 --retry-delay 3 --max-time 120 -X POST "https://temp.sh/IbnAk/cet6_site.zip" -o /tmp/cet6.zip
+          ls -la /tmp/cet6.zip
+          rm -rf cet6
+          mkdir -p cet6
+          unzip -q /tmp/cet6.zip -d cet6
+          ls cet6 | head -20
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A cet6
+          git commit -m "Import CET6 listening site (38 sets)" || echo "no changes"
+          git push
