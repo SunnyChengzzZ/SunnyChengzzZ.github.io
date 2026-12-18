@@ -23,7 +23,7 @@ jobs:
       - name: Download zip and import
         run: |
           set -e
-          curl -fsSL --retry 5 --retry-delay 3 --max-time 120 -X POST "https://temp.sh/Xwyza/cet4_site.zip" -o /tmp/cet4.zip
+          curl -fsSL --retry 5 --retry-delay 3 --max-time 120 -X POST "https://temp.sh/PrHWJ/cet4_site.zip" -o /tmp/cet4.zip
           ls -la /tmp/cet4.zip
           rm -rf cet4
           mkdir -p cet4
