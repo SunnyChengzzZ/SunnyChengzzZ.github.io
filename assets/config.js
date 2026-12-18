@@ -67,8 +67,7 @@ window.WALINE_SERVER_URL = 'https://sunnycheng-waline.netlify.app/.netlify/funct
       document.head.appendChild(css);
       var topbar = view.querySelector('.topbar');
       var layout = view.querySelector('.doc-layout');
-      var anchor = view.querySelector('#cetBrandBar') || topbar;
-      if (anchor && anchor.parentNode === view) anchor.insertAdjacentElement('afterend', a);
+      if (topbar && topbar.parentNode === view) topbar.insertAdjacentElement('afterend', a);
       else if (layout && layout.parentNode === view) view.insertBefore(a, layout);
       else view.insertBefore(a, view.firstChild);
     }
