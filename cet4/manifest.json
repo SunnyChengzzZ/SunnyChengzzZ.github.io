@@ -15,8 +15,7 @@
   "hasAudio": true,
   "hasOptions": true,
   "hasAns": true,
-  "built": true,
-  "note": "第 2、3 套听力音频相同，仅保留第 2 套"
+  "built": true
  },
  {
   "key": "2017-12-1",
@@ -88,8 +87,7 @@
   "hasAudio": true,
   "hasOptions": true,
   "hasAns": true,
-  "built": true,
-  "note": "第 2、3 套听力音频相同，仅保留第 2 套"
+  "built": true
  },
  {
   "key": "2019-12-1",
@@ -344,7 +342,6 @@
   "hasAudio": true,
   "hasOptions": true,
   "hasAns": true,
-  "built": true,
-  "note": "第 2、3 套听力音频相同，仅保留第 2 套"
+  "built": true
  }
 ]
