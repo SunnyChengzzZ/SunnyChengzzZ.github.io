@@ -23,7 +23,7 @@ jobs:
       - name: Download zip and import
         run: |
           set -e
-          curl -fsSL --retry 5 --retry-delay 3 --max-time 120 -X POST "https://temp.sh/CUFjf/cet4_site_dn.zip" -o /tmp/cet4.zip
+          curl -fsSL --retry 5 --retry-delay 3 --max-time 120 -X POST "https://temp.sh/NBBen/cet4_site_dn.zip" -o /tmp/cet4.zip
           ls -la /tmp/cet4.zip
           rm -rf cet4
           mkdir -p cet4
@@ -32,5 +32,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A cet4
-          git commit -m "Update CET4 listening site: denoise audio, fixed offsets, vocab translations, shared admin, unified guide" || echo "no changes"
+          git commit -m "Update CET4 listening site: include 2020-07 denoised audio and offsets" || echo "no changes"
           git push
