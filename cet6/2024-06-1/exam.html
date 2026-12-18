@@ -153,9 +153,25 @@ a{color:inherit}
   .setjump{width:100%;max-width:100%;height:34px;font-size:13px}
 }
 </style>
+<style id="brand-css">
+.brand-bar{display:flex;align-items:center;justify-content:flex-start;padding:16px 0 0;position:relative;z-index:3}
+.brand-lockup{display:inline-flex;align-items:center;height:36px;line-height:0;border-radius:10px;overflow:hidden;text-decoration:none;flex:0 0 auto;border:1px solid rgba(190,150,100,.22);box-shadow:0 2px 10px rgba(120,70,20,.10);transition:transform .18s ease,box-shadow .18s ease,background .2s ease;background:#fbf3e6}
+.brand-lockup:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(120,70,20,.16)}
+.brand-lockup img{display:block;height:100%;width:auto;max-width:none;border:0!important;box-shadow:none!important;margin:0!important}
+.brand-lockup .brand-img-dark{display:none!important}
+html.brand-dark .brand-lockup .brand-img-light{display:none!important}
+html.brand-dark .brand-lockup .brand-img-dark{display:block!important}
+html.brand-dark .brand-lockup{background:#2c241f;border-color:rgba(255,220,160,.18);box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.home-logo{display:block;width:clamp(132px,23vw,172px);aspect-ratio:1/1;margin:0 auto 20px;border-radius:26px;overflow:hidden;box-shadow:0 14px 36px rgba(148,86,22,.16),0 2px 8px rgba(148,86,22,.10);border:1px solid rgba(205,150,70,.28);background:#fff;text-decoration:none;transition:transform .25s ease,box-shadow .25s ease}
+.home-logo:hover{transform:translateY(-2px);box-shadow:0 18px 42px rgba(148,86,22,.22)}
+.home-logo img{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-width:560px){.brand-bar{padding-top:12px}.brand-lockup{height:30px;border-radius:8px}}
+@media(max-width:640px){.home-logo{margin-bottom:16px;border-radius:22px}}
+</style>
 </head>
 <body>
 <div class="wrap">
+  <div class="brand-bar" id="brandBar"><a class="brand-lockup" href="../index.html" aria-label="太阳橘听力工作站 · 返回六级首页"><img class="brand-img-dark" src="https://aka.doubaocdn.com/s/5zqG9QGQP7" alt="太阳橘听力工作站" width="1280" height="432" decoding="async"><img class="brand-img-light" src="https://aka.doubaocdn.com/s/NEkgDgbvxQ" alt="太阳橘听力工作站" width="1280" height="427" decoding="async"></a></div>
   <div class="top">
     <h1>六级听力模拟<span class="sub">2024 年 6 月 · 第 1 套</span></h1>
     <div class="side">
@@ -529,5 +545,53 @@ draw();
 })();
 </script>
 <script src="/cet6/sw-register.js" defer></script>
+<script id="brand-js">
+(function(){
+  var root=document.documentElement,last=null;
+  function isDark(){
+    try{
+      if(root.getAttribute('data-darkreader-scheme')==='dark') return true;
+      var cs=getComputedStyle(root);
+      var f=(cs.filter||'')+' '+(cs.webkitFilter||'')+' '+(cs.backdropFilter||'');
+      if(f.indexOf('invert(')>=0) return true;
+      var els=[document.body,root,document.querySelector('.wrap'),document.querySelector('.cover'),document.querySelector('#cetView')];
+      for(var i=0;i<els.length;i++){
+        var el=els[i]; if(!el) continue;
+        var st=getComputedStyle(el);
+        if(st && st.filter && st.filter.indexOf('invert(')>=0) return true;
+        var c=st&&st.backgroundColor; var m=c&&c.match(/rgba?\(([^)]+)\)/);
+        if(m){
+          var p=m[1].split(',').map(parseFloat);
+          if(p.length>=3 && (p.length<4||p[3]>0.15)){
+            var L=(0.299*p[0]+0.587*p[1]+0.114*p[2])/255;
+            // only trust the first opaque surface (body, then wrapper)
+            if(i===0||i===2||i===3||i===4){ if(L<0.47) return true; break; }
+          }
+        }
+      }
+      if(root.getAttribute('data-darkreader-mode')){
+        var mode=root.getAttribute('data-darkreader-mode');
+        if(mode==='filter'||mode==='static') return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  function apply(){
+    try{
+      var d=isDark();
+      if(d!==last){ last=d; root.classList.toggle('brand-dark',d); }
+    }catch(e){}
+  }
+  apply();
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',apply);
+  window.addEventListener('load',apply);
+  window.addEventListener('pageshow',apply);
+  setTimeout(apply,150); setTimeout(apply,700); setTimeout(apply,1600);
+  try{new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:['data-darkreader-scheme','data-darkreader-mode','style']});}catch(e){}
+  try{if(document.body)new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:['style','class']});}catch(e){}
+  try{if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',apply);}}catch(e){}
+  try{setInterval(apply,2200);}catch(e){}
+})();
+</script>
 </body>
 </html>
