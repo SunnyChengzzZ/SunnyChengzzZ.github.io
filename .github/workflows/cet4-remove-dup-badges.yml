@@ -1,0 +1,32 @@
+name: Remove duplicate-set hint badges from CET4 index
+
+on:
+  push:
+    paths:
+      - '.github/workflows/cet4-remove-dup-badges.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Remove duplicate-audio badges and note text
+        run: |
+          python .github/scripts/remove_dup_badges.py
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cet4
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore(cet4): remove duplicate-audio hint badges and notes"
+            git push
+          fi
