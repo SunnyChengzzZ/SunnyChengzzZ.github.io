@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>六级听力精听 · 2019.12 第1套</title>
+<style>
+:root{
+  --paper:#f8f5ee; --ink:#26221f; --muted:#6f675e; --faint:#9a9086;
+  --line:#ded5c6; --accent:#9e3a20; --ok:#3d6b4a;
+  --faint:#766c60;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important}}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:50px;
+}
+.wrap{max-width:1200px;margin:0 auto;padding:0 26px}
+a{color:inherit}
+
+/* ---------- 顶部 ---------- */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:24px 0 14px}
+.top h1{font-size:19px;font-weight:600;margin:0;letter-spacing:.01em}
+.top h1 .sub{display:block;font-size:26px;font-weight:600;color:var(--ink);margin:12px 0 0;letter-spacing:.02em;line-height:1.25}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;white-space:nowrap}
+.modes{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:9px;padding:2px;background:#fffdf8}
+.modes a{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 12px;border-radius:7px;font-size:12.5px;color:var(--muted);text-decoration:none}
+.modes a:hover{color:var(--ink)}
+.modes a.on{background:var(--ink);color:#fbf8f2}
+.score{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.score b{color:var(--ink);font-weight:600}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.back{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:32px;padding:0 14px 0 10px;border-radius:9px;background:var(--accent);border:1px solid var(--accent);color:#fffdf8;font-size:13.5px;font-weight:600;letter-spacing:.02em;line-height:1;text-decoration:none;box-shadow:0 2px 0 rgba(94,29,12,.22),0 4px 10px rgba(158,58,32,.18);transition:transform .15s,background .15s,box-shadow .15s,border-color .15s}
+.back svg{display:block;flex:0 0 auto;width:15px;height:15px}
+.back:hover{background:#8a3019;border-color:#8a3019;color:#fffdf8;transform:translateY(-1px);box-shadow:0 3px 0 rgba(94,29,12,.22),0 6px 14px rgba(158,58,32,.24)}
+.back:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(94,29,12,.22),0 2px 6px rgba(158,58,32,.16)}
+
+/* ---------- 分段切换 ---------- */
+.tabs{position:relative;display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px;border-bottom:1px solid var(--line);scrollbar-width:none;scroll-behavior:smooth}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;
+  border:1px solid var(--line);background:transparent;color:var(--muted);
+  height:34px;padding:0 13px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;
+}
+.tab:hover{color:var(--ink);border-color:#c9bda9}
+.tab .n{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+.tab.on .n{color:rgba(251,248,242,.6)}
+.tab .dot{width:5px;height:5px;border-radius:50%;background:var(--ok);display:none}
+.tab.has-answer .dot{display:inline-block}
+.tab.on .dot{background:#9ed4ae}
+
+/* ---------- 播放器 ---------- */
+.player{position:sticky;top:0;z-index:20;background:var(--paper);padding:10px 0 11px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.bar{position:relative;height:24px;cursor:pointer;display:flex;align-items:center}
+.bar .track{position:absolute;left:0;right:0;height:3px;background:#e6ded0;border-radius:2px}
+.bar .segzone{position:absolute;top:6px;height:9px;background:rgba(158,58,32,.16);border-radius:2px}
+.bar .fill{position:absolute;left:0;height:3px;background:var(--accent);border-radius:2px}
+.bar .knob{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-left:-4px;opacity:0;transition:opacity .15s}
+.bar:hover .knob{opacity:1}
+.times{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:-3px}
+
+.ctrl{display:flex;align-items:center;gap:9px;margin-top:8px;flex-wrap:wrap}
+.btn{
+  border:1px solid var(--line);background:#fffdf8;color:var(--ink);
+  height:36px;border-radius:8px;padding:0 13px;font-size:13px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;
+}
+.btn svg{display:block;flex:0 0 auto}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+::selection{background:rgba(158,58,32,.18)}
+*{scrollbar-width:thin;scrollbar-color:#cbbfae transparent}
+.btn:hover{border-color:#c9bda9}
+.btn.icon{width:36px;padding:0;font-size:15px}
+#prev,#next{white-space:nowrap}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+#play{min-width:80px}
+.btn.on{background:rgba(158,58,32,.08);border-color:var(--accent);color:var(--accent)}
+.spacer{flex:1}
+
+.rates{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rates .lab{font-size:11.5px;color:var(--faint);margin-right:2px}
+.rate{
+  border:1px solid var(--line);background:transparent;color:var(--muted);
+  height:31px;padding:0 10px;border-radius:6px;font-size:12px;cursor:pointer;
+  font-variant-numeric:tabular-nums;font-family:inherit;
+}
+.rate:hover{border-color:#c9bda9;color:var(--ink)}
+.rate.on{background:var(--ink);border-color:var(--ink);color:#fbf8f2}
+
+/* ---------- 两栏 ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:38px;align-items:start;padding-bottom:30px}
+.col-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;padding-bottom:9px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.col-head h2{font-size:13px;font-weight:600;margin:0;color:var(--muted);letter-spacing:.05em}
+.col-head .m{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.col-head .spacer{flex:1}
+.btn.tiny{height:28px;font-size:11.5px;padding:0 9px;border-radius:6px}
+.opt .oz{display:block;font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px}
+body.hide-qzh .q-zh,body.hide-qzh .oz{display:none}
+
+/* ---------- 题目 ---------- */
+.qs{display:flex;flex-direction:column;gap:9px}
+.q{border:1px solid var(--line);border-radius:12px;background:#fffdf8;padding:14px 15px 12px}
+.q-stem{font-size:16.5px;line-height:1.45;margin:0 0 3px;font-weight:600}
+.q-zh{font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 9px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:7px;cursor:pointer;font-size:14.5px;line-height:1.45;border:1px solid transparent}
+.opt:hover{background:rgba(38,34,31,.035)}
+.opt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.opt.pick{border-color:#cdbfa9;background:rgba(38,34,31,.04)}
+.opt .k{color:var(--faint);font-weight:600;font-size:12px;padding-top:2px;min-width:11px}
+.opt.right{background:rgba(61,107,74,.07);border-color:rgba(61,107,74,.35)}
+.opt.right .k{color:var(--ok)}
+.opt.wrong{background:rgba(158,58,32,.06);border-color:rgba(158,58,32,.3)}
+.opt.wrong .k{color:var(--accent)}
+.q-foot{display:flex;align-items:center;gap:10px;margin-top:7px;font-size:12px;color:var(--muted)}
+.q-foot .res{margin-left:auto;font-variant-numeric:tabular-nums}
+.q-foot .res.ok{color:var(--ok)}
+.q-foot .res.no{color:var(--accent)}
+.q-foot .btn{height:29px;font-size:12px;padding:0 11px}
+.q-ex{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.65;color:var(--muted)}
+.q-ex.on{display:block}
+.q-ex p{margin:0 0 5px}
+.q-ex p:last-child{margin-bottom:0}
+.q-ex b{color:var(--ink);font-weight:600}
+.q-ex .lab{display:inline-block;font-size:11px;font-weight:600;color:var(--accent);border:1px solid rgba(158,58,32,.32);border-radius:5px;padding:0 5px;margin-right:6px;line-height:1.6;vertical-align:1px}
+
+
+/* ---------- 逐句 ---------- */
+.p-title{font-size:14px;font-weight:700;color:var(--ink);letter-spacing:.02em;margin:0 0 10px;padding:2px 4px 10px;border-bottom:1px solid var(--line)}
+.para{display:grid;grid-template-columns:52px 1fr;gap:11px;padding:9px 10px 10px;border-radius:10px;transition:background .15s}
+.para:hover{background:rgba(38,34,31,.03)}
+.para.on{background:rgba(158,58,32,.05);box-shadow:inset 2px 0 0 rgba(158,58,32,.45)}
+.para .t{font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums;padding-top:4px}
+.para .en{font-family:Georgia,"Times New Roman","Songti SC",serif;font-size:15.5px;line-height:1.68;letter-spacing:.01em}
+.para .zh{font-size:12.5px;line-height:1.68;color:var(--muted);margin-top:4px}
+.para.q .en{color:var(--muted)}
+.sent{display:inline;cursor:pointer;padding:1px 2px;margin:0 -2px;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .12s}
+.sent:hover{background:rgba(38,34,31,.07)}
+.sent.on{background:rgba(158,58,32,.13);box-shadow:inset 0 -1.5px 0 rgba(158,58,32,.35)}
+.para .zsent{cursor:pointer;border-radius:3px;transition:color .12s,background .12s}
+.para .zsent.on{color:#7a2a14;font-weight:600;background:rgba(158,58,32,.08)}
+body.hide-zh .para .zh{display:none}
+b.vhl-w,b.vhl-p{font-weight:inherit;color:inherit}
+.phm{display:none}
+body.show-w b.vhl-w,body.show-p b.vhl-p{font-weight:700;color:#7a2a14}
+body.show-p .phm{display:inline;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:11.5px;font-weight:500;color:#8a4a32;margin-left:1px;letter-spacing:0}
+body.nozh #zhToggle2,body.nozh #qZhToggle,body.nozh .zh,body.nozh .q-zh,body.nozh .oz{display:none!important}
+body.hide-text #sents{display:none}
+.btn[hidden]{display:none!important}
+.text-off{padding:20px 4px;font-size:12.5px;color:var(--faint);line-height:1.6}
+/* 模拟完成后才解锁精听原文 */
+#toExamBtn.examlink{border-color:var(--accent);color:var(--accent);text-decoration:none;display:inline-flex;align-items:center}
+#toExamBtn.examlink:hover{background:var(--accent);color:#fff}
+.lock-box{display:flex;flex-direction:column;align-items:flex-start;gap:10px;background:var(--paper);border:1px dashed var(--line);border-radius:12px;padding:22px 20px;margin:4px 0 2px}
+.lock-box .lock-ico{width:38px;height:38px;border-radius:50%;background:#f1e7d8;color:var(--accent);display:flex;align-items:center;justify-content:center}
+.lock-box h3{margin:0;font-size:15px;color:var(--ink)}
+.lock-box p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.75}
+.lock-box .btn{height:34px;padding:0 16px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;border-color:var(--accent)}
+body.locked #sents,body.locked #textOff,body.locked .pager{display:none!important}
+body.locked #wToggle,body.locked #pToggle,body.locked #textToggle,body.locked #zhToggle2{display:none!important}
+body.locked .bar{cursor:not-allowed}
+body.locked .bar .fill,body.locked .bar .knob{opacity:.45}
+body.locked #play,body.locked #prev,body.locked #next,body.locked #loop,body.locked .rate{opacity:.4;cursor:not-allowed}
+
+
+.pager{display:flex;gap:10px;margin:24px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.pager .btn{flex:1;justify-content:center;height:36px}
+.pager .btn[disabled]{opacity:.35;cursor:default}
+
+.listen-tip{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px;padding:11px 14px;border:1px solid rgba(158,58,32,.28);border-left:4px solid var(--accent);border-radius:10px;background:rgba(158,58,32,.055);font-size:13px;line-height:1.65;color:#5b453a}
+.listen-tip .tip-ico{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fffdf8;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.listen-tip b{color:var(--accent);font-weight:600}
+.listen-modal{position:fixed;inset:0;z-index:100;background:rgba(38,34,31,.5);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:20px}
+.listen-modal[hidden]{display:none}
+.listen-modal-card{width:100%;max-width:400px;background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:24px 22px 20px;box-shadow:0 20px 50px rgba(38,34,31,.25)}
+.listen-modal-ico{width:38px;height:38px;border-radius:50%;background:rgba(158,58,32,.12);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;margin-bottom:10px}
+.listen-modal-card h2{margin:0 0 10px;font-size:18px;color:var(--ink)}
+.listen-modal-card p{margin:0;font-size:14px;line-height:1.8;color:var(--muted)}
+.listen-modal-card p b{color:var(--accent);font-weight:600}
+.listen-modal-actions{display:flex;justify-content:flex-end;margin-top:18px}
+.listen-modal-actions .btn{height:38px;padding:0 22px;font-size:13.5px}
+body.modal-open{overflow:hidden}
+/* ---------- 窄屏：单栏 ---------- */
+@media(max-width:980px){
+  .wrap{padding:0 18px}
+  .grid{gap:22px}
+  .para .en{font-size:15px}
+  .q-stem{font-size:15.5px}
+}
+@media(max-width:900px){
+  .tabs{flex-wrap:wrap;overflow-x:visible}
+  .grid{grid-template-columns:1fr;gap:26px}
+}
+@media(max-width:560px){
+  .top{padding:18px 0 12px}
+  .top h1{font-size:16px}
+  .top h1 .sub{display:block;margin:6px 0 0;font-size:20px}
+  .score{font-size:11.5px}
+  .tab{height:31px;padding:0 10px;font-size:12.5px}
+  .btn{height:34px;padding:0 11px;font-size:12.5px}
+  .btn.icon{width:34px}
+  #play{min-width:66px;padding:0 12px}
+  .ctrl{gap:7px}
+  .rate{height:30px;padding:0 9px;font-size:11.5px}
+  .para{grid-template-columns:44px 1fr;gap:8px;padding:8px 8px 9px}
+  .para .en{font-size:15px}
+  .q{padding:12px 12px 10px}
+  .q-stem{font-size:15px}
+  .opt{font-size:14px;padding:7px 4px}
+}
+
+/* set-jump */
+.setnav{display:flex;align-items:center;gap:8px;margin-top:2px}
+.setjump{appearance:none;-webkit-appearance:none;height:29px;max-width:184px;padding:0 27px 0 10px;border:1px solid var(--line);border-radius:9px;background-color:#fffdf8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236f675e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;color:var(--muted);font:inherit;font-size:12.5px;line-height:1;cursor:pointer;text-overflow:ellipsis}
+.setjump:hover{color:var(--ink);border-color:#c9bda9}
+.setjump:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:640px){
+  .top{flex-wrap:wrap;gap:10px}
+  .top h1{width:100%}
+  .side{width:100%;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 10px}
+  .top-actions{flex-wrap:nowrap}
+  .score{margin-left:auto}
+  .setnav{width:100%;margin-top:0}
+  .setjump{width:100%;max-width:100%;height:34px;font-size:13px}
+  .listen-tip{font-size:12.5px;padding:10px 12px;margin-bottom:12px;border-radius:9px;gap:8px}
+  .listen-tip .tip-ico{width:20px;height:20px;font-size:12px}
+  .listen-modal{padding:16px}
+  .listen-modal-card{padding:22px 18px 18px;border-radius:14px}
+  .listen-modal-card h2{font-size:17px}
+  .listen-modal-card p{font-size:13.5px;line-height:1.75}
+  .listen-modal-actions .btn{width:100%;height:40px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>六级听力精听<span class=\"sub\">2019 年 12 月 · 第 1 套</span></h1>
+    <div class="side">
+      <div class="top-actions"><a class="back" href="../index.html" aria-label="返回"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>返回</span></a><div class="modes"><a href="./exam.html">模拟</a><a class="on" href="./listening.html">精听</a></div></div>
+      <div class="score"><b id="doneN">0</b> / 25 题</div>
+      <div class="setnav"><select id="setJump" class="setjump" aria-label="切换套题" title="切换套题"><optgroup label="2026 年"><option value="2026-06-2">2026 年 6 月 · 第 2 套</option><option value="2026-06-1">2026 年 6 月 · 第 1 套</option></optgroup><optgroup label="2025 年"><option value="2025-12-2">2025 年 12 月 · 第 2 套</option><option value="2025-12-1">2025 年 12 月 · 第 1 套</option><option value="2025-06-2">2025 年 6 月 · 第 2 套</option><option value="2025-06-1">2025 年 6 月 · 第 1 套</option></optgroup><optgroup label="2024 年"><option value="2024-12-2">2024 年 12 月 · 第 2 套</option><option value="2024-12-1">2024 年 12 月 · 第 1 套</option><option value="2024-06-2">2024 年 6 月 · 第 2 套</option><option value="2024-06-1">2024 年 6 月 · 第 1 套</option></optgroup><optgroup label="2023 年"><option value="2023-12-2">2023 年 12 月 · 第 2 套</option><option value="2023-12-1">2023 年 12 月 · 第 1 套</option><option value="2023-06-2">2023 年 6 月 · 第 2 套</option><option value="2023-06-1">2023 年 6 月 · 第 1 套</option></optgroup><optgroup label="2022 年"><option value="2022-12-2">2022 年 12 月 · 第 2 套</option><option value="2022-12-1">2022 年 12 月 · 第 1 套</option><option value="2022-09-1">2022 年 9 月 · 第 1 套</option><option value="2022-06-1">2022 年 6 月 · 第 1 套</option></optgroup><optgroup label="2021 年"><option value="2021-12-2">2021 年 12 月 · 第 2 套</option><option value="2021-12-1">2021 年 12 月 · 第 1 套</option><option value="2021-06-2">2021 年 6 月 · 第 2 套</option><option value="2021-06-1">2021 年 6 月 · 第 1 套</option></optgroup><optgroup label="2020 年"><option value="2020-12-2">2020 年 12 月 · 第 2 套</option><option value="2020-12-1">2020 年 12 月 · 第 1 套</option><option value="2020-09-1">2020 年 9 月 · 第 1 套</option><option value="2020-07-1">2020 年 7 月 · 第 1 套</option></optgroup><optgroup label="2019 年"><option value="2019-12-2">2019 年 12 月 · 第 2 套</option><option value="2019-12-1" selected>2019 年 12 月 · 第 1 套</option><option value="2019-06-2">2019 年 6 月 · 第 2 套</option><option value="2019-06-1">2019 年 6 月 · 第 1 套</option></optgroup><optgroup label="2018 年"><option value="2018-12-2">2018 年 12 月 · 第 2 套</option><option value="2018-12-1">2018 年 12 月 · 第 1 套</option><option value="2018-06-2">2018 年 6 月 · 第 2 套</option><option value="2018-06-1">2018 年 6 月 · 第 1 套</option></optgroup><optgroup label="2017 年"><option value="2017-12-2">2017 年 12 月 · 第 2 套</option><option value="2017-12-1">2017 年 12 月 · 第 1 套</option><option value="2017-06-2">2017 年 6 月 · 第 2 套</option><option value="2017-06-1">2017 年 6 月 · 第 1 套</option></optgroup></select></div>
+    </div>
+  </div>
+
+  <div class="listen-tip" role="note"><span class="tip-ico" aria-hidden="true">!</span><span><b>精听提醒：</b>精听会直接从文段开头开始朗读，没有留给你读题和反应的时间，宝子自己注意一下，先看好题目再开始。</span></div>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <div class="player">
+    <div class="bar" id="bar">
+      <div class="track"></div>
+      <div class="segzone" id="segzone"></div>
+      <div class="fill" id="fill"></div>
+      <div class="knob" id="knob"></div>
+    </div>
+    <div class="times"><span id="tCur">00:00</span><span id="tDur">18:21</span></div>
+
+    <div class="ctrl">
+      <button class="btn" id="prev" title="上一句（←）">上一句</button>
+      <button class="btn primary" id="play" aria-label="播放"></button>
+      <button class="btn" id="next" title="下一句（→）">下一句</button>
+      <button class="btn" id="loop" title="单句循环">单句循环</button>
+      <div class="spacer"></div>
+      <div class="rates">
+        <span class="lab">倍速</span>
+        <button class="rate" data-r="0.75">0.75×</button>
+        <button class="rate on" data-r="1">1×</button>
+        <button class="rate" data-r="1.25">1.25×</button>
+        <button class="rate" data-r="1.5">1.5×</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="grid">
+    <section class="col-q">
+      <div class="col-head">
+        <h2>题目</h2>
+        <span class="m" id="qMeta"></span>
+        <span class="spacer"></span>
+        <button class="btn tiny" id="qZhToggle" title="显示 / 隐藏题干与选项的中文">隐藏题目译文</button>
+      </div>
+      <div class="qs" id="qs"></div>
+    </section>
+
+    <section class="col-s">
+      <div class="col-head">
+        <h2>听力原文</h2>
+        <a class="btn tiny examlink" id="toExamBtn" href="./exam.html" title="先去模拟听力">去模拟</a>
+        <span class="m" id="sCount"></span>
+        <span class="spacer"></span>
+        <button class="btn tiny" id="wToggle" style="display:none" title="显示 / 隐藏六级单词" aria-pressed="false">显示六级单词</button>
+        <button class="btn tiny" id="pToggle" style="display:none" title="显示 / 隐藏六级词组" aria-pressed="false">显示六级词组</button>
+        <button class="btn tiny" id="textToggle" title="显示 / 隐藏听力原文" aria-pressed="false">显示原文</button>
+        <button class="btn tiny" id="zhToggle2" title="显示 / 隐藏逐句中译" aria-pressed="true">隐藏译文</button>
+      </div>
+      <div id="sents"></div>
+      <div class="lock-box" id="lockBox" hidden>
+        <div class="lock-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div>
+        <h3>先完成本套模拟听力</h3>
+        <p>完整听完本套「模拟」里的听力音频后，才会解锁这里的听力原文、译文和精听播放。</p>
+        <a class="btn primary" href="./exam.html">去模拟听力</a>
+      </div>
+      <div class="text-off" id="textOff" hidden>原文已隐藏 · 点右上角“显示原文”查看</div>
+      <div class="pager">
+        <button class="btn" id="pPrev">← 上一段</button>
+        <button class="btn" id="pNext">下一段 →</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="listen-modal" id="listenNotice" hidden role="dialog" aria-modal="true" aria-labelledby="listenNoticeTitle">
+  <div class="listen-modal-card">
+    <div class="listen-modal-ico" aria-hidden="true">!</div>
+    <h2 id="listenNoticeTitle">精听提醒</h2>
+    <p>精听模式会<b>直接从文段开头开始朗读</b>，没有留给你读题或反应的时间。宝子自己注意一下，先看好题目再开始。</p>
+    <div class="listen-modal-actions"><button type="button" class="btn primary" id="listenNoticeOk">知道了</button></div>
+  </div>
+</div>
+<script>
+const D = {"id":"cet6-2019-12-1","title":"2019 年 12 月 · 第 1 套","short":"2019.12 第1套","duration":1671.24,"audio":"https://aka.doubaocdn.com/s/XrUePDMvCB","passages":[{"no":1,"section":"Section A","label":"Conversation 1","start":14.84,"end":234.72,"sents":[{"t":40.12,"e":51.56,"en":"Today our guest is rosie mullander who works as a features editor for a fashion magazine hi rosie you're a features editor at one of the most widely read","zh":"今天我们的嘉宾是罗西·马兰德，她在一家时尚杂志担任特辑编辑。嗨，罗西，你是最受广泛阅读的杂志之一的特辑编辑。","spk":"1"},{"t":51.56,"e":66.98,"en":"Women's magazines in the uk what kind of responsibilities does that job entail we spend our days looking at ideas from journalists writing copy for the magazine and website and editing","zh":"英国的女性杂志，这份工作包含哪些职责？我们每天都在查看记者的创意，为杂志和网站撰写文案以及进行编辑工作。","spk":"1"},{"t":67.24,"e":78.42,"en":"We do random things like asking people in the street questions and testing sports clothing we also do less tangible things like understanding what our readers want","zh":"我们会做一些随机的事情，比如在街上问人问题和测试运动服装，我们也会做一些不那么具体的事情，比如了解我们的读者想要什么","spk":"2"},{"t":78.52,"e":93.72,"en":"It's certainly varied and sometimes bizarre during your working day what kind of work might you typically do my day mainly incorporates responding to emails writing and editing stories","zh":"在你的工作日中，工作内容当然多种多样，有时甚至很奇怪。你通常会做哪种工作？我的一天主要包括回复电子邮件、撰写和编辑故事。","spk":"2"},{"t":93.72,"e":106.84,"en":"And coming up with new feature ideas how does the job of features editor differ from that of fashion editor or other editorial positions the features team deals with articles","zh":"以及提出新的功能创意，功能编辑的工作与时尚编辑或其他编辑职位有何不同？功能团队处理文章","spk":"2"},{"t":106.84,"e":119.1,"en":"Such as careers reports confidence and confessions everything except fashion and beauty a lot of people believe that working at a magazine is a glamorous job","zh":"比如职业、报告、自信和忏悔，除了时尚和美容之外的所有内容，很多人相信在杂志社工作是一份光鲜亮丽的工作","spk":"2"},{"t":119.36,"e":130.88,"en":"Is this an accurate representation of what you do i'd say it's glamorous to an extent but not in a way is portrayed in films we do have our moments","zh":"这是你工作内容的准确表现吗？我会说它在某种程度上很有魅力，但并不像电影中所呈现的那样。我们确实也有我们的时刻。","spk":"1"},{"t":130.88,"e":136.38,"en":"Such as interviewing celebrities and attending parties which is a huge thrill","zh":"比如采访名人和参加派对，这是一种巨大的刺激","spk":"2"},{"t":136.92,"e":146.64,"en":"Ultimately though we're the same as our readers but working in a job we're all very lucky to have did you have to overcome any difficulties to","zh":"不过最终，我们和读者是一样的，只是从事着我们都非常幸运能够拥有的工作。你有没有必须克服的困难？","spk":"2"},{"t":146.64,"e":158.82,"en":"Reach this point in your career how did you manage to do this i had to be really persistent and it was very hard work after three years of working in a petrol station","zh":"达到你职业生涯的这一点，你是如何做到的？我必须非常坚持不懈，而且工作非常辛苦，在加油站工作了三年之后。","spk":"1"},{"t":158.84,"e":169.02,"en":"And doing unpaid work i still hadn't managed to get an entry level job i was lucky that my last desperate attempt led to a job","zh":"即使做无偿工作，我仍然没能找到入门级工作，我很幸运，我最后一次绝望的尝试终于找到了工作","spk":"2"},{"t":169.2,"e":176.86,"en":"I told myself that all experiences make you a better journalist in the long run and luckily i was right","zh":"我告诉自己，所有经历从长远来看都会让你成为更好的记者，幸运的是我说对了","spk":"2"}],"questions":[{"no":1,"en":"What is the woman's profession?","zh":"这个女人的职业是什么","opts":["Magazine reporter.","Fashion designer.","Website designer.","Features editor."],"ans":"D","ex":"","exd":""},{"no":2,"en":"What is one of the woman's main responsibilities?","zh":"这个女人的主要责任之一是什么","opts":["Designing sports clothing.","Consulting fashion experts.","Answering daily emails.","Interviewing job-seekers."],"ans":"","ex":"","exd":""},{"no":3,"en":"What do many people think about the woman's job?","zh":"许多人如何看待这位女性的工作","opts":["It is challenging.","It is fascinating.","It is tiresome.","It is fashionable."],"ans":"B","ex":"","exd":""},{"no":4,"en":"What helped the woman to get her current position?","zh":"是什么帮助这位女士获得了她现在的职位","opts":["Her persistence.","Her experience.","Her competence.","Her confidence."],"ans":"A","ex":"","exd":""}],"pg":[[0],[1],[2],[3],[4],[5],[6],[7,8],[9],[10,11]]},{"no":2,"section":"Section A","label":"Conversation 2","start":252.4,"end":438.68,"sents":[{"t":254.96,"e":266.82,"en":"Are you watching any good shows these days actually yes i'm watching a great satire called frankie i think you'd like it really what's it about","zh":"你最近在看什么好节目吗？实际上是的，我在看一部很棒的讽刺剧，叫《弗兰基》。我觉得你会喜欢。真的？它是关于什么的？","spk":"2"},{"t":267.04,"e":278.14,"en":"It's about a real guy named frankie he's a famous comedian in new york and shows a mixture of comedy and drama loosely depicting his life","zh":"这是关于一个名叫弗兰基的真实人物，他是纽约的一位著名喜剧演员，表演将喜剧与戏剧混合，松散地描绘了他的生活。","spk":"1"},{"t":278.24,"e":286.38,"en":"I'm sorry do you mean to say it's a real life series about a real person it's non fiction is it","zh":"对不起，你是说这是一个关于真实人物的真人系列剧吗？它是非虚构的，对吗？","spk":"2"},{"t":286.88,"e":297.16,"en":"No not really no it's fiction as what happens in every episode is made up however the lead role is a comedian by the name of frankie","zh":"不，实际上不是。它是虚构的，因为每一集发生的事情都是编造的，然而主演是一个名叫弗兰基的喜剧演员。","spk":"1"},{"t":297.16,"e":309.1,"en":"And he plays himself so frankie in both real life and in the tv show lives in new york city is a comic is divorced and has two little daughters","zh":"而且他在现实生活中和在电视剧中都扮演自己，住在纽约市，是一名喜剧演员，离婚了，有两个小女儿","spk":"1"},{"t":309.4,"e":320.9,"en":"All those things are true but aside from him all his friends and family are played by actors and the plots and events that take place are also invented","zh":"所有这些事情都是真的，但除了他之外，他所有的朋友和家人都是由演员扮演的，发生的情节和事件也是虚构的","spk":"1"},{"t":320.96,"e":333.6,"en":"Oh i think i see now that sounds like a very original concept yes it is in fact the whole show is written directed edited and produced by him","zh":"哦，我想我现在明白了，那听起来是一个非常原创的概念。是的，实际上整个节目都是他编写、导演、剪辑和制作的。","spk":"2"},{"t":333.6,"e":336.66,"en":"And it's very funny and has won many awards","zh":"而且它非常有趣，并且赢得了许多奖项","spk":"1"},{"t":337.16,"e":349.4,"en":"That's cool i will try to download it i'm watching a comedy called the big bang theory it's a huge hit around the world oh yes i've heard of it but never actually watched it","zh":"那很酷，我会尝试下载它。我正在看一部叫《生活大爆炸》的喜剧，这在全世界都很受欢迎。哦，是的，我听说过，但从来没真正看过。","spk":"2"},{"t":349.4,"e":362.0,"en":"Well then you should check it out it's also very funny it's about four male scientists and a female waitress the men are very socially awkward but very bright","zh":"那么你应该去看看，它也非常有趣，讲的是四个男性科学家和一个女服务员，这些男性很社交笨拙但非常聪明","spk":"2"},{"t":362.0,"e":372.28,"en":"And this is contrasted by the ladies social skills and common sense the show has been running for over ten years and some of the actors are practically global","zh":"而这一点与女士们的社交技能和常识形成了对比，该节目已经播出超过十年，一些演员几乎在全球都有知名度","spk":"2"},{"t":372.28,"e":375.86,"en":"Superstars now that there are such famous celebrities","zh":"既然现在有这么有名的名人，就成为超级巨星","spk":"2"}],"questions":[{"no":5,"en":"What does the man think of the satire frankie he recently watched?","zh":"这个男人对他最近看的讽刺作品《弗兰基》有什么看法？","opts":["It is enjoyable.","It is educational.","It is divorced from real life.","It is adapted from a drama."],"ans":"A","ex":"","exd":""},{"no":6,"en":"What does the man say is special about the satire frankie?","zh":"这个男人说讽刺作品《弗兰基》有什么特别之处？","opts":["All the roles are played by famous actors and actresses.","It is based on the real-life experiences of some celebrities.","Its plots and events reveal a lot about Frankie's actual life.","It is written, directed, edited and produced by Frankie himself."],"ans":"","ex":"","exd":""},{"no":7,"en":"What does the woman say she is going to do with the satire frankie?","zh":"这个女人说她打算怎么处理讽刺的弗兰基？","opts":["Go to the theater and enjoy it.","Recommend it to her friends.","Watch it with the man.","Download and watch it. 2019年12月英语六级考试试题第1套 第 1／12页"],"ans":"D","ex":"","exd":""},{"no":8,"en":"What does the woman say about the comedy the big bang theory?","zh":"这个女人对《生活大爆炸》这部喜剧有什么看法？","opts":[",",",","and",". Then mark the corresponding letter on Answer Sheet 1 with a single line through the centre."],"ans":"B","ex":"","exd":""}],"pg":[[0],[1],[2],[3],[4],[5],[6],[7],[8],[9],[10,11]]},{"no":3,"section":"Section B","label":"Passage 1","start":470.96,"end":644.48,"sents":[{"t":470.96,"e":472.5,"en":"Spoken only once","zh":"只说过一次","spk":"1"},{"t":490.04,"e":501.26,"en":"Related to the use it or lose it law is the keep moving principle we learn about stagnation from nature a river that stops moving gets smelly","zh":"与“用进废退”法则相关的是“保持运动”原则，我们从自然中学到停滞不前的后果：一条停止流动的河流会发臭","spk":"2"},{"t":501.44,"e":506.7,"en":"The same thing happens to people who stop moving either mentally or physically","zh":"同样的事情也会发生在那些在精神或身体上停止运动的人身上","spk":"2"},{"t":507.32,"e":517.96,"en":"Those who play contact sports know that the player who usually gets hurt the most is the one who is standing still of course you'll need some time to catch your breath","zh":"那些玩对抗性运动的人都知道，通常受伤最严重的球员是那个站着不动的人，当然你需要一些时间来喘口气","spk":"2"},{"t":517.96,"e":530.9,"en":"Every so often but the essential message is keep moving extending and learning ships last a lot longer when they go to sea than when they stay in the harbor","zh":"时不时地，但核心信息是：保持前进、不断延伸和学习。船在出海时比停在港口时寿命更长。","spk":"2"},{"t":531.48,"e":543.08,"en":"The same is true for airplanes you don't preserve an airplane by keeping it on the ground you preserve it by keeping it in service we also get to live a long healthy life","zh":"飞机也是如此，你不能通过把飞机停在地面上来保养它，而是通过让它保持服役状态来保养它。我们也能过上长寿健康的生活。","spk":"2"},{"t":543.08,"e":559.56,"en":"By staying in service longevity statistics reveal that the average person doesn't last very long after retirement the moral here is don't retire if a fellow says i'm ninety four years old","zh":"根据服务年限的统计数据显示，普通人在退休后活得并不长，这里的道德教训是，如果有人说我已经九十四岁了，就不要退休。","spk":"2"},{"t":559.56,"e":573.98,"en":"And i've worked all my life we need to realize that is how we got to be ninety four by staying involved george bernard shaw won a nobel prize when he was nearly 70","zh":"我一生都在工作，我们需要意识到，这就是我们通过保持参与而活到九十四岁的原因。乔治·伯纳德·肖差不多在七十岁时获得了诺贝尔奖。","spk":"2"},{"t":574.16,"e":585.06,"en":"Benjamin franklin produced some of his best writings at the age of 84 and pablo picasso put brush to canvas right through his 80s","zh":"本杰明·富兰克林在84岁时创作了一些他最好的作品，巴勃罗·毕加索在80多岁时仍然在画布上作画","spk":"2"},{"t":585.56,"e":595.26,"en":"Isn't the issue how old we think we are a bonus with the keep moving principle is that while we keep moving we don't have a chance to worry","zh":"问题不在于我们认为自己多大年纪吗？‘保持运动’原则的一个额外好处是，当我们不停运动时，就没有机会去担忧。","spk":"2"},{"t":595.44,"e":599.74,"en":"Hence we avoid the dreaded paralysis by analysis","zh":"因此我们避免了令人恐惧的分析瘫痪","spk":"2"}],"questions":[{"no":9,"en":"What does the speaker say about players of contact sports?","zh":"说话者对接触性运动的运动员有什么看法","opts":["They are likely to get injured when moving too fast.","They believe in team spirit for good performance.","They need to keep moving to avoid getting hurt.","They have to learn how to avoid body contact."],"ans":"C","ex":"","exd":""},{"no":10,"en":"What do longevity statistics reveal about the average person?","zh":"长寿统计数据显示了普通人的什么情况","opts":["They do not have many years to live after retirement.","They tend to live a longer life with early retirement.","They do not start enjoying life until full retirement.","They keep themselves busy even after retirement."],"ans":"A","ex":"","exd":""},{"no":11,"en":"What bonus does the keep moving principle bring us according to the speaker?","zh":"根据演讲者的说法，“不断前进”原则为我们带来了什么额外好处？","opts":["It prevents us from worrying.","It slows down our aging process.","It enables us to accomplish more in life.","It provides us with more chances to learn."],"ans":"A","ex":"","exd":""}],"pg":[[0],[1,2],[3],[4],[5],[6],[7],[8,9],[10]]},{"no":4,"section":"Section B","label":"Passage 2","start":664.2,"end":852.68,"sents":[{"t":666.0,"e":678.8,"en":"In 2014 one in 16 americans visited the hospital emergency room for home injuries what are the main causes of these accidents a wandering mind by one estimate","zh":"2014年，每16个美国人中就有1人因家庭受伤而去医院急诊。造成这些事故的主要原因是什么？据一项估计，是注意力涣散。","spk":"1"},{"t":678.8,"e":682.98,"en":"People daydream through nearly half of their waking hours","zh":"人们在几乎一半的清醒时间里做白日梦","spk":"1"},{"t":683.6,"e":697.44,"en":"Psychologist have recently focused on the tendency to think about something other than the task one is doing for one experiment researchers developed an app to analyze the relationship between daydreaming","zh":"心理学家最近关注人们倾向于在做某项任务时思考其他事情的现象。为了进行一项实验，研究人员开发了一款应用程序来分析白日梦之间的关系。","spk":"1"},{"t":697.44,"e":703.46,"en":"And happiness they found that the average person's mind wandered most frequently","zh":"他们发现，普通人的思绪最常走神和幸福","spk":"1"},{"t":703.96,"e":717.42,"en":"About 65 of the time during personal activities such as brushing their teeth and combing their hair respondents minds tended to wander more when they felt upset","zh":"在大约65%的个人活动时间里，例如刷牙和梳头，当受访者感到不安时，他们的思绪更容易走神","spk":"1"},{"t":717.48,"e":732.82,"en":"Rather than happy they were more likely to wander toward pleasant topics than unpleasant ones how do daydreams affect daydreamers a wandering mind leaves us vulnerable when driving","zh":"与其说是快乐，他们更可能倾向于漫游到愉快的话题而不是不愉快的话题。白日梦如何影响白日梦者？心不在焉使我们在开车时变得脆弱。","spk":"1"},{"t":732.88,"e":749.26,"en":"In one study researchers interviewed 955 people involved in traffic accidents the majority of them reported having daydream just before the accident yet other research suggests that daydreaming has benefits","zh":"在一项研究中，研究人员采访了955名涉及交通事故的人，其中大多数人报告说在事故发生前曾做白日梦，然而其他研究表明白日梦是有益的。","spk":"1"},{"t":749.32,"e":764.06,"en":"Researchers have found that it gives us a chance to think about our goals and it also seems to increase creativity in one experiment 145 undergraduates completed four unusual users tasks","zh":"研究人员发现，这给了我们一个思考目标的机会，并且在一项实验中似乎也增加了创造力，145名本科生完成了四个不同寻常的用户任务。","spk":"1"},{"t":764.08,"e":770.02,"en":"Each requiring them to list as many users as possible for an everyday object","zh":"每个都要求他们为日常物品列出尽可能多的用户","spk":"1"},{"t":770.64,"e":783.44,"en":"After the first pair of tasks was completed one group of participants was assigned an undemanding activity intended to cause their minds to wander when all the participants proceeded to the","zh":"在完成第一组任务后，一组参与者被分配了一项不费力的活动，旨在让他们的思绪游移，当所有参与者继续进行下一步时","spk":"1"},{"t":783.44,"e":789.54,"en":"Second pair of tasks the daydream has performed 40 better than the others","zh":"白日梦执行的第二组任务比其他任务好40","spk":"1"}],"questions":[{"no":12,"en":"What does the passage say about people's mind?","zh":"这段话对人们的思维有什么描述","opts":["It tends to dwell upon their joyous experiences.","It wanders for almost half of their waking time.","It has trouble concentrating after a brain injury.","It tends to be affected by their negative feelings."],"ans":"B","ex":"","exd":""},{"no":13,"en":"For what purpose did the researchers develop the new app?","zh":"研究人员开发这个新应用程序的目的是什么","opts":["To find how happiness relates to daydreaming.","To observe how one's mind affects one's behavior.","To see why daydreaming impacts what one is doing.","To study the relation between health and daydreaming. 第 2／12页"],"ans":"A","ex":"","exd":""},{"no":14,"en":"How does daydreaming benefit people according to some researchers?","zh":"根据一些研究人员的说法，白日梦对人有什么好处","opts":["It helps them make good decisions.","It helps them tap their potentials.","It contributes to their creativity.","It contributes to clear thinking."],"ans":"C","ex":"","exd":""},{"no":15,"en":"What was the finding of the experiment with a hundred and forty five undergraduates?","zh":"这个对一百四十五名本科生进行的实验的发现是什么","opts":[",",",","and",". Then mark the corresponding letter on Answer Sheet 1 with a single line through the centre."],"ans":"D","ex":"","exd":""}],"pg":[[0,1],[2,3],[4,5],[6],[7,8],[9,10]]},{"no":5,"section":"Section C","label":"Recording 1","start":897.16,"end":1126.92,"sents":[{"t":902.8,"e":911.14,"en":"Dating from as far back as the 12th century they are claimed to be the rarest historic buildings in western europe","zh":"追溯到12世纪，它们被认为是西欧最稀有的历史建筑","spk":"1"},{"t":911.68,"e":926.56,"en":"These buildings offer vital insights into scandinavia's viking past but now with only 30 wooden churches remaining and their condition deteriorating experts are working to preserve the structures","zh":"这些建筑为斯堪的纳维亚的维京历史提供了重要的见解，但现在只剩下30座木质教堂且其状况在恶化，专家们正在努力保护这些建筑。","spk":"1"},{"t":926.56,"e":939.64,"en":"For future generations some of these spectacular churches are no more than small buildings barely four meters wide and six meters tall others are much larger structures","zh":"对于后代来说，这些壮观的教堂中有些不过是宽不过四米、高不过六米的小建筑，其他的则是更大的结构。","spk":"1"},{"t":939.64,"e":951.94,"en":"That soar up to 40 meters into the cold air most consist of timber frames that rest on stone blocks this means that they have no foundations","zh":"它们高达40米，直冲入寒冷的空气，大多数由放在石块上的木结构组成，这意味着它们没有基础","spk":"1"},{"t":952.24,"e":962.94,"en":"Although many of the churches appear from the outside to be complex structures they normally feature only a single story but numerous different roof levels","zh":"虽然许多教堂从外观上看起来结构复杂，但它们通常只有一层楼，但有许多不同的屋顶高度","spk":"1"},{"t":963.8,"e":975.52,"en":"Staff from the norwegian government have carried out conservation work on 10 of the churches over the past two years most of these churches date from between the 12th and 14th","zh":"挪威政府的工作人员在过去两年里对其中10座教堂进行了保护工作，这些教堂大多数建于12至14世纪之间。","spk":"1"},{"t":975.52,"e":989.68,"en":"Centuries other churches were conserved in previous years so far specialists have worked to add preservative materials to the church's exteriors they also replaced rotting roofs","zh":"几个世纪以来，其他教堂在以往几年得到了保护，到目前为止，专家们一直在努力向教堂的外部添加防腐材料，他们还更换了腐烂的屋顶","spk":"1"},{"t":989.68,"e":1000.32,"en":"And halted the sinking of the churches into the ground in two cases huge machines have been used to lift the buildings up to 30 centimeters","zh":"并在两起案例中阻止了教堂下沉到地面，使用了巨型机械将建筑物抬高至30厘米","spk":"1"},{"t":1000.32,"e":1011.56,"en":"Into the air this was accomplished so that the team could examine and repair the church's original medieval stone blocks the team plans to return to around a dozen","zh":"升到空中，这样团队就可以检查和修复教堂原来的中世纪石块，团队计划返回大约十几个","spk":"1"},{"t":1011.56,"e":1025.8,"en":"Of the buildings to assess progress and consider further action the earliest three standing wooden church was probably built in norway in around 1080 however the largest known wooden churches","zh":"评估建筑物的进展并考虑进一步行动。最早的三座现存木制教堂可能建于大约1080年的挪威，然而已知最大的木制教堂","spk":"1"},{"t":1025.8,"e":1037.36,"en":"Were built from the 1130s onwards this period was one of inter elite rivalry in which nobles sought to increase their influence by funding the construction of churches","zh":"从1130年代开始建造，这一时期是贵族之间竞争的时期，贵族们试图通过资助教堂的建设来增加他们的影响力。","spk":"1"},{"t":1037.36,"e":1049.6,"en":"And other buildings the reason for constructing the buildings from wood is probably that ideally proportioned straight and slender timber was available in large quantities in","zh":"以及其他建筑物，建造这些建筑物使用木材的原因可能是因为当时可以大量获取理想比例、笔直而细长的木材","spk":"1"},{"t":1049.6,"e":1054.66,"en":"Scandinavia's vast pine forests as wood was so plentiful","zh":"斯堪的纳维亚广阔的松树林，因为木材非常丰富","spk":"1"},{"t":1055.16,"e":1068.2,"en":"It was cheaper to use than the stone used in the buildings of other european cultures the area's shipbuilding tradition partly established by the vikings also meant that sophisticated carpentry","zh":"它比其他欧洲文化建筑中使用的石材更便宜，该地区由维京人部分建立的造船传统也意味着精湛的木工技术","spk":"1"},{"t":1068.2,"e":1079.72,"en":"Was a major aspect of the local culture the complex style of the medieval wooden church carvings and the skills used to make them almost certainly derive","zh":"是当地文化的一个主要方面，中世纪木制教堂雕刻的复杂风格及其制作技巧几乎可以肯定来源于","spk":"1"},{"t":1079.72,"e":1081.9,"en":"From the ancient viking tradition","zh":"源自古老的维京传统","spk":"1"}],"questions":[{"no":16,"en":"What does the speaker say about the viking wooden churches?","zh":"说话者对维京木制教堂有什么看法？","opts":["They are the oldest buildings in Europe.","They are part of the Christian tradition.","They are renovated to attract tourists.","They are in worsening condition."],"ans":"D","ex":"","exd":""},{"no":17,"en":"What is special about most of the viking wooden churches?","zh":"大多数维京木制教堂有什么特别之处","opts":["They have a history of 14 centuries.","They are 40 metres tall on average.","They are without foundations.","They consist of several storeys."],"ans":"C","ex":"","exd":""},{"no":18,"en":"Why were the viking churches constructed from wood?","zh":"为什么维京教堂是用木头建造的","opts":["Wood was harmonious with nature.","Wooden buildings kept the cold out.","Timber was abundant in Scandinavia.","The Vikings liked wooden structures."],"ans":"C","ex":"","exd":""}],"pg":[[0,1],[2,3],[4],[5],[6,7],[8],[9],[10,11],[12,13],[14,15]]},{"no":6,"section":"Section C","label":"Recording 2","start":1145.16,"end":1381.2,"sents":[{"t":1147.36,"e":1160.08,"en":"In last week's lecture we discussed the characteristics of the newly born offspring of several mammals you probably remember that human infants are less developed physically","zh":"在上周的讲座中，我们讨论了几种哺乳动物新生后代的特征，你可能还记得人类婴儿在身体上发育不完全","spk":"2"},{"t":1160.08,"e":1173.1,"en":"Than other mammals of the same age but in today's lecture we'll look at three very interesting studies that hint at the surprising abilities of human babies","zh":"比同龄的其他哺乳动物，但在今天的讲座中，我们将看三项非常有趣的研究，这些研究暗示了人类婴儿令人惊讶的能力","spk":"2"},{"t":1173.24,"e":1186.18,"en":"In the first study three year olds watched two videos shown side by side each featuring a different researcher one of whom they'd met once two years earlier","zh":"在第一项研究中，三岁的孩子观看了两个并排播放的视频，每个视频都有一个不同的研究人员，其中一位他们在两年前见过一次。","spk":"2"},{"t":1186.36,"e":1200.34,"en":"The children spent longer watching the video showing the researcher they hadn't met this is consistent with young children's usual tendency to look longer at things that aren't familiar","zh":"孩子们花了更长时间观看显示他们不认识的研究人员的视频，这与幼儿通常会对不熟悉的事物看得更久的倾向是一致的","spk":"2"},{"t":1200.76,"e":1215.16,"en":"And really this is amazing it suggests the children remembered the researcher they'd met just one time when they were only one year olds of course as most of us forget memories from our","zh":"这真的很惊人，这表明孩子们记得他们只在一岁时见过一次的研究人员，当然，正如我们大多数人会忘记的记忆一样","spk":"2"},{"t":1215.16,"e":1223.7,"en":"First few years as we grow older these early long term memories will likely be lost in subsequent years","zh":"随着我们年龄的增长，最初几年的这些早期长期记忆在随后的几年中很可能会丧失","spk":"2"},{"t":1224.36,"e":1237.5,"en":"Our second study is about music for this study researchers played music to babies through speakers located on either side of a human face they waited until the babies got bored","zh":"我们的第二项研究是关于音乐的。在这项研究中，研究人员通过位于人脸两侧的扬声器向婴儿播放音乐，他们一直等到婴儿感到厌烦。","spk":"2"},{"t":1237.52,"e":1240.26,"en":"And averted their gaze from the face","zh":"并移开了他们的目光，不再看那张脸","spk":"2"},{"t":1240.76,"e":1252.56,"en":"And then they changed the mood of the music either from sad to happy or the other way around this mood switch made no difference to the three month olds","zh":"然后他们将音乐的情绪从悲伤改为快乐，或者反过来，这种情绪转换对三个月大的婴儿没有任何影响","spk":"2"},{"t":1252.56,"e":1264.68,"en":"But for the nine month olds it was enough to renew their interest and they started looking again in the direction of the face this suggests that babies of that age","zh":"但是对于九个月大的婴儿来说，这足以重新引起他们的兴趣，他们开始再次朝着面部的方向看，这表明这个年龄的婴儿","spk":"2"},{"t":1264.68,"e":1269.1,"en":"Can tell the difference between a happy melody and a sad tune","zh":"能分辨快乐的旋律和悲伤的曲调","spk":"2"},{"t":1269.88,"e":1282.74,"en":"Our final study is from 1980 but it's still relevant today in fact it's one of the most famous pieces of research about infant emotion ever published","zh":"我们的最后一项研究来自1980年，但它在今天仍然具有相关性，事实上，它是有史以来最著名的关于婴儿情感的研究之一。","spk":"2"},{"t":1283.28,"e":1298.34,"en":"The study involved ordinary adults watching video clips of babies nine months or younger in the video clips the babies made various facial expressions in response to real life events","zh":"这项研究涉及普通成年人观看九个月或以下婴儿的视频片段，在视频片段中，婴儿会对真实生活事件做出各种面部表情","spk":"2"},{"t":1298.64,"e":1317.1,"en":"Including playful interactions and painful ones the adult observers were able to reliably discern an assortment of emotions on the baby's faces these emotions included interest joy surprise sadness","zh":"包括嬉戏的互动和痛苦的互动，成年观察者能够可靠地辨别出婴儿脸上的各种情绪，这些情绪包括兴趣、喜悦、惊讶、悲伤","spk":"2"},{"t":1317.24,"e":1320.9,"en":"Anger disgust contempt and fear","zh":"愤怒、厌恶、轻蔑和恐惧","spk":"2"},{"t":1321.52,"e":1333.1,"en":"Next week we'll be looking at this last study more closely in fact we will be viewing some of the video clips from that study and to gather","zh":"下周我们将更仔细地研究这项最新的研究，实际上我们将观看该研究的一些视频片段，并进行讨论","spk":"2"},{"t":1333.52,"e":1337.34,"en":"How well we do in discerning the baby's emotions","zh":"我们在辨别婴儿情绪方面做得有多好","spk":"2"}],"questions":[{"no":19,"en":"What are the three interesting studies about?","zh":"这三项有趣的研究是关于什么的","opts":["Similarities between human babies and baby animals.","Cognitive features of different newly born mammals.","Adults' influence on children.","Abilities of human babies. 第 3／12页"],"ans":"D","ex":"","exd":""},{"no":20,"en":"What does the second study find about nine months old based babies?","zh":"第二项研究发现了关于九个月大的婴儿什么","opts":["They can distinguish a happy tune from a sad one.","They love happy melodies more than sad ones.","They fall asleep easily while listening to music.","They are already sensitive to beats and rhythms."],"ans":"","ex":"","exd":""},{"no":21,"en":"What is the 1980s study about?","zh":"关于1980年代的研究是什么","opts":["Infants' facial expressions.","Babies' emotions.","Babies' interaction with adults.","Infants' behaviors."],"ans":"B","ex":"","exd":""}],"pg":[[0,1],[2],[3],[4,5],[6,7],[8],[9,10],[11],[12],[13,14],[15,16]]},{"no":7,"section":"Section C","label":"Recording 3","start":1399.16,"end":1658.12,"sents":[{"t":1401.52,"e":1406.22,"en":"Today i'd like to talk about the dangers of being too collaborative","zh":"今天我想谈谈过于合作的危险","spk":"1"},{"t":1407.04,"e":1416.54,"en":"Being a good team player is an essential skill in our modern workplace the ability to work well with others and collaborate on projects is a sought","zh":"成为一个优秀的团队成员是我们现代职场中一项必备技能，能够与他人良好合作并在项目中协作是一种受欢迎的能力","spk":"1"},{"t":1416.56,"e":1427.66,"en":"After ability in nearly every position however placing too much emphasis on being a good team player can negatively affect your career growth","zh":"在几乎每个岗位上都有能力，但过分强调做一个好团队成员可能会对你的职业发展产生负面影响","spk":"1"},{"t":1428.68,"e":1443.0,"en":"Don't be overly focused on gaining consensus don't be too concerned with the opinions of others this can hinder your ability to make decisions speak up and gain recognition for your individual","zh":"不要过分专注于获得共识，不要过于在意他人的看法，这可能会妨碍你做出决策的能力，要勇于发声并为自己的个性获得认可","spk":"1"},{"t":1443.0,"e":1444.66,"en":"Skills and strengths","zh":"技能和优势","spk":"1"},{"t":1445.36,"e":1458.6,"en":"Some people are too subordinate to others opinions too focused on decision consensus too silent about their own points of view too agreeable to take things on","zh":"有些人对别人的意见过于顺从，过于专注于决策共识，对自己的观点过于沉默，过于随和地接受事情","spk":"1"},{"t":1458.6,"e":1471.98,"en":"When they don't have time or energy this leads to building a brand of underconfident submissive low impact non leaders and hampers their growth and career advancement","zh":"当他们没有时间或精力时，这会导致建立一个缺乏自信、顺从、影响力低、不具领导力的品牌，并阻碍他们的成长和职业发展","spk":"1"},{"t":1472.52,"e":1487.6,"en":"Collaboration certainly makes your individual competencies and contributions more difficult for outsiders to identify collaborative projects mean you're sharing the spotlight with others outsiders may then find it difficult","zh":"合作无疑会让外人更难识别你的个人能力和贡献，协作项目意味着你在与他人共享关注点，外人可能会因此感到困难","spk":"1"},{"t":1487.6,"e":1500.04,"en":"To determine your contributions and strengths this may end up costing you opportunity for promotions or pay raises you certainly shouldn't ditch teamwork but how can you","zh":"要确定你的贡献和优势，这可能最终会让你失去晋升或加薪的机会，你当然不应该放弃团队合作，但你如何才能做到呢","spk":"1"},{"t":1500.04,"e":1503.42,"en":"Avoid the hazards of being an over collaborator","zh":"避免成为过度合作的风险","spk":"1"},{"t":1504.12,"e":1516.68,"en":"Working in a team can have huge benefits your team may have repeated successes and often gain recognition you'll then have more opportunities to expand your professional network","zh":"在团队中工作可以带来巨大的好处，你的团队可能会取得重复的成功并经常获得认可，然后你将有更多机会扩展你的职业网络。","spk":"1"},{"t":1516.68,"e":1528.88,"en":"Than if you worked alone however finding a balance between team efforts and individual projects that give you independent recognition is important for making a name for yourself","zh":"比起单独工作，然而，在团队努力和能让你获得个人认可的独立项目之间找到平衡，对于建立自己的名声很重要。","spk":"1"},{"t":1528.88,"e":1531.86,"en":"And providing opportunities for advancement","zh":"并提供晋升机会","spk":"1"},{"t":1532.44,"e":1544.2,"en":"Be selective in who you work with this will maximize the benefits and minimize the downsides of being a team player collaborate with people who have complementary","zh":"在选择合作对象时要有选择性，这将最大化团队合作的好处并最小化其弊端，与具有互补能力的人合作","spk":"1"},{"t":1544.2,"e":1559.28,"en":"Expertise select projects where there's potential for mutual benefit perhaps you're bringing your unique knowledge and gaining access to someone else's professional network or maybe you're able to learn a new skill","zh":"专业选择那些可能带来互惠的项目，也许你带来了自己独特的知识，同时获得进入他人的职业网络的机会，或者你能够学到一项新技能","spk":"1"},{"t":1559.28,"e":1572.16,"en":"By working with someone seek out your teammates purposefully rather than jumping on every new group project opportunity when we are too collaborative we want everyone to","zh":"通过与某人合作，有目的地寻找你的团队成员，而不是在每一个新的小组项目机会面前都急于参与。当我们过于协作时，我们希望每个人都能","spk":"1"},{"t":1572.16,"e":1585.02,"en":"Agree with a decision before we proceed this can create unnecessary delays as you hold meetings trying to achieve a consensus it's fine to be collaborative when seeking input","zh":"在我们推进之前就某个决定达成一致，这可能会造成不必要的延误，因为你在开会试图达成共识。在寻求意见时进行协作是可以的。","spk":"1"},{"t":1585.28,"e":1593.22,"en":"But put a deadline on the input stage and arrive at a decision even if it's a decision that doesn't have consensus","zh":"但要对输入阶段设定最后期限，即使这是一个没有达成共识的决定，也要作出决定","spk":"1"}],"questions":[{"no":22,"en":"What does the speaker say about being over collaborative?","zh":"说话者对于过度协作有什么看法","opts":["It may harm the culture of today's workplace.","It may hinder individual career advancement.","It may result in unwillingness to take risks.","It may put too much pressure on team members."],"ans":"B","ex":"","exd":""},{"no":23,"en":"What does the speaker say about people engaged in collaborative projects?","zh":"说话者对参与合作项目的人有什么看法","opts":["They can hardly give expression to their original views.","They can become less motivated to do projects of their own.","They may find it hard to get their contributions recognized.","They may eventually lose their confidence and creativity."],"ans":"C","ex":"","exd":""},{"no":24,"en":"How do people benefit from working in a team?","zh":"人们从团队工作中如何受益","opts":["They can enlarge their professional circle.","They can get chances to engage in research.","They can make the best use of their expertise.","They can complete the project more easily."],"ans":"A","ex":"","exd":""},{"no":25,"en":"Why is it undesirable to spend too much time trying to reach consensus?","zh":"为什么花太多时间试图达成共识是不理想的","opts":["It may cause lots of arguments in a team.","It may prevent making a timely decision.","It may give rise to a lot of unnecessary expenses.","It may deprive a team of business opportunities."],"ans":"B","ex":"","exd":""}],"pg":[[0,1],[2,3],[4,5],[6],[7],[8,9],[10],[11,12],[13],[14],[15],[16,17]]}]};
+
+const A = new Audio();
+A.preload = 'none';
+let audioReady = false;
+let pendingSeek = null;
+function ensureAudio(t){
+  if (!audioReady) {
+    audioReady = true;
+    A.src = D.audio;
+    if (typeof t === 'number') {
+      pendingSeek = t;
+      try { A.currentTime = t; } catch(e){}
+    }
+  } else if (typeof t === 'number') {
+    try { A.currentTime = t; } catch(e){}
+  }
+}
+
+const $ = s => document.querySelector(s);
+const pad = n => String(Math.floor(n)).padStart(2,'0');
+const tmm = s => Math.floor(s/60) + ':' + pad(s%60);
+
+/* 全局句表 */
+const ALL = [];
+D.passages.forEach((p, pi) => p.sents.forEach((s, si) => ALL.push({pi, si, t:s.t, e:s.e})));
+
+let curSeg = 1;
+let cur = 0;
+let loopOne = false;
+let rate = 1;
+let showZh = false;
+
+/* ---------- 模拟听完后才解锁精听原文 ---------- */
+const SETKEY = D.id.replace(/^cet6-/, '');
+const EXAM_DONE_KEY = 'cet6_exam_done_' + SETKEY;
+const ADMIN_UNLOCK_KEY = 'cet6_admin_unlocked';
+function examDone(){ try { return localStorage.getItem(EXAM_DONE_KEY) === '1' || localStorage.getItem(ADMIN_UNLOCK_KEY) === '1'; } catch(e){ return false; } }
+let unlocked = examDone();
+function applyLock(){
+  unlocked = examDone();
+  document.body.classList.toggle('locked', !unlocked);
+  const lk = document.getElementById('lockBox');
+  if (lk) lk.hidden = unlocked;
+  const sc = document.getElementById('sCount');
+  if (sc && !unlocked) sc.textContent = '完成模拟后解锁';
+  ['play','prev','next','loop'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = !unlocked; });
+  document.querySelectorAll('.rate').forEach(b => { b.disabled = !unlocked; });
+  if (!unlocked) { try { A.pause(); } catch(e){} }
+}
+function refreshLock(force){
+  const now = examDone();
+  if (now !== unlocked || force) {
+    unlocked = now;
+    applyLock();
+    if (now && typeof route === 'function') route();
+  }
+}
+window.addEventListener('pageshow', () => refreshLock(true));
+window.addEventListener('focus', () => refreshLock(false));
+
+
+/* ---------- 进度存取 ---------- */
+const KEY = 'cet6-listen-' + D.id;
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){ store = {}; }
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+function updateScore(){ document.getElementById('doneN').textContent = Object.keys(store).length; }
+
+/* ---------- 分段切换 ---------- */
+function renderTabs(){
+  const box = document.getElementById('tabs');
+  box.innerHTML = '';
+  D.passages.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (p.no === curSeg ? ' on' : '');
+    b.innerHTML = '<span class="n">' + String(p.no).padStart(2,'0') + '</span>' + p.label + '<span class="dot"></span>';
+    if (p.questions.some(q => store[q.no])) b.classList.add('has-answer');
+    b.addEventListener('click', () => { location.hash = '#p' + p.no; });
+    box.appendChild(b);
+  });
+  const act = box.querySelector('.tab.on');
+  if (act) box.scrollLeft = Math.max(0, act.offsetLeft - (box.clientWidth - act.clientWidth) / 2);
+}
+
+/* ---------- 段内容 ---------- */
+let segNo = 0;
+
+function buildSeg(no){
+  const p = D.passages[no - 1];
+  segNo = no;
+
+  const qn = p.questions.map(q=>q.no);
+  const qLabel = qn.length > 1 ? ('第 ' + qn[0] + '–' + qn[qn.length-1] + ' 题') : ('第 ' + qn[0] + ' 题');
+  document.getElementById('qMeta').textContent = p.section + ' · ' + tmm(Math.round(p.end-p.start)) + ' · ' + qLabel;
+  document.getElementById('sCount').textContent = examDone() ? (p.sents.length + ' 句 · ' + tmm(Math.round(p.end-p.start))) : '完成模拟后解锁';
+
+  /* 题目 */
+  const qs = document.getElementById('qs');
+  qs.innerHTML = '';
+  p.questions.forEach(q => {
+    const el = document.createElement('div');
+    el.className = 'q';
+    el.dataset.no = q.no;
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', '第 ' + q.no + ' 题');
+    el.innerHTML = '<p class="q-stem">' + q.no + '. ' + q.en + '</p>' +
+      '<p class="q-zh">' + q.zh + '</p>' +
+      q.opts.map((o,i) =>
+        '<div class="opt" role="radio" tabindex="0" aria-checked="false" data-k="' + 'ABCD'[i] + '"><span class="k">' + 'ABCD'[i] + '</span><span>' + o + (q.oz ? '<span class="oz">' + q.oz[i] + '</span>' : '') + '</span></div>'
+      ).join('') +
+      '<div class="q-foot"><button class="btn" data-check>对答案</button><span class="res"></span></div>' +
+      '<div class="q-ex"></div>';
+    qs.appendChild(el);
+
+    const pick = store[q.no];
+    if (pick) {
+      el.dataset.pick = pick;
+      const o = el.querySelector('.opt[data-k="' + pick + '"]');
+      if (o) o.classList.add('pick');
+    }
+
+    el.querySelectorAll('.opt').forEach(o => {
+      o.addEventListener('click', () => {
+        el.querySelectorAll('.opt').forEach(x => x.classList.remove('pick','right','wrong'));
+        o.classList.add('pick');
+        el.querySelector('.res').textContent = '';
+        el.querySelector('.q-ex').classList.remove('on');
+        el.dataset.pick = o.dataset.k;
+        store[q.no] = o.dataset.k;
+        el.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-checked', x === o ? 'true' : 'false'));
+        persist(); updateScore(); renderTabs();
+      });
+      o.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); o.click(); }
+      });
+    });
+    el.querySelector('[data-check]').addEventListener('click', () => {
+      const pk = el.dataset.pick;
+      if (!pk) { el.querySelector('.res').textContent = '先选一个'; return; }
+      el.querySelectorAll('.opt').forEach(x => {
+        x.classList.remove('right','wrong','pick');
+        if (q.ans && x.dataset.k === q.ans) x.classList.add('right');
+        else if (x.dataset.k === pk) x.classList.add('wrong');
+      });
+      const r = el.querySelector('.res');
+      r.textContent = pk === q.ans ? '✓ 正确' : ('✗ 正确答案 ' + q.ans);
+      r.className = 'res ' + (pk === q.ans ? 'ok' : 'no');
+      const eb = el.querySelector('.q-ex');
+      eb.innerHTML = '<p><span class="lab">解析</span>' + (q.ans ? '<b>答案为 ' + q.ans + '。</b>' : '<b>暂无答案</b>') + (q.ex || '') + ((q.ex) ? '' : '<span style="color:var(--faint)">（本题暂无文字解析）</span>') + '</p>' +
+        (q.exd ? '<p><span class="lab">干扰项排除</span>' + q.exd + '</p>' : '');
+      eb.classList.add('on');
+    });
+  });
+
+  /* 逐段（按说话人 / 停顿分段，句内可点击定位） */
+  const sBox = document.getElementById('sents');
+  sBox.innerHTML = '';
+  if (p.label) {
+    const hd = document.createElement('div');
+    hd.className = 'p-title';
+    hd.textContent = p.label;
+    sBox.appendChild(hd);
+  }
+  const pg = (p.pg && p.pg.length) ? p.pg : p.sents.map((_, i) => [i]);
+  pg.forEach(grp => {
+    const first = grp[0], fs = p.sents[first];
+    const para = document.createElement('div');
+    para.className = 'para';
+    const enBox = document.createElement('div');
+    enBox.className = 'en';
+    const zhBox = document.createElement('div');
+    zhBox.className = 'zh';
+    let firstEn = '';
+    grp.forEach((si, k) => {
+      const s = p.sents[si];
+      const gi = ALL.findIndex(x => x.pi === no-1 && x.si === si);
+      let en = s.en, zh = s.zh || '';
+      if (si === 0) {
+        en = en.replace(/^(?:News\s*Report|Conversation|Passage)\s*(?:One|Two|Three|Four|[1-4])\s*[\.:：\-]?\s*/i, '');
+        zh = zh.replace(/^(?:新闻(?:报道)?|对话|短文|篇章)\s*[一二三四1234]?\s*[：:]\s*/, '');
+      }
+      if (k === 0) firstEn = en.replace(/<[^>]+>/g, '');
+      const es = document.createElement('span');
+      es.className = 'sent';
+      es.dataset.i = gi;
+      es.title = tmm(s.t);
+      es.innerHTML = en;
+      const zs = document.createElement('span');
+      zs.className = 'zsent';
+      zs.dataset.i = gi;
+      zs.innerHTML = zh;
+      const go = () => { cur = gi; seekTo(gi, true); };
+      es.addEventListener('click', go);
+      zs.addEventListener('click', go);
+      enBox.appendChild(es);
+      enBox.appendChild(document.createTextNode(' '));
+      zhBox.appendChild(zs);
+    });
+    if (/^Question\s*\d+/i.test(firstEn)) para.className = 'para q';
+    const tEl = document.createElement('div');
+    tEl.className = 't';
+    tEl.textContent = tmm(fs.t);
+    para.appendChild(tEl);
+    const body = document.createElement('div');
+    body.appendChild(enBox);
+    body.appendChild(zhBox);
+    para.appendChild(body);
+    sBox.appendChild(para);
+  });
+
+  /* 进度条标出本段 */
+  const zone = document.getElementById('segzone');
+  zone.style.left = (p.start / D.duration * 100) + '%';
+  zone.style.width = ((p.end - p.start) / D.duration * 100) + '%';
+
+  document.getElementById('pPrev').disabled = (no === 1);
+  document.getElementById('pNext').disabled = (no === D.passages.length);
+
+  cur = ALL.findIndex(x => x.pi === no-1);
+  if (audioReady) {
+    A.pause();
+    try { A.currentTime = p.start; } catch(e){}
+  } else {
+    pendingSeek = p.start;
+    try {
+      fill.style.width = (p.start / D.duration * 100) + '%';
+      knob.style.left = (p.start / D.duration * 100) + '%';
+      document.getElementById('tCur').textContent = tmm(p.start);
+    } catch(e){}
+  }
+  paint(false);
+  renderTabs();
+}
+
+/* ---------- 播放控制 ---------- */
+const I = {
+  play:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',
+  pause:'<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>'
+};
+const playBtn = document.getElementById('play');
+function setPlayLabel(playing){
+  playBtn.innerHTML = (playing ? I.pause : I.play) + '<span>' + (playing ? '暂停' : '播放') + '</span>';
+  playBtn.setAttribute('aria-label', playing ? '暂停' : '播放');
+}
+setPlayLabel(false);
+function toggle(){
+  if (!examDone()) { applyLock(); return; }
+  if (A.paused) {
+    if (!audioReady) ensureAudio(ALL[cur] ? ALL[cur].t : D.passages[segNo-1].start);
+    A.play();
+  } else {
+    A.pause();
+  }
+}
+playBtn.onclick = toggle;
+A.addEventListener('play', () => setPlayLabel(true));
+A.addEventListener('pause', () => setPlayLabel(false));
+
+function segRange(no){
+  let lo = -1, hi = -1;
+  ALL.forEach((x,k) => { if (x.pi === no-1) { if (lo < 0) lo = k; hi = k; } });
+  return [lo, hi];
+}
+function seekTo(i, play){
+  if (!examDone()) return;
+  const [lo, hi] = segRange(segNo);
+  i = Math.max(lo, Math.min(hi, i));
+  cur = i;
+  const t = ALL[i].t;
+  if (!audioReady) {
+    pendingSeek = t;
+    try {
+      fill.style.width = (t / D.duration * 100) + '%';
+      knob.style.left = (t / D.duration * 100) + '%';
+      document.getElementById('tCur').textContent = tmm(t);
+    } catch(e){}
+    if (play) { ensureAudio(t); A.play(); }
+  } else {
+    A.currentTime = t;
+    if (play) A.play();
+  }
+  paint(true);
+}
+document.getElementById('prev').onclick = () => seekTo(cur-1, !A.paused);
+document.getElementById('next').onclick = () => seekTo(cur+1, !A.paused);
+
+const loopBtn = document.getElementById('loop');
+loopBtn.onclick = () => { loopOne = !loopOne; loopBtn.classList.toggle('on', loopOne); };
+
+/* 原文开关：隐藏原文时，旁边的译文按钮一起收起 */
+let showText = false;
+function applyText(){
+  document.body.classList.toggle('hide-text', !showText);
+  const b = document.getElementById('textToggle');
+  b.textContent = showText ? '隐藏原文' : '显示原文';
+  b.classList.remove('on');
+  b.setAttribute('aria-pressed', showText ? 'true' : 'false');
+  document.getElementById('zhToggle2').hidden = !showText;
+  document.getElementById('textOff').hidden = showText;
+}
+document.getElementById('textToggle').onclick = () => { showText = !showText; applyText(); };
+
+/* 译文开关（两处按钮同步） */
+function applyZh(){
+  document.body.classList.toggle('hide-zh', !showZh);
+  const b2 = document.getElementById('zhToggle2');
+  b2.textContent = showZh ? '隐藏译文' : '显示译文';
+  b2.classList.toggle('on', showZh);
+  b2.setAttribute('aria-pressed', showZh ? 'true' : 'false');
+}
+document.getElementById('zhToggle2').onclick = () => { showZh = !showZh; applyZh(); };
+
+let showQZh = false;
+function applyQZh(){
+  document.body.classList.toggle('hide-qzh', !showQZh);
+  const b = document.getElementById('qZhToggle');
+  b.textContent = showQZh ? '隐藏题目译文' : '显示题目译文';
+  b.classList.toggle('on', showQZh);
+  b.setAttribute('aria-pressed', showQZh ? 'true' : 'false');
+}
+document.getElementById('qZhToggle').onclick = () => { showQZh = !showQZh; applyQZh(); };
+
+/* 六级单词 / 词组高亮开关（默认都关闭） */
+let showW = false, showP = false;
+function applyVocab(){
+  document.body.classList.toggle('show-w', showW);
+  document.body.classList.toggle('show-p', showP);
+  const bw = document.getElementById('wToggle'), bp = document.getElementById('pToggle');
+  bw.classList.toggle('on', showW); bw.setAttribute('aria-pressed', showW ? 'true' : 'false');
+  bp.classList.toggle('on', showP); bp.setAttribute('aria-pressed', showP ? 'true' : 'false');
+}
+document.getElementById('wToggle').onclick = () => { showW = !showW; applyVocab(); };
+document.getElementById('pToggle').onclick = () => { showP = !showP; applyVocab(); };
+applyVocab();
+
+document.querySelectorAll('.rate').forEach(b => {
+  b.addEventListener('click', () => {
+    rate = parseFloat(b.dataset.r);
+    A.playbackRate = rate;
+    document.querySelectorAll('.rate').forEach(x => x.classList.toggle('on', x === b));
+  });
+});
+
+document.getElementById('pPrev').onclick = () => { location.hash = '#p' + Math.max(1, segNo - 1); };
+document.getElementById('pNext').onclick = () => { location.hash = '#p' + Math.min(D.passages.length, segNo + 1); };
+
+/* ---------- 时间轴 ---------- */
+const bar = document.getElementById('bar');
+const fill = document.getElementById('fill');
+const knob = document.getElementById('knob');
+let dragging = false;
+function seekFromEvent(ev){
+  if (!examDone()) return;
+  const r = bar.getBoundingClientRect();
+  const x = Math.min(1, Math.max(0, ((ev.touches?ev.touches[0].clientX:ev.clientX) - r.left) / r.width));
+  const t = x * D.duration;
+  if (!audioReady) ensureAudio(t); else A.currentTime = t;
+  cur = curIndex(t);
+  paint(false);
+}
+bar.addEventListener('pointerdown', e => { dragging = true; seekFromEvent(e); });
+window.addEventListener('pointermove', e => { if (dragging) seekFromEvent(e); });
+window.addEventListener('pointerup', () => { dragging = false; });
+
+/* ---------- 同步 ---------- */
+function curIndex(t){
+  let lo = 0, hi = ALL.length - 1, ans = 0;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (ALL[mid].t <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  return ans;
+}
+function paint(allowScroll){
+  document.querySelectorAll('.sent.on,.zsent.on,.para.on').forEach(r => r.classList.remove('on'));
+  const hit = document.querySelector('.sent[data-i="' + cur + '"]') || document.querySelector('.sent');
+  if (hit) {
+    hit.classList.add('on');
+    const zh = document.querySelector('.zsent[data-i="' + cur + '"]');
+    if (zh) zh.classList.add('on');
+    const para = hit.closest('.para');
+    if (para) para.classList.add('on');
+    if (allowScroll) {
+      const rect = hit.getBoundingClientRect();
+      if (rect.top < 190 || rect.bottom > window.innerHeight - 40) {
+        hit.scrollIntoView({block:'center', behavior:'smooth'});
+      }
+    }
+  }
+}
+A.addEventListener('timeupdate', () => {
+  const t = A.currentTime;
+  const p = D.passages[segNo - 1];
+  fill.style.width = (t / D.duration * 100) + '%';
+  knob.style.left = (t / D.duration * 100) + '%';
+  document.getElementById('tCur').textContent = tmm(t);
+  const i = curIndex(t);
+  if (i !== cur && ALL[i] && ALL[i].pi === segNo - 1) { cur = i; paint(true); }
+  if (loopOne) {
+    const s = ALL[cur];
+    if (s && t > s.e + 0.25) A.currentTime = s.t;
+  } else if (p && t > p.end - 0.05) {
+    A.pause();
+    A.currentTime = p.end;
+  }
+});
+A.addEventListener('loadedmetadata', () => {
+  if (pendingSeek != null && Math.abs(A.currentTime - pendingSeek) > 0.5) {
+    try { A.currentTime = pendingSeek; } catch(e){}
+  }
+  pendingSeek = null;
+  document.getElementById('tDur').textContent = tmm(A.duration || D.duration);
+});
+
+/* ---------- 路由 ---------- */
+function route(){
+  const m = location.hash.match(/^#p(\d+)$/);
+  const no = m ? Math.min(D.passages.length, Math.max(1, +m[1])) : 1;
+  if (!m) history.replaceState('', '', '#p' + no);
+  curSeg = no;
+  buildSeg(no);
+  window.scrollTo({top:0, behavior:'auto'});
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- 键盘 ---------- */
+document.addEventListener('keydown', e => {
+  if (document.body.classList.contains('modal-open') || e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); toggle(); }
+  if (e.code === 'ArrowLeft') seekTo(cur-1, !A.paused);
+  if (e.code === 'ArrowRight') seekTo(cur+1, !A.paused);
+});
+
+applyText();
+applyZh();
+applyQZh();
+applyLock();
+updateScore();
+route();
+</script>
+<script>
+(function(){
+  var sel = document.getElementById('setJump');
+  if (!sel) return;
+  sel.addEventListener('change', function(){
+    var mode = location.pathname.indexOf('exam.html') >= 0 ? 'exam.html' : 'listening.html';
+    if (mode === 'exam.html' && typeof phase !== 'undefined' && phase === 'playing') {
+      if (!confirm('正在模拟中，切换套题会结束当前模拟，确定切换吗？')) { sel.value = D.id.replace(/^cet6-/, ''); return; }
+    }
+    location.href = '../' + encodeURIComponent(this.value) + '/' + mode;
+  });
+})();
+</script>
+<script>
+(function(){
+  var modal = document.getElementById('listenNotice');
+  if (!modal) return;
+  var KEY = 'cet6_listen_notice_seen_v1';
+  var seen = false;
+  try { seen = localStorage.getItem(KEY) === '1'; } catch(e) {}
+  if (seen) return;
+  modal.hidden = false;
+  document.body.classList.add('modal-open');
+  function close(){
+    try { localStorage.setItem(KEY, '1'); } catch(e) {}
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
+  }
+  var ok = document.getElementById('listenNoticeOk');
+  if (ok) { ok.addEventListener('click', close); ok.focus(); }
+  modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+  document.addEventListener('keydown', function(e){ if (!modal.hidden && e.key === 'Escape') close(); });
+})();
+</script>
+<script src="/cet6/sw-register.js" defer></script>
+</body>
+</html>
