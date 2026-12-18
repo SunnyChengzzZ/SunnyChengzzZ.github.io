@@ -1,0 +1,32 @@
+name: Add paragraph splitting to CET4 listening pages
+
+on:
+  push:
+    paths:
+      - '.github/workflows/cet4-paragraph-split.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply paragraph layout to 38 CET4 listening pages
+        run: |
+          python .github/scripts/paragraph_patch.py
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cet4
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "feat(cet4): split listening transcripts into speaker/pause paragraphs"
+            git push
+          fi
