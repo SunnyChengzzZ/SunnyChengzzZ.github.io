@@ -1,5 +1,5 @@
 /* CET6 Service Worker: 预缓存页面（不缓存音频），重复访问秒开 + 后台静默更新 */
-const CACHE = 'cet6-pages-v3';
+const CACHE = 'cet6-pages-v4';
 const PRECACHE = [
   "/cet6/index.html",
   "/cet6/2026-06-2/exam.html",
