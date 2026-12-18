@@ -89,3 +89,49 @@ window.WALINE_SERVER_URL = 'https://sunnycheng-waline.netlify.app/.netlify/funct
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+// —— 四六级统一管理员入口（显示在「四六级英语听力库」页面右上角） ——
+(function () {
+  var KEY = 'cet_admin_unlocked';
+  function on() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function setAll(v) {
+    try {
+      if (v) { localStorage.setItem(KEY, '1'); localStorage.setItem('cet4_admin_unlocked', '1'); localStorage.setItem('cet6_admin_unlocked', '1'); }
+      else { localStorage.removeItem(KEY); localStorage.removeItem('cet4_admin_unlocked'); localStorage.removeItem('cet6_admin_unlocked'); }
+    } catch (e) {}
+  }
+  function mount() {
+    var top = document.querySelector('#cetView .topbar-right');
+    if (!top || document.getElementById('rootAdminBtn')) return;
+    var btn = document.createElement('button');
+    btn.id = 'rootAdminBtn'; btn.type = 'button'; btn.className = 'admin-link';
+    function sync() {
+      var a = on();
+      btn.textContent = a ? '管理员 ✓' : '管理员';
+      btn.title = a ? '管理员模式已开启：四、六级全部套题已解锁，点击可退出' : '管理员入口（统一管理四级、六级）';
+      btn.style.cssText = 'margin-right:10px;padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;line-height:1.2;transition:.15s;' +
+        (a ? 'background:#9e3a20;color:#fff;border:1px solid #9e3a20;box-shadow:0 2px 8px rgba(158,58,32,.28);'
+           : 'background:#fff8ef;color:#8a4a32;border:1px solid #d9b18c;');
+    }
+    btn.addEventListener('click', function () {
+      if (on()) {
+        if (confirm('退出管理员模式？退出后四级、六级全部套题恢复“先模拟，后精听”的锁定。')) { setAll(false); sync(); }
+      } else {
+        var p = prompt('请输入管理员密码');
+        if (p === null) return;
+        if (String(p).trim() === '111') {
+          setAll(true); sync();
+          alert('管理员模式已开启：四级、六级全部套题及精听原文已解锁。');
+        } else { alert('密码不正确，请重试。'); }
+      }
+    });
+    var stamp = top.querySelector('.stamp');
+    top.insertBefore(btn, stamp || null);
+    sync();
+    window.addEventListener('storage', sync);
+    window.addEventListener('focus', sync);
+    window.addEventListener('pageshow', sync);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+  window.addEventListener('hashchange', mount);
+})();
