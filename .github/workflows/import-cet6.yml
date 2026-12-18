@@ -24,7 +24,7 @@ jobs:
       - name: Download zip and import cet6
         run: |
           set -e
-          curl -fsSL --retry 5 --retry-delay 3 --max-time 120 -X POST "https://temp.sh/GdEoh/cet6_site.zip" -o /tmp/cet6.zip
+          curl -fsSL --retry 5 --retry-delay 3 --max-time 120 -X POST "https://temp.sh/yHgRs/cet6_site.zip" -o /tmp/cet6.zip
           ls -la /tmp/cet6.zip
           rm -rf cet6
           mkdir -p cet6
@@ -33,5 +33,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A cet6
-          git commit -m "Update CET6 listening site: options, admin, vocab highlight, explanations" || echo "no changes"
+          git commit -m "Update CET6 listening site: clean transcripts, real duration, progress bar fix, Q16 fix" || echo "no changes"
           git push
