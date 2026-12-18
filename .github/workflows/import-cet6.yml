@@ -24,7 +24,7 @@ jobs:
       - name: Download zip and import cet6
         run: |
           set -e
-          curl -fsSL --retry 5 --retry-delay 3 --max-time 120 -X POST "https://temp.sh/lFXtO/cet6_site_dn.zip" -o /tmp/cet6.zip
+          curl -fsSL --retry 5 --retry-delay 3 --max-time 120 -X POST "https://temp.sh/jqMwV/cet6_site_dn.zip" -o /tmp/cet6.zip
           ls -la /tmp/cet6.zip
           rm -rf cet6
           mkdir -p cet6
@@ -33,5 +33,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A cet6
-          git commit -m "Update CET6 listening site: denoise audio, fixed offsets, vocab translations, shared admin, unified guide" || echo "no changes"
+          git commit -m "Fix CET6 index: add simulation entry for 2022-09-1 and 2022-06-1" || echo "no changes"
           git push
