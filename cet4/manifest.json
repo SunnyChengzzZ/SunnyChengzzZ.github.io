@@ -15,7 +15,8 @@
   "hasAudio": true,
   "hasOptions": true,
   "hasAns": true,
-  "built": true
+  "built": true,
+  "note": "第 2、3 套听力音频相同，仅保留第 2 套"
  },
  {
   "key": "2017-12-1",
@@ -87,7 +88,8 @@
   "hasAudio": true,
   "hasOptions": true,
   "hasAns": true,
-  "built": true
+  "built": true,
+  "note": "第 2、3 套听力音频相同，仅保留第 2 套"
  },
  {
   "key": "2019-12-1",
@@ -123,16 +125,8 @@
   "hasAudio": true,
   "hasOptions": true,
   "hasAns": true,
-  "built": true
- },
- {
-  "key": "2020-09-2",
-  "title": "2020 年 9 月 · 第 2 套",
-  "short": "2020.09 第2套",
-  "hasAudio": true,
-  "hasOptions": true,
-  "hasAns": true,
-  "built": true
+  "built": true,
+  "note": "3 套听力音频相同，仅保留一套"
  },
  {
   "key": "2020-12-1",
@@ -195,16 +189,8 @@
   "hasAudio": true,
   "hasOptions": true,
   "hasAns": true,
-  "built": true
- },
- {
-  "key": "2022-06-2",
-  "title": "2022 年 6 月 · 第 2 套",
-  "short": "2022.06 第2套",
-  "hasAudio": true,
-  "hasOptions": true,
-  "hasAns": true,
-  "built": true
+  "built": true,
+  "note": "3 套听力音频相同，仅保留一套"
  },
  {
   "key": "2022-09-1",
@@ -213,16 +199,8 @@
   "hasAudio": true,
   "hasOptions": true,
   "hasAns": true,
-  "built": true
- },
- {
-  "key": "2022-09-2",
-  "title": "2022 年 9 月 · 第 2 套",
-  "short": "2022.09 第2套",
-  "hasAudio": true,
-  "hasOptions": true,
-  "hasAns": true,
-  "built": true
+  "built": true,
+  "note": "3 套听力音频相同，仅保留一套"
  },
  {
   "key": "2022-12-1",
@@ -366,6 +344,7 @@
   "hasAudio": true,
   "hasOptions": true,
   "hasAns": true,
-  "built": true
+  "built": true,
+  "note": "第 2、3 套听力音频相同，仅保留第 2 套"
  }
 ]

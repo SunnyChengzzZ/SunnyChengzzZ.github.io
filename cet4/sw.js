@@ -1,5 +1,5 @@
 /* CET4 Service Worker: 预缓存页面（不缓存音频），重复访问秒开 + 后台静默更新 */
-const CACHE = 'cet4-pages-v7';
+const CACHE = 'cet4-pages-v8';
 const PRECACHE = [
   "/cet4/index.html",
   "/cet4/2017-06-1/exam.html",
@@ -30,8 +30,6 @@ const PRECACHE = [
   "/cet4/2020-07/listening.html",
   "/cet4/2020-09-1/exam.html",
   "/cet4/2020-09-1/listening.html",
-  "/cet4/2020-09-2/exam.html",
-  "/cet4/2020-09-2/listening.html",
   "/cet4/2020-12-1/exam.html",
   "/cet4/2020-12-1/listening.html",
   "/cet4/2020-12-2/exam.html",
@@ -46,12 +44,8 @@ const PRECACHE = [
   "/cet4/2021-12-2/listening.html",
   "/cet4/2022-06-1/exam.html",
   "/cet4/2022-06-1/listening.html",
-  "/cet4/2022-06-2/exam.html",
-  "/cet4/2022-06-2/listening.html",
   "/cet4/2022-09-1/exam.html",
   "/cet4/2022-09-1/listening.html",
-  "/cet4/2022-09-2/exam.html",
-  "/cet4/2022-09-2/listening.html",
   "/cet4/2022-12-1/exam.html",
   "/cet4/2022-12-1/listening.html",
   "/cet4/2022-12-2/exam.html",
