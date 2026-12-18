@@ -1,0 +1,29 @@
+name: Merge duplicate CET4 listening sets
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/dedupe-cet4-sets.yml'
+      - '.github/scripts/dedupe_cet4_sets.py'
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply dedupe patch
+        run: python3 .github/scripts/dedupe_cet4_sets.py
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cet4 assets/config.js
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "cet4: merge same-listening sets (2020-09/2022-06/2022-09), annotate cards, cache v8"
+          git push
