@@ -22,7 +22,7 @@ jobs:
       - name: Download zip and update root files
         run: |
           set -e
-          curl -fsSL --retry 5 --retry-delay 3 --max-time 120 -X POST "https://temp.sh/mpauE/root_site_update.zip" -o /tmp/root.zip
+          curl -fsSL --retry 5 --retry-delay 3 --max-time 120 -X POST "https://temp.sh/ZMRBh/root_site_update.zip" -o /tmp/root.zip
           ls -la /tmp/root.zip
           rm -rf /tmp/root && mkdir -p /tmp/root
           unzip -q /tmp/root.zip -d /tmp/root
@@ -32,6 +32,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html assets/config.js
-          git commit -m "Enlarge homepage logo and remove cover title text" || echo "no changes"
+          git commit -m "Use new higher-resolution homepage logo" || echo "no changes"
           git pull --rebase origin main || true
           git push
