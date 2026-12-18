@@ -123,8 +123,7 @@
   "hasAudio": true,
   "hasOptions": true,
   "hasAns": true,
-  "built": true,
-  "note": "3 套听力音频相同，仅保留一套"
+  "built": true
  },
  {
   "key": "2020-12-1",
@@ -187,8 +186,7 @@
   "hasAudio": true,
   "hasOptions": true,
   "hasAns": true,
-  "built": true,
-  "note": "3 套听力音频相同，仅保留一套"
+  "built": true
  },
  {
   "key": "2022-09-1",
@@ -197,8 +195,7 @@
   "hasAudio": true,
   "hasOptions": true,
   "hasAns": true,
-  "built": true,
-  "note": "3 套听力音频相同，仅保留一套"
+  "built": true
  },
  {
   "key": "2022-12-1",
