@@ -785,8 +785,9 @@ function route(){
   const no = m ? Math.min(D.passages.length, Math.max(1, +m[1])) : 1;
   if (!m) history.replaceState('', '', '#p' + no);
   curSeg = no;
+  const _jumped = (window.__jumpPending != null);
   buildSeg(no);
-  window.scrollTo({top:0, behavior:'auto'});
+  if (!_jumped) window.scrollTo({top:0, behavior:'auto'});
 }
 window.addEventListener('hashchange', route);
 
