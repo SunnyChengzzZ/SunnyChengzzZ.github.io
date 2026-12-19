@@ -22,16 +22,15 @@ jobs:
       - name: Download zip and update root files
         run: |
           set -e
-          curl -fsSL --retry 5 --retry-delay 3 --max-time 120 -X POST "https://temp.sh/ZMRBh/root_site_update.zip" -o /tmp/root.zip
+          curl -fsSL --retry 5 --retry-delay 3 --max-time 120 -X POST "https://temp.sh/xceEW/root_site_update_logo.zip" -o /tmp/root.zip
           ls -la /tmp/root.zip
           rm -rf /tmp/root && mkdir -p /tmp/root
           unzip -q /tmp/root.zip -d /tmp/root
+          test -f /tmp/root/index.html
           cp /tmp/root/index.html ./index.html
-          mkdir -p assets
-          cp /tmp/root/assets/config.js ./assets/config.js
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html assets/config.js
-          git commit -m "Use new higher-resolution homepage logo" || echo "no changes"
+          git add index.html
+          git commit -m "Add dark-mode logo switching on homepage" || echo "no changes"
           git pull --rebase origin main || true
           git push
