@@ -24,7 +24,7 @@ jobs:
       - name: Download zip and import cet6
         run: |
           set -e
-          curl -fsSL --retry 5 --retry-delay 3 --max-time 120 -X POST "https://temp.sh/ARtLQ/cet6_site_dn.zip" -o /tmp/cet6.zip
+          curl -fsSL --retry 5 --retry-delay 3 --max-time 120 -X POST "https://temp.sh/bZvsJ/cet6_site_v9.zip" -o /tmp/cet6.zip
           ls -la /tmp/cet6.zip
           rm -rf cet6
           mkdir -p cet6
@@ -33,6 +33,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A cet6
-          git commit -m "Remove logos from CET6 inner pages" || echo "no changes"
+          git commit -m "CET6 vocab and phrases update" || echo "no changes"
           git pull --rebase origin main || true
           git push
