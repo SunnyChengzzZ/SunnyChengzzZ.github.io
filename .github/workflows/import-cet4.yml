@@ -23,7 +23,7 @@ jobs:
       - name: Download zip and import
         run: |
           set -e
-          curl -fsSL --retry 5 --retry-delay 3 --max-time 120 -X POST "https://temp.sh/LCElc/cet4_site_rich_v17.zip" -o /tmp/cet4.zip
+          curl -fsSL --retry 5 --retry-delay 3 --max-time 120 -X POST "https://temp.sh/RhbcQ/cet4_site_rich_v18.zip" -o /tmp/cet4.zip
           ls -la /tmp/cet4.zip
           rm -rf cet4
           mkdir -p cet4
@@ -32,6 +32,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A cet4
-          git commit -m "Enrich CET4 word glosses v17" || echo "no changes"
+          git commit -m "Deploy CET4 v18 listening boundaries" || echo "no changes"
           git pull --rebase origin main || true
           git push
