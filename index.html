@@ -14,6 +14,7 @@
 <style id="home-logo-css">
 .cover-inner{width:100%;max-width:480px}
 .home-logo{display:block;width:100%;max-width:480px;height:auto;aspect-ratio:889/858;object-fit:contain;margin:0 auto 20px;border:0;border-radius:0;box-shadow:none;background:transparent;mix-blend-mode:multiply;pointer-events:none;user-select:none;-webkit-user-drag:none}
+html[data-home-logo="dark"] .home-logo{mix-blend-mode:normal !important}
 @media(max-width:640px){.home-logo{margin-bottom:16px}}
 </style>
 </head>
@@ -24,7 +25,7 @@
 <div class="cover" id="cover">
   <div class="cover-inner">
     
-      <img class="home-logo" src="https://aka.doubaocdn.com/s/3PmXcEDKM3" alt="太阳橘听力工作站标志" width="889" height="858" decoding="async">
+      <img class="home-logo" id="homeLogo" src="https://aka.doubaocdn.com/s/3PmXcEDKM3" data-light-src="https://aka.doubaocdn.com/s/3PmXcEDKM3" data-dark-src="https://aka.doubaocdn.com/s/BUbKtXNFI5" alt="太阳橘听力工作站标志" width="889" height="858" decoding="async">
       <p class="sub">英语四六级 · 听力真题</p>
   </div>
 
@@ -424,6 +425,129 @@
 
   window.addEventListener('board:open', initWaline);
   if (location.hash === '#board') initWaline();
+</script>
+
+<script>
+  (function () {
+    var img = document.getElementById('homeLogo');
+    if (!img) return;
+    var LIGHT_LOGO = img.getAttribute('data-light-src') || 'https://aka.doubaocdn.com/s/3PmXcEDKM3';
+    var DARK_LOGO = img.getAttribute('data-dark-src') || 'https://aka.doubaocdn.com/s/BUbKtXNFI5';
+    var current = '';
+
+    function parseColor(value) {
+      if (!value) return null;
+      var m = value.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[\s,\/]+([\d.]+))?/i);
+      if (!m) return null;
+      var alpha = m[4] === undefined ? 1 : parseFloat(m[4]);
+      if (alpha < 0.2) return null;
+      return [parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3])];
+    }
+
+    function isDarkColor(rgb) {
+      if (!rgb) return false;
+      return (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) < 115;
+    }
+
+    function hasDarkFilter(el) {
+      try {
+        var filter = getComputedStyle(el).filter || '';
+        var m = filter.match(/invert\(\s*([\d.]+)/i);
+        return !!(m && parseFloat(m[1]) > 0.45);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function hasDarkMarker(el) {
+      if (!el) return false;
+      var attrs = ['data-theme', 'data-color-scheme', 'data-mode', 'data-scheme', 'data-dark-mode', 'data-darkreader-scheme'];
+      for (var i = 0; i < attrs.length; i++) {
+        var val = (el.getAttribute(attrs[i]) || '').toLowerCase();
+        if (val === 'dark' || val === 'night' || val === 'black') return true;
+      }
+      if (el.hasAttribute('data-darkreader-mode')) {
+        var drScheme = (el.getAttribute('data-darkreader-scheme') || '').toLowerCase();
+        if (!drScheme || drScheme === 'dark' || drScheme === 'black' || drScheme === 'gray' || drScheme === 'sepia') return true;
+      }
+      var cls = typeof el.className === 'string' ? el.className : '';
+      if (/(^|\s)(dark|dark-mode|darkmode|dark-theme|darkreader|night-mode|nightmode|night-eye)(\s|$)/i.test(cls)) return true;
+      try {
+        var scheme = (getComputedStyle(el).colorScheme || '').toLowerCase();
+        if (scheme.indexOf('dark') !== -1 && scheme.indexOf('light') === -1) return true;
+      } catch (e) {}
+      return false;
+    }
+
+    function isDarkPage() {
+      var html = document.documentElement;
+      var body = document.body;
+      if (!html) return false;
+      if (hasDarkMarker(html) || hasDarkMarker(body)) return true;
+      if (hasDarkFilter(html) || (body && hasDarkFilter(body))) return true;
+      if (document.querySelector('style.darkreader, style[class*="dark-mode"], style[class*="darkmode"], style[id*="dark-mode"], style[id*="darkmode"], meta[name="darkreader"][content]')) {
+        var drScheme = (html.getAttribute('data-darkreader-scheme') || '').toLowerCase();
+        if (!drScheme || drScheme === 'dark' || drScheme === 'black' || drScheme === 'gray' || drScheme === 'sepia') return true;
+      }
+      var targets = [body, html, document.getElementById('cover')];
+      for (var i = 0; i < targets.length; i++) {
+        if (!targets[i]) continue;
+        try {
+          if (isDarkColor(parseColor(getComputedStyle(targets[i]).backgroundColor))) return true;
+        } catch (e) {}
+      }
+      return false;
+    }
+
+    function applyLogo(force) {
+      var want = isDarkPage() ? 'dark' : 'light';
+      if (!force && want === current) return;
+      current = want;
+      var src = want === 'dark' ? DARK_LOGO : LIGHT_LOGO;
+      document.documentElement.setAttribute('data-home-logo', want);
+      if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    }
+
+    applyLogo(true);
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { applyLogo(true); });
+    }
+    window.addEventListener('load', function () { applyLogo(false); });
+    window.addEventListener('pageshow', function () { applyLogo(false); });
+
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      if (mq.addEventListener) mq.addEventListener('change', function () { applyLogo(false); });
+      else if (mq.addListener) mq.addListener(function () { applyLogo(false); });
+    }
+
+    if (window.MutationObserver) {
+      var mo = new MutationObserver(function () { applyLogo(false); });
+      mo.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme', 'data-color-scheme', 'data-scheme', 'data-dark-mode', 'data-mode', 'data-darkreader-mode', 'data-darkreader-scheme']
+      });
+      if (document.body) {
+        mo.observe(document.body, {
+          attributes: true,
+          attributeFilter: ['class', 'style', 'data-theme', 'data-color-scheme', 'data-scheme', 'data-dark-mode', 'data-mode', 'data-darkreader-mode', 'data-darkreader-scheme']
+        });
+      }
+      if (document.head) {
+        mo.observe(document.head, {
+          childList: true,
+          subtree: true,
+          characterData: true,
+          attributes: true,
+          attributeFilter: ['class', 'style', 'media', 'href']
+        });
+      }
+    }
+
+    // 部分暗黑插件通过注入样式表改色，不一定触发属性变化，定时兜底检测
+    setInterval(function () { applyLogo(false); }, 500);
+  })();
 </script>
 </body>
 </html>
