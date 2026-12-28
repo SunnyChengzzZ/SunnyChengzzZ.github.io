@@ -22,15 +22,20 @@ jobs:
       - name: Download zip and update root files
         run: |
           set -e
-          curl -fsSL --retry 5 --retry-delay 3 --max-time 120 -X POST "https://temp.sh/QDpfQ/root_site_update_logo_v2.zip" -o /tmp/root.zip
+          curl -fsSL --retry 5 --retry-delay 3 --max-time 120 "https://aka.doubaocdn.com/s/1YF4yReda1" -o /tmp/root.zip
           ls -la /tmp/root.zip
           rm -rf /tmp/root && mkdir -p /tmp/root
           unzip -q /tmp/root.zip -d /tmp/root
           test -f /tmp/root/index.html
+          test -f /tmp/root/assets/home-logo-light.png
+          test -f /tmp/root/assets/home-logo-dark.png
+          mkdir -p assets
           cp /tmp/root/index.html ./index.html
+          cp /tmp/root/assets/home-logo-light.png ./assets/home-logo-light.png
+          cp /tmp/root/assets/home-logo-dark.png ./assets/home-logo-dark.png
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          git commit -m "Use transparent dark-mode logo on homepage" || echo "no changes"
+          git add index.html assets/home-logo-light.png assets/home-logo-dark.png
+          git commit -m "Self-host homepage logos to prevent expired CDN links" || echo "no changes"
           git pull --rebase origin main || true
           git push
