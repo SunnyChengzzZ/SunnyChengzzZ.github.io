@@ -9,7 +9,7 @@
     });
   }
   function start() {
-    navigator.serviceWorker.register('/cet4/sw.js', { scope: '/cet4/' }).then(function (reg) {
+    navigator.serviceWorker.register('/ELSH/cet4/sw.js', { scope: '/ELSH/cet4/' }).then(function (reg) {
       try { reg.update(); } catch (e) {}
       function kick() {
         var worker = reg.active || navigator.serviceWorker.controller;

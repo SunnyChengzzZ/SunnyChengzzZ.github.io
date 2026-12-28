@@ -1,83 +1,83 @@
 /* CET4 Service Worker: 预缓存页面（不缓存音频），重复访问秒开 + 后台静默更新 */
-const CACHE = 'cet4-pages-v19';
+const CACHE = 'cet4-pages-v20';
 const PRECACHE = [
-  "/cet4/index.html",
-  "/cet4/2017-06-1/exam.html",
-  "/cet4/2017-06-1/listening.html",
-  "/cet4/2017-06-2/exam.html",
-  "/cet4/2017-06-2/listening.html",
-  "/cet4/2017-12-1/exam.html",
-  "/cet4/2017-12-1/listening.html",
-  "/cet4/2017-12-2/exam.html",
-  "/cet4/2017-12-2/listening.html",
-  "/cet4/2018-06-1/exam.html",
-  "/cet4/2018-06-1/listening.html",
-  "/cet4/2018-06-2/exam.html",
-  "/cet4/2018-06-2/listening.html",
-  "/cet4/2018-12-1/exam.html",
-  "/cet4/2018-12-1/listening.html",
-  "/cet4/2018-12-2/exam.html",
-  "/cet4/2018-12-2/listening.html",
-  "/cet4/2019-06-1/exam.html",
-  "/cet4/2019-06-1/listening.html",
-  "/cet4/2019-06-2/exam.html",
-  "/cet4/2019-06-2/listening.html",
-  "/cet4/2019-12-1/exam.html",
-  "/cet4/2019-12-1/listening.html",
-  "/cet4/2019-12-2/exam.html",
-  "/cet4/2019-12-2/listening.html",
-  "/cet4/2020-07/exam.html",
-  "/cet4/2020-07/listening.html",
-  "/cet4/2020-09-1/exam.html",
-  "/cet4/2020-09-1/listening.html",
-  "/cet4/2020-12-1/exam.html",
-  "/cet4/2020-12-1/listening.html",
-  "/cet4/2020-12-2/exam.html",
-  "/cet4/2020-12-2/listening.html",
-  "/cet4/2021-06-1/exam.html",
-  "/cet4/2021-06-1/listening.html",
-  "/cet4/2021-06-2/exam.html",
-  "/cet4/2021-06-2/listening.html",
-  "/cet4/2021-12-1/exam.html",
-  "/cet4/2021-12-1/listening.html",
-  "/cet4/2021-12-2/exam.html",
-  "/cet4/2021-12-2/listening.html",
-  "/cet4/2022-06-1/exam.html",
-  "/cet4/2022-06-1/listening.html",
-  "/cet4/2022-09-1/exam.html",
-  "/cet4/2022-09-1/listening.html",
-  "/cet4/2022-12-1/exam.html",
-  "/cet4/2022-12-1/listening.html",
-  "/cet4/2022-12-2/exam.html",
-  "/cet4/2022-12-2/listening.html",
-  "/cet4/2023-06-1/exam.html",
-  "/cet4/2023-06-1/listening.html",
-  "/cet4/2023-06-2/exam.html",
-  "/cet4/2023-06-2/listening.html",
-  "/cet4/2023-12-1/exam.html",
-  "/cet4/2023-12-1/listening.html",
-  "/cet4/2023-12-2/exam.html",
-  "/cet4/2023-12-2/listening.html",
-  "/cet4/2024-06-1/exam.html",
-  "/cet4/2024-06-1/listening.html",
-  "/cet4/2024-06-2/exam.html",
-  "/cet4/2024-06-2/listening.html",
-  "/cet4/2024-12-1/exam.html",
-  "/cet4/2024-12-1/listening.html",
-  "/cet4/2024-12-2/exam.html",
-  "/cet4/2024-12-2/listening.html",
-  "/cet4/2025-06-1/exam.html",
-  "/cet4/2025-06-1/listening.html",
-  "/cet4/2025-06-2/exam.html",
-  "/cet4/2025-06-2/listening.html",
-  "/cet4/2025-12-1/exam.html",
-  "/cet4/2025-12-1/listening.html",
-  "/cet4/2025-12-2/exam.html",
-  "/cet4/2025-12-2/listening.html",
-  "/cet4/2026-06-1/exam.html",
-  "/cet4/2026-06-1/listening.html",
-  "/cet4/2026-06-2/exam.html",
-  "/cet4/2026-06-2/listening.html"
+  "/ELSH/cet4/index.html",
+  "/ELSH/cet4/2017-06-1/exam.html",
+  "/ELSH/cet4/2017-06-1/listening.html",
+  "/ELSH/cet4/2017-06-2/exam.html",
+  "/ELSH/cet4/2017-06-2/listening.html",
+  "/ELSH/cet4/2017-12-1/exam.html",
+  "/ELSH/cet4/2017-12-1/listening.html",
+  "/ELSH/cet4/2017-12-2/exam.html",
+  "/ELSH/cet4/2017-12-2/listening.html",
+  "/ELSH/cet4/2018-06-1/exam.html",
+  "/ELSH/cet4/2018-06-1/listening.html",
+  "/ELSH/cet4/2018-06-2/exam.html",
+  "/ELSH/cet4/2018-06-2/listening.html",
+  "/ELSH/cet4/2018-12-1/exam.html",
+  "/ELSH/cet4/2018-12-1/listening.html",
+  "/ELSH/cet4/2018-12-2/exam.html",
+  "/ELSH/cet4/2018-12-2/listening.html",
+  "/ELSH/cet4/2019-06-1/exam.html",
+  "/ELSH/cet4/2019-06-1/listening.html",
+  "/ELSH/cet4/2019-06-2/exam.html",
+  "/ELSH/cet4/2019-06-2/listening.html",
+  "/ELSH/cet4/2019-12-1/exam.html",
+  "/ELSH/cet4/2019-12-1/listening.html",
+  "/ELSH/cet4/2019-12-2/exam.html",
+  "/ELSH/cet4/2019-12-2/listening.html",
+  "/ELSH/cet4/2020-07/exam.html",
+  "/ELSH/cet4/2020-07/listening.html",
+  "/ELSH/cet4/2020-09-1/exam.html",
+  "/ELSH/cet4/2020-09-1/listening.html",
+  "/ELSH/cet4/2020-12-1/exam.html",
+  "/ELSH/cet4/2020-12-1/listening.html",
+  "/ELSH/cet4/2020-12-2/exam.html",
+  "/ELSH/cet4/2020-12-2/listening.html",
+  "/ELSH/cet4/2021-06-1/exam.html",
+  "/ELSH/cet4/2021-06-1/listening.html",
+  "/ELSH/cet4/2021-06-2/exam.html",
+  "/ELSH/cet4/2021-06-2/listening.html",
+  "/ELSH/cet4/2021-12-1/exam.html",
+  "/ELSH/cet4/2021-12-1/listening.html",
+  "/ELSH/cet4/2021-12-2/exam.html",
+  "/ELSH/cet4/2021-12-2/listening.html",
+  "/ELSH/cet4/2022-06-1/exam.html",
+  "/ELSH/cet4/2022-06-1/listening.html",
+  "/ELSH/cet4/2022-09-1/exam.html",
+  "/ELSH/cet4/2022-09-1/listening.html",
+  "/ELSH/cet4/2022-12-1/exam.html",
+  "/ELSH/cet4/2022-12-1/listening.html",
+  "/ELSH/cet4/2022-12-2/exam.html",
+  "/ELSH/cet4/2022-12-2/listening.html",
+  "/ELSH/cet4/2023-06-1/exam.html",
+  "/ELSH/cet4/2023-06-1/listening.html",
+  "/ELSH/cet4/2023-06-2/exam.html",
+  "/ELSH/cet4/2023-06-2/listening.html",
+  "/ELSH/cet4/2023-12-1/exam.html",
+  "/ELSH/cet4/2023-12-1/listening.html",
+  "/ELSH/cet4/2023-12-2/exam.html",
+  "/ELSH/cet4/2023-12-2/listening.html",
+  "/ELSH/cet4/2024-06-1/exam.html",
+  "/ELSH/cet4/2024-06-1/listening.html",
+  "/ELSH/cet4/2024-06-2/exam.html",
+  "/ELSH/cet4/2024-06-2/listening.html",
+  "/ELSH/cet4/2024-12-1/exam.html",
+  "/ELSH/cet4/2024-12-1/listening.html",
+  "/ELSH/cet4/2024-12-2/exam.html",
+  "/ELSH/cet4/2024-12-2/listening.html",
+  "/ELSH/cet4/2025-06-1/exam.html",
+  "/ELSH/cet4/2025-06-1/listening.html",
+  "/ELSH/cet4/2025-06-2/exam.html",
+  "/ELSH/cet4/2025-06-2/listening.html",
+  "/ELSH/cet4/2025-12-1/exam.html",
+  "/ELSH/cet4/2025-12-1/listening.html",
+  "/ELSH/cet4/2025-12-2/exam.html",
+  "/ELSH/cet4/2025-12-2/listening.html",
+  "/ELSH/cet4/2026-06-1/exam.html",
+  "/ELSH/cet4/2026-06-1/listening.html",
+  "/ELSH/cet4/2026-06-2/exam.html",
+  "/ELSH/cet4/2026-06-2/listening.html"
 ];
 const PRECACHE_ABS = PRECACHE.map(function (u) { return new URL(u, self.location.origin).href; });
 let precaching = null;
@@ -128,7 +128,7 @@ function cacheKey(url) {
   const u = new URL(url, self.location.origin);
   u.hash = '';
   u.search = '';
-  if (u.pathname === '/cet4' || u.pathname === '/cet4/') u.pathname = '/cet4/index.html';
+  if (u.pathname === '/ELSH/cet4' || u.pathname === '/ELSH/cet4/') u.pathname = '/ELSH/cet4/index.html';
   return u.href;
 }
 
@@ -136,14 +136,14 @@ self.addEventListener('fetch', function (event) {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.indexOf('/cet4/') !== 0) return;
+  if (url.pathname.indexOf('/ELSH/cet4/') !== 0) return;
   if (/\.(mp3|wav|m4a|ogg)$/i.test(url.pathname)) return;
-  if (url.pathname === '/cet4/sw.js' || url.pathname === '/cet4/sw-register.js') return;
+  if (url.pathname === '/ELSH/cet4/sw.js' || url.pathname === '/ELSH/cet4/sw-register.js') return;
 
   event.respondWith((async function () {
     const cache = await caches.open(CACHE);
     const key = cacheKey(event.request.url);
-    const isDoc = event.request.mode === 'navigate' || /\.html$/i.test(url.pathname) || url.pathname === '/cet4/' || url.pathname === '/cet4';
+    const isDoc = event.request.mode === 'navigate' || /\.html$/i.test(url.pathname) || url.pathname === '/ELSH/cet4/' || url.pathname === '/ELSH/cet4';
     if (isDoc) {
       try {
         const resp = await fetch(event.request, { cache: 'no-store' });
